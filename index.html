@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MM MARKET — Pi Hackathon Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">MM</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">MM MARKET</h1>
+          <p class="text-[11px] text-amber-300">Pi Hackathon Edition • Escrow Ready</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openSellModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+          + Gurisha
+        </button>
+        <button onclick="openCartModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+          Agatebo (<span id="cartCount">0</span>)
+        </button>
+        <button id="piLoginBtn" onclick="connectPi()" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+          Injira na Pi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-8">
+
+    <!-- Search & Category Filter -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+      <input id="searchInput" oninput="renderProducts()" type="text" placeholder="Shakisha igicuruzwa (urugero: amavuta, isukari, inka, telefoni)..."
+        class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-400" />
+      <select id="categoryFilter" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+        <option value="all">Ibyiciro byose</option>
+        <option value="Ibiribwa">Ibiribwa</option>
+        <option value="Ubworozi">Ubworozi</option>
+        <option value="Ikoranabuhanga">Ikoranabuhanga</option>
+      </select>
+    </section>
+
+    <!-- Products Grid -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Ibicuruzwa Bihari muri MM MARKET</h2>
+        <span id="piUserBadge" class="text-xs text-emerald-400">Ntaremeza Pi Wallet</span>
+      </div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Google Maps Delivery & Seller Location Section -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold">Ikarita y'Isoko n'Aho Bigezwa (Google Maps)</h2>
+          <p class="text-xs text-slate-400">Reba aho umucuruzi aherereye cyangwa uhitemo aho ushaka ko komande igezwa.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="mapQuery" type="text" value="Solwezi, Zambia" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
+          <button onclick="updateMap()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">
+            Hindura Ikarita
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-xl overflow-hidden border border-slate-800 h-72 bg-slate-950">
+        <iframe id="gmapFrame"
+          class="w-full h-full border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=Solwezi,Zambia&output=embed">
+        </iframe>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Privacy & Terms Links -->
+  <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <p>© 2026 MM MARKET (@omer25091) • Built for Pi Hackathon on Cloudflare Pages</p>
+      <div class="flex items-center gap-4">
+        <a href="#privacy" onclick="openLegal('privacy'); return false;" class="text-amber-300 hover:underline">Privacy Policy</a>
+        <a href="#terms" onclick="openLegal('terms'); return false;" class="text-amber-300 hover:underline">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating AI Guide Button -->
+  <button onclick="toggleAiDrawer()" aria-label="AI Guide"
+    class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-xl flex items-center gap-2">
+    <span>🤖 AI Guide</span>
+  </button>
+
+  <!-- AI Guide Drawer -->
+  <div id="aiDrawer" class="hidden fixed bottom-20 right-5 z-50 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+    <div class="px-4 py-3 bg-slate-800 flex items-center justify-between">
+      <div>
+        <h3 class="font-bold text-sm">AI Iyobora MM MARKET</h3>
+        <p class="text-[11px] text-slate-400">Ikubwira uko ugura, ugurisha, cyangwa ugakoresha ikarita</p>
+      </div>
+      <button onclick="toggleAiDrawer()" class="text-slate-300 hover:text-white text-sm">✕</button>
+    </div>
+    <div id="aiMessages" class="p-3 h-60 overflow-y-auto space-y-2 text-xs">
+      <div class="bg-slate-800/90 p-2.5 rounded-xl">
+        Muraho! Ndi AI ikuyobora muri <strong>MM MARKET</strong>. Ushobora kumbaza: <em>"Nte kugura?"</em>, <em>"Nte gushyiraho igicuruzwa?"</em>, cyangwa <em>"Ikarita ikora ite?"</em>.
+      </div>
+    </div>
+    <div class="p-2.5 border-t border-slate-800 flex gap-2">
+      <input id="aiInput" type="text" placeholder="Andika ikibazo cyawe..." onkeydown="if(event.key==='Enter') sendAiMessage()"
+        class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs outline-none" />
+      <button onclick="sendAiMessage()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">Ohereza</button>
+    </div>
+  </div>
+
+  <!-- Legal Modal (Privacy & Terms) -->
+  <div id="legalModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="legalTitle" class="font-bold text-base"></h3>
+        <button onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="legalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Sell Modal -->
+  <div id="sellModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Shyiraho Igicuruzwa Gishya</h3>
+        <button onclick="closeModal('sellModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input id="pName" type="text" placeholder="Izina ry'igicuruzwa" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <input id="pPrice" type="number" step="0.1" placeholder="Igiciro (Pi)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <select id="pCategory" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+        <option value="Ibiribwa">Ibiribwa</option>
+        <option value="Ubworozi">Ubworozi</option>
+        <option value="Ikoranabuhanga">Ikoranabuhanga</option>
+      </select>
+      <input id="pLocation" type="text" placeholder="Aho giherereye (urugero: Solwezi)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+      <input id="pPhoto" type="file" accept="image/*" class="w-full text-xs text-slate-300" />
+      <button onclick="addProduct()" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm">Bika Igicuruzwa</button>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Agatebo kawe (Checkout)</h3>
+        <button onclick="closeModal('cartModal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="cartItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></div>
+      <div class="flex items-center justify-between font-bold border-t border-slate-800 pt-3">
+        <span>Igiteranyo:</span>
+        <span><span id="cartTotal">0</span> Pi</span>
+      </div>
+      <button onclick="payWithPi()" class="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm">
+        Ishyura na Pi (Testnet Escrow)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let piUser = null;
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: true });
+    }
+
+    async function connectPi() {
+      if (!window.Pi) {
+        alert("Fungura iyi link muri Pi Browser kugira ngo ukoreshe Pi Wallet.");
+        return;
+      }
+      try {
+        const scopes = ["username", "payments"];
+        const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+        piUser = auth.user;
+        document.getElementById("piUserBadge").textContent = "Yemejwe: @" + piUser.username;
+        document.getElementById("piLoginBtn").textContent = "@" + piUser.username;
+      } catch (err) {
+        console.error(err);
+        alert("Kwemeza konti ya Pi byanze.");
+      }
+    }
+
+    function onIncompletePaymentFound(payment) {
+      console.log("Incomplete payment:", payment);
+    }
+
+    const defaultProducts = [
+      { id: 1, name: "Amavuta yo guteka (5L)", price: 4.5, category: "Ibiribwa", location: "Solwezi Central", img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80" },
+      { id: 2, name: "Inka y'umukamo / Fattening", price: 120, category: "Ubworozi", location: "Solwezi Rural", img: "https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600&q=80" },
+      { id: 3, name: "Smartphone Dual-SIM", price: 38, category: "Ikoranabuhanga", location: "Solwezi Town", img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80" }
+    ];
+
+    let products = JSON.parse(localStorage.getItem("mmmarket_products") || "null") || defaultProducts;
+    let cart = [];
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const grid = document.getElementById("productsGrid");
+
+      const filtered = products.filter(p =>
+        (cat === "all" || p.category === cat) &&
+        (p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q))
+      );
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <img src="${p.img}" alt="${p.name}" class="h-44 w-full object-cover bg-slate-800" />
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300">${p.category}</span>
+              <h3 class="font-bold text-base mt-1.5">${p.name}</h3>
+              <p class="text-xs text-slate-400">📍 ${p.location}</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-black text-amber-300">${p.price} Pi</span>
+              <button onclick="addToCart(${p.id})" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+                Shyira mu gatebo
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<p class="text-sm text-slate-400">Nta gicuruzwa gihuye n'ibyo washakishije.</p>`;
+    }
+
+    function addProduct() {
+      const name = document.getElementById("pName").value.trim();
+      const price = parseFloat(document.getElementById("pPrice").value);
+      const category = document.getElementById("pCategory").value;
+      const location = document.getElementById("pLocation").value.trim() || "Solwezi";
+      const file = document.getElementById("pPhoto").files[0];
+
+      if (!name || isNaN(price)) return alert("Uzuza izina n'igiciro.");
+
+      const saveItem = (imgUrl) => {
+        products.unshift({ id: Date.now(), name, price, category, location, img: imgUrl });
+        localStorage.setItem("mmmarket_products", JSON.stringify(products));
+        renderProducts();
+        closeModal("sellModal");
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = e => saveItem(e.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveItem("https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80");
+      }
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      if (item) {
+        cart.push(item);
+        updateCartUI();
+      }
+    }
+
+    function updateCartUI() {
+      document.getElementById("cartCount").textContent = cart.length;
+      const total = cart.reduce((sum, i) => sum + i.price, 0);
+      document.getElementById("cartTotal").textContent = total.toFixed(2);
+      document.getElementById("cartItems").innerHTML = cart.map((i, idx) => `
+        <div class="flex justify-between items-center bg-slate-950 p-2.5 rounded-lg">
+          <span>${i.name} (${i.price} Pi)</span>
+          <button onclick="removeCart(${idx})" class="text-rose-400 text-xs">Kuramo</button>
+        </div>
+      `).join("") || `<p class="text-slate-400">Agatebo karimo ubusa.</p>`;
+    }
+
+    function removeCart(idx) {
+      cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    async function payWithPi() {
+      const total = cart.reduce((sum, i) => sum + i.price, 0);
+      if (total <= 0) return alert("Shyira igicuruzwa mu gatebo mbere.");
+
+      if (!window.Pi) {
+        return alert(`Demo Checkout: Igiteranyo ni ${total.toFixed(2)} Pi. Fungura muri Pi Browser ngo ukore payment nyayo.`);
+      }
+
+      try {
+        await window.Pi.createPayment({
+          amount: total,
+          memo: "MM MARKET Hackathon Order",
+          metadata: { items: cart.map(c => c.id) }
+        }, {
+          onReadyForServerApproval: (paymentId) => console.log("Approve on backend:", paymentId),
+          onReadyForServerCompletion: (paymentId, txid) => {
+            alert("Wishyuye neza! TXID: " + txid);
+            cart = [];
+            updateCartUI();
+            closeModal("cartModal");
+          },
+          onCancel: (paymentId) => console.log("Cancelled:", paymentId),
+          onError: (err) => alert("Ikosa mu kwishyura: " + err.message)
+        });
+      } catch (e) {
+        alert("Payment ntiyashobotse.");
+      }
+    }
+
+    function updateMap() {
+      const q = encodeURIComponent(document.getElementById("mapQuery").value.trim() || "Solwezi, Zambia");
+      document.getElementById("gmapFrame").src = `https://www.google.com/maps?q=${q}&output=embed`;
+    }
+
+    function toggleAiDrawer() {
+      document.getElementById("aiDrawer").classList.toggle("hidden");
+    }
+
+    function sendAiMessage() {
+      const input = document.getElementById("aiInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById("aiMessages");
+      box.innerHTML += `<div class="bg-amber-400/20 border border-amber-400/40 p-2 rounded-xl ml-6">${text}</div>`;
+
+      const lower = text.toLowerCase();
+      let reply = "Kanda <strong>Injira na Pi</strong>, hitamo igicuruzwa, shyira mu gatebo, hanyuma urebe aho kigezwa ku ikarita ya Google Maps.";
+      if (lower.includes("gurisha") || lower.includes("shyira")) {
+        reply = "Kanda <strong>+ Gurisha</strong> hejuru, wandike izina, igiciro cya Pi, aho giherereye, maze uhitemo ifoto.";
+      } else if (lower.includes("map") || lower.includes("ikarita") || lower.includes("aho")) {
+        reply = "Jya munsi y'urutonde rw'ibicuruzwa, wandike umujyi cyangwa agace muri <strong>Google Maps</strong>, hanyuma ukande <strong>Hindura Ikarita</strong>.";
+      } else if (lower.includes("privacy") || lower.includes("terms")) {
+        reply = "Links za <strong>Privacy Policy</strong> na <strong>Terms of Service</strong> ziri muri footer hasi y'urupapuro.";
+      }
+
+      box.innerHTML += `<div class="bg-slate-800 p-2.5 rounded-xl mr-6">${reply}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openLegal(type) {
+      const title = document.getElementById("legalTitle");
+      const body = document.getElementById("legalBody");
+      if (type === "privacy") {
+        title.textContent = "Privacy Policy";
+        body.innerHTML = `
+          <p>MM MARKET ibika amakuru y'ibanze akenewe kugira ngo komande n'ubwishyu bya Pi bikore neza.</p>
+          <p>Ntitugurisha amakuru y'abakoresha ku bandi. Amafoto y'ibicuruzwa akoreshwa gusa mu kwerekana ibicuruzwa ku isoko.</p>
+        `;
+      } else {
+        title.textContent = "Terms of Service";
+        body.innerHTML = `
+          <p>Abacuruzi bagomba gushyiraho ibicuruzwa by'ukuri n'ibiciro bisobanutse.</p>
+          <p>Mu gihe cy'igeragezwa rya hackathon (Testnet), ibikorwa byose by'ubwishyu bigendera ku mabwiriza ya Pi Network SDK.</p>
+        `;
+      }
+      document.getElementById("legalModal").classList.remove("hidden");
+    }
+
+    function openSellModal() { document.getElementById("sellModal").classList.remove("hidden"); }
+    function openCartModal() { updateCartUI(); document.getElementById("cartModal").classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    renderProducts();
+  </script>
+</body>
+</html>
