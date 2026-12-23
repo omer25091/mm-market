@@ -3,31 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MM MARKET — Pi Hackathon Marketplace</title>
+  <title>MM MARKET — Global Pi Marketplace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(245, 158, 11, 0.14), transparent 38%),
+        #060b14;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="text-slate-100 min-h-screen flex flex-col selection:bg-emerald-400 selection:text-slate-950">
 
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">MM</div>
+  <!-- Welcome / Country / Sign-In Modal -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center shrink-0 shadow-lg">MM</div>
         <div>
-          <h1 class="font-bold text-base leading-tight">MM MARKET</h1>
-          <p class="text-[11px] text-amber-300">Pi Hackathon Edition • Escrow &amp; Multi-Unit Ready</p>
+          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Global Escrow Commerce</span>
+          <h2 class="text-xl font-extrabold leading-tight">Welcome to MM MARKET</h2>
+          <p class="text-xs text-slate-400">Choose your country and sign in to shop or sell.</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openSellerModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+      <div class="space-y-1.5">
+        <label for="countrySelect" class="text-xs font-semibold text-amber-300">Country (All Countries)</label>
+        <select id="countrySelect" class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400"></select>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button onclick="welcomeSignInPi()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          Sign in with Pi
+        </button>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="px-2.5 text-[11px] uppercase text-slate-500">or continue with email</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+
+        <form onsubmit="welcomeSignInEmail(event)" class="flex gap-2">
+          <input id="welcomeEmailInput" type="email" required placeholder="you@example.com"
+            class="flex-1 bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-emerald-400" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold shrink-0">
+            Email
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center">MM</div>
+        <div>
+          <h1 class="font-extrabold text-base leading-tight tracking-tight">MM MARKET</h1>
+          <p id="countrySubtitle" class="text-[11px] text-emerald-300 font-medium">Zambia • Global Escrow Marketplace</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto max-w-full py-0.5">
+        <button onclick="openWelcomeModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
+          Country
+        </button>
+        <button onclick="openSellerModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
           Seller Studio
         </button>
-        <button onclick="openCartModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">
+        <button onclick="openCartModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
           Cart (<span id="cartCount">0</span>)
         </button>
-        <button id="piLoginBtn" onclick="connectPi()" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+        <button id="piLoginBtn" onclick="openWelcomeModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0 whitespace-nowrap">
           Sign in with Pi
         </button>
       </div>
@@ -35,27 +90,27 @@
   </header>
 
   <!-- Exchange Rate Bar -->
-  <div class="bg-slate-900/70 border-b border-slate-800">
+  <div class="bg-slate-900/60 border-b border-slate-800/80">
     <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-3">
         <span class="text-amber-300 font-semibold">Market Rate: 1 π = $<span id="rateUsdText">1.00</span> USD</span>
-        <span class="text-slate-400">•</span>
+        <span class="text-slate-500">•</span>
         <span class="text-emerald-300 font-semibold">≈ <span id="rateZmwText">27.50</span> ZMW</span>
         <span id="rateStatus" class="text-[11px] text-slate-400">(Editable / Auto-sync)</span>
       </div>
-      <div class="flex items-center gap-2">
-        <label class="text-slate-400">Display:</label>
-        <select id="currencySelect" onchange="renderAll()" class="bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="text-slate-400">Currency:</label>
+        <select id="currencySelect" onchange="renderAll()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs">
           <option value="PI">Pi (π)</option>
           <option value="USD">USD ($)</option>
           <option value="ZMW">ZMW (K)</option>
         </select>
         <input id="customRateInput" type="number" step="0.01" placeholder="π→USD"
-          class="w-20 bg-slate-950 border border-slate-700 rounded-md px-2 py-1 text-xs" />
-        <button onclick="applyCustomRate()" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold">
+          class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs" />
+        <button onclick="applyCustomRate()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold">
           Set Rate
         </button>
-        <button onclick="fetchLiveRate()" class="px-2.5 py-1 rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 font-semibold">
+        <button onclick="fetchLiveRate()" class="px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 font-semibold">
           Sync Live
         </button>
       </div>
@@ -65,18 +120,36 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-8">
 
-    <!-- Search, Group & Sort Controls -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+    <!-- Hero Banner -->
+    <section class="glass-panel rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-emerald-500/20">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300 text-[11px] font-bold">
+          Verified Buyer Profile Required Before Payment
+        </span>
+        <h2 class="text-2xl font-black tracking-tight">Trade Across Every Country with Pi Escrow</h2>
+        <p class="text-sm text-slate-300 max-w-2xl">
+          Compare unit variants (1kg, 1L, 5L, livestock &amp; devices), complete full buyer delivery details in your cart, and pay securely.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openCartModal()" class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">
+          Review Cart &amp; Checkout
+        </button>
+      </div>
+    </section>
+
+    <!-- Search, Group & Sort -->
+    <section class="glass-panel rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
       <input id="searchInput" oninput="renderAll()" type="text" placeholder="Search items, units (1kg, 1L), location..."
-        class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-400" />
-      <select id="groupFilter" onchange="renderAll()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+        class="md:col-span-2 bg-slate-950/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-emerald-400" />
+      <select id="groupFilter" onchange="renderAll()" class="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
         <option value="all">All Groups</option>
         <option value="Groceries & Oils">Groceries &amp; Oils</option>
         <option value="Livestock & Fattening">Livestock &amp; Fattening</option>
         <option value="Electronics">Electronics</option>
         <option value="Farm Produce">Farm Produce</option>
       </select>
-      <select id="sortFilter" onchange="renderAll()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+      <select id="sortFilter" onchange="renderAll()" class="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
         <option value="featured">Sort: Featured</option>
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
@@ -84,30 +157,30 @@
       </select>
     </section>
 
-    <!-- Grouped Marketplace Sections -->
+    <!-- Grouped Catalog -->
     <section class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-bold">Marketplace Catalog (Grouped)</h2>
-        <span id="piUserBadge" class="text-xs text-emerald-400">Pi Wallet not connected</span>
+        <h2 class="text-lg font-extrabold">Marketplace Catalog</h2>
+        <span id="piUserBadge" class="text-xs text-emerald-300 font-medium">Zambia • Guest mode</span>
       </div>
       <div id="groupedCatalog" class="space-y-8"></div>
     </section>
 
-    <!-- Google Maps Delivery & Seller Location -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <!-- Google Maps Delivery Zones -->
+    <section class="glass-panel rounded-2xl p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold">Google Maps — Seller &amp; Delivery Zones</h2>
-          <p class="text-xs text-slate-400">Verify pickup hubs or delivery destinations before confirming escrow.</p>
+          <p class="text-xs text-slate-400">Check pickup hubs or destination cities before paying.</p>
         </div>
         <div class="flex gap-2">
-          <input id="mapQuery" type="text" value="Solwezi, Zambia" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
-          <button onclick="updateMap()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">
+          <input id="mapQuery" type="text" value="Solwezi, Zambia" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs" />
+          <button onclick="updateMap()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
             Update Map
           </button>
         </div>
       </div>
-      <div class="rounded-xl overflow-hidden border border-slate-800 h-72 bg-slate-950">
+      <div class="rounded-2xl overflow-hidden border border-slate-800 h-72 bg-slate-950">
         <iframe id="gmapFrame" class="w-full h-full border-0" loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           src="https://www.google.com/maps?q=Solwezi,Zambia&output=embed"></iframe>
@@ -116,49 +189,49 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-slate-900 border-t border-slate-800 mt-10">
+  <footer class="bg-slate-950/90 border-t border-slate-800/80 mt-10">
     <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-      <p>© 2026 MM MARKET (@omer25091) • Pi Hackathon Submission</p>
+      <p>© 2026 MM MARKET (@omer25091) • Global Pi Marketplace</p>
       <div class="flex items-center gap-4">
-        <a href="#privacy" onclick="openLegal('privacy'); return false;" class="text-amber-300 hover:underline">Privacy Policy</a>
-        <a href="#terms" onclick="openLegal('terms'); return false;" class="text-amber-300 hover:underline">Terms of Service</a>
+        <a href="#privacy" onclick="openLegal('privacy'); return false;" class="text-emerald-300 hover:underline">Privacy Policy</a>
+        <a href="#terms" onclick="openLegal('terms'); return false;" class="text-emerald-300 hover:underline">Terms of Service</a>
       </div>
     </div>
   </footer>
 
   <!-- Floating AI Guide -->
-  <button onclick="toggleAiDrawer()" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-xl">
+  <button onclick="toggleAiDrawer()" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-extrabold text-sm shadow-2xl">
     🤖 AI Guide
   </button>
 
   <!-- AI Guide Drawer -->
-  <div id="aiDrawer" class="hidden fixed bottom-20 right-5 z-50 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
-    <div class="px-4 py-3 bg-slate-800 flex items-center justify-between">
+  <div id="aiDrawer" class="hidden fixed bottom-20 right-5 z-50 w-80 sm:w-96 glass-panel rounded-2xl shadow-2xl overflow-hidden">
+    <div class="px-4 py-3 bg-slate-900/90 flex items-center justify-between border-b border-slate-800">
       <div>
         <h3 class="font-bold text-sm">MM MARKET AI Guide</h3>
-        <p class="text-[11px] text-slate-400">Helps with pricing, units, camera listings &amp; Pi checkout</p>
+        <p class="text-[11px] text-slate-400">Checkout profile, countries, units &amp; Pi payments</p>
       </div>
       <button onclick="toggleAiDrawer()" class="text-slate-300 hover:text-white text-sm">✕</button>
     </div>
     <div id="aiMessages" class="p-3 h-60 overflow-y-auto space-y-2 text-xs">
-      <div class="bg-slate-800/90 p-2.5 rounded-xl">
-        Welcome to <strong>MM MARKET</strong>! Ask me about <em>exchange rates</em>, <em>Seller Studio</em>, <em>1kg/1L variants</em>, or <em>Pi escrow</em>.
+      <div class="bg-slate-800/80 p-2.5 rounded-xl">
+        Welcome to <strong>MM MARKET</strong>! Add items to your cart, complete your full buyer profile, then pay with Pi.
       </div>
     </div>
     <div class="p-2.5 border-t border-slate-800 flex gap-2">
       <input id="aiInput" type="text" placeholder="Ask AI Guide..." onkeydown="if(event.key==='Enter') sendAiMessage()"
-        class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs outline-none" />
-      <button onclick="sendAiMessage()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">Send</button>
+        class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none" />
+      <button onclick="sendAiMessage()" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Send</button>
     </div>
   </div>
 
-  <!-- Seller Studio Modal (Add, Edit, Delete + Camera & Gallery) -->
-  <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-5 my-8">
+  <!-- Seller Studio Modal -->
+  <div id="sellerModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-5 space-y-5 my-8">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 class="font-bold text-base">Seller Studio — Add &amp; Edit Listings</h3>
-          <p class="text-xs text-slate-400">Capture from Camera or pick from Gallery, manage unit tiers (1kg, 1L, etc.)</p>
+          <p class="text-xs text-slate-400">Capture via Camera or Gallery, manage 1kg / 1L variants</p>
         </div>
         <button onclick="closeModal('sellerModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
@@ -166,37 +239,37 @@
       <form onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="hidden" id="editId" />
         <input id="pName" required type="text" placeholder="Product name (e.g. Cooking Oil)"
-          class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-        <select id="pGroup" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <select id="pGroup" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
           <option value="Groceries & Oils">Groceries &amp; Oils</option>
           <option value="Livestock & Fattening">Livestock &amp; Fattening</option>
           <option value="Electronics">Electronics</option>
           <option value="Farm Produce">Farm Produce</option>
         </select>
         <input id="pLocation" type="text" placeholder="Location (e.g. Solwezi)"
-          class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="pStock" type="number" min="1" value="10" placeholder="Stock qty"
-          class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
 
-        <div class="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+        <div class="sm:col-span-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-amber-300">Unit Variants &amp; Prices (in Pi)</span>
-            <button type="button" onclick="addVariantRow()" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">+ Add Unit</button>
+            <button type="button" onclick="addVariantRow()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">+ Add Unit</button>
           </div>
           <div id="variantRows" class="space-y-2"></div>
         </div>
 
         <div class="sm:col-span-2 flex flex-wrap items-center gap-2">
-          <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer border border-slate-700">
+          <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer border border-slate-700">
             📷 Camera
             <input id="cameraInput" type="file" accept="image/*" capture="environment" onchange="handlePhoto(this)" class="hidden" />
           </label>
-          <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer border border-slate-700">
+          <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer border border-slate-700">
             🖼️ Gallery
             <input id="galleryInput" type="file" accept="image/*" onchange="handlePhoto(this)" class="hidden" />
           </label>
-          <img id="photoPreview" src="" alt="Preview" class="hidden w-12 h-12 rounded-lg object-cover border border-slate-700" />
-          <button type="submit" class="ml-auto px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">
+          <img id="photoPreview" src="" alt="Preview" class="hidden w-12 h-12 rounded-xl object-cover border border-slate-700" />
+          <button type="submit" class="ml-auto px-5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm">
             Save Listing
           </button>
         </div>
@@ -209,33 +282,57 @@
     </div>
   </div>
 
-  <!-- Cart Modal -->
-  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base">Checkout Cart</h3>
+  <!-- Cart & Mandatory Buyer Profile Checkout Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-bold text-base">Cart &amp; Buyer Profile Checkout</h3>
+          <p class="text-xs text-slate-400">Complete all buyer details before payment is enabled.</p>
+        </div>
         <button onclick="closeModal('cartModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <div id="cartItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></div>
-      <div class="border-t border-slate-800 pt-3 space-y-1 text-sm">
-        <div class="flex justify-between font-bold">
-          <span>Total (Pi):</span>
-          <span class="text-amber-300"><span id="cartTotalPi">0.00</span> π</span>
+
+      <div id="cartItems" class="space-y-2 text-sm max-h-44 overflow-y-auto"></div>
+
+      <form id="buyerProfileForm" onsubmit="submitOrderPayment(event)" class="space-y-3 border-t border-slate-800 pt-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Required Buyer Profile</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="buyerName" required type="text" placeholder="Full Name *"
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
+          <input id="buyerPhone" required type="tel" placeholder="Phone / WhatsApp *"
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
+          <input id="buyerEmail" required type="email" placeholder="Email Address *"
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
+          <select id="buyerCountry" required
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400"></select>
+          <input id="buyerCity" required type="text" placeholder="City / District *"
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
+          <input id="buyerAddress" required type="text" placeholder="Street / Village / Landmark *"
+            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-400" />
         </div>
-        <div class="flex justify-between text-xs text-slate-400">
-          <span>Equivalent:</span>
-          <span id="cartTotalFiat">$0.00 USD</span>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-1 text-sm">
+          <div class="flex justify-between font-bold">
+            <span>Total Due (Pi):</span>
+            <span class="text-amber-300"><span id="cartTotalPi">0.00</span> π</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-400">
+            <span>Fiat Equivalent:</span>
+            <span id="cartTotalFiat">$0.00 USD</span>
+          </div>
         </div>
-      </div>
-      <button onclick="payWithPi()" class="w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm">
-        Pay with Pi (Testnet Escrow)
-      </button>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg">
+          Confirm Profile &amp; Pay with Pi
+        </button>
+      </form>
     </div>
   </div>
 
   <!-- Legal Modal -->
-  <div id="legalModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-3">
+  <div id="legalModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="legalTitle" class="font-bold text-base"></h3>
         <button onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white">✕</button>
@@ -245,7 +342,38 @@
   </div>
 
   <script>
-    // Exchange Rate State (Pi -> USD, USD -> ZMW)
+    // Populate ALL countries using Intl.DisplayNames (fallback list included)
+    const ALL_COUNTRIES = (() => {
+      try {
+        const dn = new Intl.DisplayNames(["en"], { type: "region" });
+        const codes = [];
+        for (let i = 65; i <= 90; i++) {
+          for (let j = 65; j <= 90; j++) {
+            const code = String.fromCharCode(i, j);
+            const name = dn.of(code);
+            if (name && name !== code && !name.includes("Unknown")) {
+              codes.push(name);
+            }
+          }
+        }
+        return [...new Set(codes)].sort((a, b) => a.localeCompare(b));
+      } catch {
+        return ["Zambia", "Rwanda", "Kenya", "Uganda", "Tanzania", "South Africa", "Nigeria", "United States", "United Kingdom"];
+      }
+    })();
+
+    function populateCountrySelects(selectedCountry = "Zambia") {
+      const welcomeSel = document.getElementById("countrySelect");
+      const buyerSel = document.getElementById("buyerCountry");
+      welcomeSel.innerHTML = ALL_COUNTRIES.map(c =>
+        `<option value="${c}" ${c === selectedCountry ? "selected" : ""}>${c}</option>`
+      ).join("");
+      buyerSel.innerHTML = ALL_COUNTRIES.map(c =>
+        `<option value="${c}" ${c === selectedCountry ? "selected" : ""}>${c}</option>`
+      ).join("");
+    }
+
+    // Exchange Rate State
     let rateUsd = parseFloat(localStorage.getItem("mm_rate_usd") || "1.00");
     let zmwPerUsd = parseFloat(localStorage.getItem("mm_zmw_usd") || "27.50");
 
@@ -290,23 +418,72 @@
       return `${piAmount.toFixed(2)} π`;
     }
 
-    // Pi SDK
-    let piUser = null;
+    // Auth & Country
+    let currentUser = JSON.parse(localStorage.getItem("mm_user") || "null");
+    let currentCountry = localStorage.getItem("mm_country_name") || "Zambia";
     if (window.Pi) window.Pi.init({ version: "2.0", sandbox: true });
 
-    async function connectPi() {
-      if (!window.Pi) return alert("Open MM MARKET inside Pi Browser to connect Pi Wallet.");
+    function applyCountry(countryName) {
+      currentCountry = countryName || "Zambia";
+      localStorage.setItem("mm_country_name", currentCountry);
+      document.getElementById("countrySubtitle").textContent = `${currentCountry} • Global Escrow Marketplace`;
+      const mapQuery = currentCountry === "Zambia" ? "Solwezi, Zambia" : currentCountry;
+      document.getElementById("mapQuery").value = mapQuery;
+      document.getElementById("buyerCountry").value = currentCountry;
+      updateMap();
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const badge = document.getElementById("piUserBadge");
+      const btn = document.getElementById("piLoginBtn");
+      if (currentUser?.method === "pi") {
+        badge.textContent = `${currentCountry} • Pi: @${currentUser.label}`;
+        btn.textContent = `@${currentUser.label}`;
+      } else if (currentUser?.method === "email") {
+        badge.textContent = `${currentCountry} • ${currentUser.label}`;
+        btn.textContent = "Account";
+      } else {
+        badge.textContent = `${currentCountry} • Guest mode`;
+        btn.textContent = "Sign in with Pi";
+      }
+    }
+
+    async function welcomeSignInPi() {
+      applyCountry(document.getElementById("countrySelect").value);
+      if (!window.Pi) {
+        alert("Pi Browser not detected. Continue with Email or open inside Pi Browser.");
+        return;
+      }
       try {
         const auth = await window.Pi.authenticate(["username", "payments"], (p) => console.log("Incomplete:", p));
-        piUser = auth.user;
-        document.getElementById("piUserBadge").textContent = "Connected: @" + piUser.username;
-        document.getElementById("piLoginBtn").textContent = "@" + piUser.username;
+        currentUser = { method: "pi", label: auth.user.username };
+        localStorage.setItem("mm_user", JSON.stringify(currentUser));
+        updateAuthUI();
+        closeModal("welcomeModal");
       } catch {
         alert("Pi authentication failed.");
       }
     }
 
-    // Catalog with Units & Groups
+    function welcomeSignInEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById("welcomeEmailInput").value.trim();
+      if (!email) return;
+      applyCountry(document.getElementById("countrySelect").value);
+      currentUser = { method: "email", label: email };
+      localStorage.setItem("mm_user", JSON.stringify(currentUser));
+      document.getElementById("buyerEmail").value = email;
+      updateAuthUI();
+      closeModal("welcomeModal");
+    }
+
+    function openWelcomeModal() {
+      populateCountrySelects(currentCountry);
+      document.getElementById("welcomeModal").classList.remove("hidden");
+    }
+
+    // Catalog
     const defaultProducts = [
       {
         id: 1, name: "Cooking Oil", group: "Groceries & Oils", location: "Solwezi Central", stock: 25,
@@ -334,9 +511,7 @@
     let cart = [];
     let draftPhoto = "";
 
-    function persistProducts() {
-      localStorage.setItem("mm_products_v2", JSON.stringify(products));
-    }
+    function persistProducts() { localStorage.setItem("mm_products_v2", JSON.stringify(products)); }
 
     function renderAll() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -355,14 +530,12 @@
       if (sort === "unit") list.sort((a, b) => (a.variants[0]?.unit || "").localeCompare(b.variants[0]?.unit || ""));
 
       const groups = [...new Set(list.map(p => p.group))];
-      const container = document.getElementById("groupedCatalog");
-
-      container.innerHTML = groups.map(g => {
+      document.getElementById("groupedCatalog").innerHTML = groups.map(g => {
         const items = list.filter(p => p.group === g);
         return `
           <div class="space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <h3 class="text-base font-bold text-amber-300">${g}</h3>
+              <h3 class="text-base font-extrabold text-amber-300">${g}</h3>
               <span class="text-xs text-slate-400">${items.length} item(s)</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -380,8 +553,8 @@
         `<option value="${i}">${v.unit} — ${formatPrice(v.pricePi)}</option>`
       ).join("");
       return `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-          <img src="${p.img}" alt="${p.name}" class="h-44 w-full object-cover bg-slate-800" />
+        <div class="glass-panel rounded-2xl overflow-hidden flex flex-col hover:border-emerald-400/50 transition">
+          <img src="${p.img}" alt="${p.name}" class="h-44 w-full object-cover bg-slate-900" />
           <div class="p-4 flex-1 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
@@ -389,11 +562,11 @@
                 <span>Stock: ${p.stock}</span>
               </div>
               <h4 class="font-bold text-base mt-1">${p.name}</h4>
-              <select id="var-${p.id}" class="mt-2 w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+              <select id="var-${p.id}" class="mt-2 w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
                 ${options}
               </select>
             </div>
-            <button onclick="addVariantToCart(${p.id})" class="w-full py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+            <button onclick="addVariantToCart(${p.id})" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
               Add to Cart
             </button>
           </div>
@@ -407,6 +580,7 @@
       const v = p.variants[idx];
       cart.push({ productId: p.id, name: p.name, unit: v.unit, pricePi: v.pricePi });
       updateCartUI();
+      openCartModal();
     }
 
     function updateCartUI() {
@@ -416,19 +590,76 @@
       document.getElementById("cartTotalFiat").textContent =
         `$${(totalPi * rateUsd).toFixed(2)} USD • K${(totalPi * rateUsd * zmwPerUsd).toFixed(2)} ZMW`;
       document.getElementById("cartItems").innerHTML = cart.map((item, i) => `
-        <div class="flex justify-between items-center bg-slate-950 p-2.5 rounded-lg">
+        <div class="flex justify-between items-center bg-slate-950/90 border border-slate-800 p-2.5 rounded-xl">
           <div>
-            <p class="font-semibold">${item.name} <span class="text-amber-300">(${item.unit})</span></p>
+            <p class="font-semibold">${item.name} <span class="text-emerald-300">(${item.unit})</span></p>
             <p class="text-xs text-slate-400">${formatPrice(item.pricePi)}</p>
           </div>
-          <button onclick="removeCart(${i})" class="text-rose-400 text-xs">Remove</button>
+          <button onclick="removeCart(${i})" class="text-rose-400 text-xs font-semibold">Remove</button>
         </div>
       `).join("") || `<p class="text-slate-400">Your cart is empty.</p>`;
     }
 
     function removeCart(i) { cart.splice(i, 1); updateCartUI(); }
 
-    // Seller Studio (Camera/Gallery + Compress + Variants + Edit/Delete)
+    function getBuyerProfile() {
+      const profile = {
+        fullName: document.getElementById("buyerName").value.trim(),
+        phone: document.getElementById("buyerPhone").value.trim(),
+        email: document.getElementById("buyerEmail").value.trim(),
+        country: document.getElementById("buyerCountry").value,
+        city: document.getElementById("buyerCity").value.trim(),
+        address: document.getElementById("buyerAddress").value.trim()
+      };
+      localStorage.setItem("mm_buyer_profile", JSON.stringify(profile));
+      return profile;
+    }
+
+    async function submitOrderPayment(e) {
+      e.preventDefault();
+      const total = cart.reduce((s, i) => s + i.pricePi, 0);
+      if (total <= 0) return alert("Add at least one item to your cart before paying.");
+
+      const buyer = getBuyerProfile();
+      if (!buyer.fullName || !buyer.phone || !buyer.email || !buyer.country || !buyer.city || !buyer.address) {
+        return alert("Please complete every field in your buyer profile before payment.");
+      }
+
+      const orderSummary = {
+        orderId: "MM-" + Date.now(),
+        buyer,
+        items: cart,
+        totalPi: Number(total.toFixed(2)),
+        totalUsd: Number((total * rateUsd).toFixed(2)),
+        account: currentUser
+      };
+      localStorage.setItem("mm_last_order", JSON.stringify(orderSummary));
+
+      if (!window.Pi) {
+        alert(
+          `Profile Verified!\nOrder: ${orderSummary.orderId}\nBuyer: ${buyer.fullName} (${buyer.city}, ${buyer.country})\nTotal: ${total.toFixed(2)} π ($${orderSummary.totalUsd} USD)\n\nOpen inside Pi Browser to trigger live Pi Sandbox payment.`
+        );
+        return;
+      }
+
+      await window.Pi.createPayment({
+        amount: total,
+        memo: `MM MARKET Order ${orderSummary.orderId}`,
+        metadata: orderSummary
+      }, {
+        onReadyForServerApproval: (id) => console.log("Approve:", id),
+        onReadyForServerCompletion: (id, txid) => {
+          alert(`Payment Confirmed!\nOrder: ${orderSummary.orderId}\nTXID: ${txid}`);
+          cart = [];
+          updateCartUI();
+          closeModal("cartModal");
+        },
+        onCancel: () => console.log("Cancelled"),
+        onError: (err) => alert("Payment error: " + err.message)
+      });
+    }
+
+    // Seller Studio
     function openSellerModal(editProduct = null) {
       document.getElementById("variantRows").innerHTML = "";
       if (editProduct) {
@@ -442,7 +673,7 @@
       } else {
         document.getElementById("editId").value = "";
         document.getElementById("pName").value = "";
-        document.getElementById("pLocation").value = "Solwezi";
+        document.getElementById("pLocation").value = currentCountry;
         document.getElementById("pStock").value = 10;
         draftPhoto = "";
         addVariantRow("1kg", 2.0);
@@ -458,8 +689,8 @@
       const row = document.createElement("div");
       row.className = "flex gap-2";
       row.innerHTML = `
-        <input type="text" value="${unit}" placeholder="Unit (1kg, 1L, 5L)" class="v-unit flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
-        <input type="number" step="0.01" value="${pricePi}" placeholder="Price (Pi)" class="v-price w-28 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+        <input type="text" value="${unit}" placeholder="Unit (1kg, 1L, 5L)" class="v-unit flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
+        <input type="number" step="0.01" value="${pricePi}" placeholder="Price (Pi)" class="v-price w-28 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2 text-rose-400 text-xs">✕</button>
       `;
       document.getElementById("variantRows").appendChild(row);
@@ -500,7 +731,7 @@
         id: editId ? Number(editId) : Date.now(),
         name: document.getElementById("pName").value.trim(),
         group: document.getElementById("pGroup").value,
-        location: document.getElementById("pLocation").value.trim() || "Solwezi",
+        location: document.getElementById("pLocation").value.trim() || currentCountry,
         stock: Number(document.getElementById("pStock").value) || 1,
         img: draftPhoto || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
         variants
@@ -521,9 +752,8 @@
     }
 
     function renderSellerList() {
-      const box = document.getElementById("sellerList");
-      box.innerHTML = products.map(p => `
-        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs">
+      document.getElementById("sellerList").innerHTML = products.map(p => `
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
           <div>
             <span class="font-bold">${p.name}</span>
             <span class="text-slate-400">• ${p.group} • ${p.variants.map(v => v.unit).join(", ")}</span>
@@ -536,30 +766,8 @@
       `).join("");
     }
 
-    async function payWithPi() {
-      const total = cart.reduce((s, i) => s + i.pricePi, 0);
-      if (total <= 0) return alert("Add items to your cart first.");
-      if (!window.Pi) return alert(`Demo Escrow Checkout: ${total.toFixed(2)} π ($${(total * rateUsd).toFixed(2)} USD). Open inside Pi Browser for live sandbox payment.`);
-
-      await window.Pi.createPayment({
-        amount: total,
-        memo: "MM MARKET Hackathon Escrow Order",
-        metadata: { items: cart }
-      }, {
-        onReadyForServerApproval: (id) => console.log("Approve:", id),
-        onReadyForServerCompletion: (id, txid) => {
-          alert("Payment completed! TXID: " + txid);
-          cart = [];
-          updateCartUI();
-          closeModal("cartModal");
-        },
-        onCancel: () => console.log("Cancelled"),
-        onError: (err) => alert("Payment error: " + err.message)
-      });
-    }
-
     function updateMap() {
-      const q = encodeURIComponent(document.getElementById("mapQuery").value.trim() || "Solwezi, Zambia");
+      const q = encodeURIComponent(document.getElementById("mapQuery").value.trim() || currentCountry);
       document.getElementById("gmapFrame").src = `https://www.google.com/maps?q=${q}&output=embed`;
     }
 
@@ -570,12 +778,12 @@
       const text = input.value.trim();
       if (!text) return;
       const box = document.getElementById("aiMessages");
-      box.innerHTML += `<div class="bg-amber-400/20 border border-amber-400/40 p-2 rounded-xl ml-6">${text}</div>`;
+      box.innerHTML += `<div class="bg-emerald-400/15 border border-emerald-400/30 p-2 rounded-xl ml-6">${text}</div>`;
       const l = text.toLowerCase();
-      let reply = "Select a unit size (like 1kg or 1L), add to Cart, verify delivery on Google Maps, and pay via Pi Escrow.";
-      if (l.includes("rate") || l.includes("price")) reply = "Use <strong>Sync Live</strong> or <strong>Set Rate</strong> in the top bar to update Pi → USD and ZMW conversion.";
-      if (l.includes("camera") || l.includes("seller") || l.includes("edit")) reply = "Open <strong>Seller Studio</strong>, tap <strong>Camera</strong> or <strong>Gallery</strong>, add unit variants, and edit or delete anytime.";
-      box.innerHTML += `<div class="bg-slate-800 p-2.5 rounded-xl mr-6">${reply}</div>`;
+      let reply = "Add a product variant to Cart, fill in your full delivery profile, then confirm payment with Pi.";
+      if (l.includes("country")) reply = "All countries are supported in the Welcome modal and Buyer Profile checkout.";
+      if (l.includes("seller") || l.includes("camera")) reply = "Open <strong>Seller Studio</strong> to capture photos with Camera or Gallery and manage 1kg/1L units.";
+      box.innerHTML += `<div class="bg-slate-800/90 p-2.5 rounded-xl mr-6">${reply}</div>`;
       input.value = "";
       box.scrollTop = box.scrollHeight;
     }
@@ -583,14 +791,30 @@
     function openLegal(type) {
       document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy" : "Terms of Service";
       document.getElementById("legalBody").innerHTML = type === "privacy"
-        ? "<p>MM MARKET stores minimal catalog and order metadata required for Pi escrow transactions. Product photos are compressed locally before publishing.</p>"
-        : "<p>Sellers must provide accurate unit quantities, pricing, and pickup locations. Testnet transactions follow Pi Network SDK rules.</p>";
+        ? "<p>MM MARKET uses your selected country, buyer profile, and order items solely for escrow delivery coordination.</p>"
+        : "<p>Sellers must honor listed units and pricing. Buyers must provide accurate delivery addresses before Pi settlement.</p>";
       document.getElementById("legalModal").classList.remove("hidden");
     }
 
-    function openCartModal() { updateCartUI(); document.getElementById("cartModal").classList.remove("hidden"); }
+    function openCartModal() {
+      const savedBuyer = JSON.parse(localStorage.getItem("mm_buyer_profile") || "null");
+      if (savedBuyer) {
+        document.getElementById("buyerName").value = savedBuyer.fullName || "";
+        document.getElementById("buyerPhone").value = savedBuyer.phone || "";
+        document.getElementById("buyerEmail").value = savedBuyer.email || (currentUser?.method === "email" ? currentUser.label : "");
+        if (savedBuyer.country) document.getElementById("buyerCountry").value = savedBuyer.country;
+        document.getElementById("buyerCity").value = savedBuyer.city || "";
+        document.getElementById("buyerAddress").value = savedBuyer.address || "";
+      }
+      updateCartUI();
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
+
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
+    // Init
+    populateCountrySelects(currentCountry);
+    applyCountry(currentCountry);
     updateRateLabels("(Stored rate)");
     fetchLiveRate();
     renderAll();
