@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -30,7 +30,7 @@
         <div>
           <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Global Escrow Commerce</span>
           <h2 class="text-xl font-extrabold leading-tight">Welcome to MM MARKET</h2>
-          <p class="text-xs text-slate-400">Choose your country and sign in to shop or sell.</p>
+          <p class="text-xs text-slate-400">Choose your country and sign in to shop or sell anything.</p>
         </div>
       </div>
 
@@ -105,8 +105,8 @@
           <option value="USD">USD ($)</option>
           <option value="ZMW">ZMW (K)</option>
         </select>
-        <input id="customRateInput" type="number" step="0.01" placeholder="π→USD"
-          class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs" />
+        <input id="customRateInput" type="number" step="0.0000001" placeholder="π→USD"
+          class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs" />
         <button onclick="applyCustomRate()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold">
           Set Rate
         </button>
@@ -124,30 +124,26 @@
     <section class="glass-panel rounded-3xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border border-emerald-500/20">
       <div class="space-y-1.5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300 text-[11px] font-bold">
-          Verified Buyer Profile Required Before Payment
+          Everything Marketplace • 7-Decimal Pi Precision • Verified Buyer Profile
         </span>
-        <h2 class="text-2xl font-black tracking-tight">Trade Across Every Country with Pi Escrow</h2>
+        <h2 class="text-2xl font-black tracking-tight">Buy &amp; Sell Anything Worldwide with Pi Escrow</h2>
         <p class="text-sm text-slate-300 max-w-2xl">
-          Compare unit variants (1kg, 1L, 5L, livestock &amp; devices), complete full buyer delivery details in your cart, and pay securely.
+          Browse 12+ categories, list micro-prices down to 0.0000001 π, complete your buyer delivery details in Cart, and pay securely.
         </p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openCartModal()" class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs">
-          Review Cart &amp; Checkout
+        <button onclick="openSellerModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
+          + List an Item
         </button>
       </div>
     </section>
 
     <!-- Search, Group & Sort -->
     <section class="glass-panel rounded-2xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-      <input id="searchInput" oninput="renderAll()" type="text" placeholder="Search items, units (1kg, 1L), location..."
+      <input id="searchInput" oninput="renderAll()" type="text" placeholder="Search any product, unit (1kg, 1L, 250ml), city..."
         class="md:col-span-2 bg-slate-950/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-emerald-400" />
       <select id="groupFilter" onchange="renderAll()" class="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
-        <option value="all">All Groups</option>
-        <option value="Groceries & Oils">Groceries &amp; Oils</option>
-        <option value="Livestock & Fattening">Livestock &amp; Fattening</option>
-        <option value="Electronics">Electronics</option>
-        <option value="Farm Produce">Farm Produce</option>
+        <option value="all">All Categories (12+)</option>
       </select>
       <select id="sortFilter" onchange="renderAll()" class="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
         <option value="featured">Sort: Featured</option>
@@ -157,10 +153,13 @@
       </select>
     </section>
 
+    <!-- Quick Category Pills -->
+    <section id="categoryPills" class="flex flex-wrap gap-2"></section>
+
     <!-- Grouped Catalog -->
     <section class="space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-extrabold">Marketplace Catalog</h2>
+        <h2 class="text-lg font-extrabold">Marketplace Catalog by Category</h2>
         <span id="piUserBadge" class="text-xs text-emerald-300 font-medium">Zambia • Guest mode</span>
       </div>
       <div id="groupedCatalog" class="space-y-8"></div>
@@ -209,13 +208,13 @@
     <div class="px-4 py-3 bg-slate-900/90 flex items-center justify-between border-b border-slate-800">
       <div>
         <h3 class="font-bold text-sm">MM MARKET AI Guide</h3>
-        <p class="text-[11px] text-slate-400">Checkout profile, countries, units &amp; Pi payments</p>
+        <p class="text-[11px] text-slate-400">Categories, 7-decimal Pi prices, profile &amp; checkout</p>
       </div>
       <button onclick="toggleAiDrawer()" class="text-slate-300 hover:text-white text-sm">✕</button>
     </div>
     <div id="aiMessages" class="p-3 h-60 overflow-y-auto space-y-2 text-xs">
       <div class="bg-slate-800/80 p-2.5 rounded-xl">
-        Welcome to <strong>MM MARKET</strong>! Add items to your cart, complete your full buyer profile, then pay with Pi.
+        Welcome to <strong>MM MARKET</strong>! Prices support up to 7 decimals (e.g. 0.0000001 π). Complete your buyer profile in Cart before paying.
       </div>
     </div>
     <div class="p-2.5 border-t border-slate-800 flex gap-2">
@@ -231,21 +230,16 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 class="font-bold text-base">Seller Studio — Add &amp; Edit Listings</h3>
-          <p class="text-xs text-slate-400">Capture via Camera or Gallery, manage 1kg / 1L variants</p>
+          <p class="text-xs text-slate-400">Camera/Gallery, any category, and unit prices down to 0.0000001 π</p>
         </div>
         <button onclick="closeModal('sellerModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
       <form onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input type="hidden" id="editId" />
-        <input id="pName" required type="text" placeholder="Product name (e.g. Cooking Oil)"
+        <input id="pName" required type="text" placeholder="Product or service name"
           class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <select id="pGroup" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-          <option value="Groceries & Oils">Groceries &amp; Oils</option>
-          <option value="Livestock & Fattening">Livestock &amp; Fattening</option>
-          <option value="Electronics">Electronics</option>
-          <option value="Farm Produce">Farm Produce</option>
-        </select>
+        <select id="pGroup" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
         <input id="pLocation" type="text" placeholder="Location (e.g. Solwezi)"
           class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="pStock" type="number" min="1" value="10" placeholder="Stock qty"
@@ -253,7 +247,7 @@
 
         <div class="sm:col-span-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-amber-300">Unit Variants &amp; Prices (in Pi)</span>
+            <span class="text-xs font-semibold text-amber-300">Unit Variants &amp; Prices (Pi, up to 7 decimals)</span>
             <button type="button" onclick="addVariantRow()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700">+ Add Unit</button>
           </div>
           <div id="variantRows" class="space-y-2"></div>
@@ -315,7 +309,7 @@
         <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-1 text-sm">
           <div class="flex justify-between font-bold">
             <span>Total Due (Pi):</span>
-            <span class="text-amber-300"><span id="cartTotalPi">0.00</span> π</span>
+            <span class="text-amber-300" id="cartTotalPi">0.00 π</span>
           </div>
           <div class="flex justify-between text-xs text-slate-400">
             <span>Fiat Equivalent:</span>
@@ -342,7 +336,57 @@
   </div>
 
   <script>
-    // Populate ALL countries using Intl.DisplayNames (fallback list included)
+    const PI_DECIMALS = 7;
+    const MIN_PI = 0.0000001;
+
+    function roundPi(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      return Number(n.toFixed(PI_DECIMALS));
+    }
+
+    function formatPi(piAmount) {
+      const n = roundPi(piAmount);
+      if (n === 0) return "0.00 π";
+      if (n < 0.01) return `${n.toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "")} π`;
+      return `${n.toFixed(2)} π`;
+    }
+
+    const CATEGORIES = [
+      "Groceries & Oils",
+      "Livestock & Fattening",
+      "Farm Produce & Grains",
+      "Electronics & Phones",
+      "Fashion & Footwear",
+      "Home & Furniture",
+      "Building & Hardware",
+      "Health & Personal Care",
+      "Vehicles & Spare Parts",
+      "Tools & Machinery",
+      "Services & Digital",
+      "Crafts & Art"
+    ];
+
+    function initCategories() {
+      const filterSel = document.getElementById("groupFilter");
+      const sellerSel = document.getElementById("pGroup");
+      filterSel.innerHTML = `<option value="all">All Categories (${CATEGORIES.length})</option>` +
+        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+      sellerSel.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      document.getElementById("categoryPills").innerHTML = [
+        `<button onclick="selectCategoryPill('all')" class="px-3 py-1.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold">All</button>`,
+        ...CATEGORIES.map(c =>
+          `<button onclick="selectCategoryPill('${c.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-medium">${c}</button>`
+        )
+      ].join("");
+    }
+
+    function selectCategoryPill(cat) {
+      document.getElementById("groupFilter").value = cat;
+      renderAll();
+    }
+
     const ALL_COUNTRIES = (() => {
       try {
         const dn = new Intl.DisplayNames(["en"], { type: "region" });
@@ -351,9 +395,7 @@
           for (let j = 65; j <= 90; j++) {
             const code = String.fromCharCode(i, j);
             const name = dn.of(code);
-            if (name && name !== code && !name.includes("Unknown")) {
-              codes.push(name);
-            }
+            if (name && name !== code && !name.includes("Unknown")) codes.push(name);
           }
         }
         return [...new Set(codes)].sort((a, b) => a.localeCompare(b));
@@ -363,17 +405,15 @@
     })();
 
     function populateCountrySelects(selectedCountry = "Zambia") {
-      const welcomeSel = document.getElementById("countrySelect");
-      const buyerSel = document.getElementById("buyerCountry");
-      welcomeSel.innerHTML = ALL_COUNTRIES.map(c =>
+      document.getElementById("countrySelect").innerHTML = ALL_COUNTRIES.map(c =>
         `<option value="${c}" ${c === selectedCountry ? "selected" : ""}>${c}</option>`
       ).join("");
-      buyerSel.innerHTML = ALL_COUNTRIES.map(c =>
+      document.getElementById("buyerCountry").innerHTML = ALL_COUNTRIES.map(c =>
         `<option value="${c}" ${c === selectedCountry ? "selected" : ""}>${c}</option>`
       ).join("");
     }
 
-    // Exchange Rate State
+    // Exchange Rate
     let rateUsd = parseFloat(localStorage.getItem("mm_rate_usd") || "1.00");
     let zmwPerUsd = parseFloat(localStorage.getItem("mm_zmw_usd") || "27.50");
 
@@ -385,7 +425,7 @@
 
     function applyCustomRate() {
       const val = parseFloat(document.getElementById("customRateInput").value);
-      if (!val || val <= 0) return alert("Enter a valid Pi-to-USD rate.");
+      if (!Number.isFinite(val) || val <= 0) return alert("Enter a valid Pi-to-USD rate.");
       rateUsd = val;
       localStorage.setItem("mm_rate_usd", String(rateUsd));
       updateRateLabels("(Manual rate)");
@@ -411,11 +451,19 @@
       }
     }
 
+    function formatFiat(amount, symbol) {
+      const n = Number(amount) || 0;
+      if (n === 0) return `${symbol}0.00`;
+      if (n < 0.01) return `${symbol}${n.toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "")}`;
+      return `${symbol}${n.toFixed(2)}`;
+    }
+
     function formatPrice(piAmount) {
+      const n = roundPi(piAmount);
       const curr = document.getElementById("currencySelect").value;
-      if (curr === "USD") return `$${(piAmount * rateUsd).toFixed(2)}`;
-      if (curr === "ZMW") return `K${(piAmount * rateUsd * zmwPerUsd).toFixed(2)}`;
-      return `${piAmount.toFixed(2)} π`;
+      if (curr === "USD") return formatFiat(n * rateUsd, "$");
+      if (curr === "ZMW") return formatFiat(n * rateUsd * zmwPerUsd, "K");
+      return formatPi(n);
     }
 
     // Auth & Country
@@ -427,8 +475,7 @@
       currentCountry = countryName || "Zambia";
       localStorage.setItem("mm_country_name", currentCountry);
       document.getElementById("countrySubtitle").textContent = `${currentCountry} • Global Escrow Marketplace`;
-      const mapQuery = currentCountry === "Zambia" ? "Solwezi, Zambia" : currentCountry;
-      document.getElementById("mapQuery").value = mapQuery;
+      document.getElementById("mapQuery").value = currentCountry === "Zambia" ? "Solwezi, Zambia" : currentCountry;
       document.getElementById("buyerCountry").value = currentCountry;
       updateMap();
       updateAuthUI();
@@ -485,33 +532,17 @@
 
     // Catalog
     const defaultProducts = [
-      {
-        id: 1, name: "Cooking Oil", group: "Groceries & Oils", location: "Solwezi Central", stock: 25,
-        img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80",
-        variants: [{ unit: "1L", pricePi: 1.2 }, { unit: "5L", pricePi: 5.5 }]
-      },
-      {
-        id: 2, name: "Fattening Cattle", group: "Livestock & Fattening", location: "Solwezi Rural", stock: 6,
-        img: "https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600&q=80",
-        variants: [{ unit: "1 Head", pricePi: 120 }, { unit: "50kg Live", pricePi: 35 }]
-      },
-      {
-        id: 3, name: "Dual-SIM Smartphone", group: "Electronics", location: "Solwezi Town", stock: 12,
-        img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80",
-        variants: [{ unit: "1 Unit", pricePi: 38 }]
-      },
-      {
-        id: 4, name: "Irrigated Potatoes", group: "Farm Produce", location: "Solwezi West", stock: 40,
-        img: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600&q=80",
-        variants: [{ unit: "1kg", pricePi: 0.45 }, { unit: "10kg Bag", pricePi: 4.0 }]
-      }
+      { id: 1, name: "Cooking Oil", group: "Groceries & Oils", location: "Solwezi Central", stock: 25, img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80", variants: [{ unit: "1L", pricePi: 1.2 }, { unit: "5L", pricePi: 5.5 }] },
+      { id: 2, name: "Fattening Cattle", group: "Livestock & Fattening", location: "Solwezi Rural", stock: 6, img: "https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600&q=80", variants: [{ unit: "1 Head", pricePi: 120 }, { unit: "50kg Live", pricePi: 35 }] },
+      { id: 3, name: "Irrigated Potatoes", group: "Farm Produce & Grains", location: "Solwezi West", stock: 40, img: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600&q=80", variants: [{ unit: "1kg", pricePi: 0.45 }, { unit: "10kg Bag", pricePi: 4.0 }] },
+      { id: 4, name: "Dual-SIM Smartphone", group: "Electronics & Phones", location: "Solwezi Town", stock: 12, img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80", variants: [{ unit: "1 Unit", pricePi: 38 }] }
     ];
 
-    let products = JSON.parse(localStorage.getItem("mm_products_v2") || "null") || defaultProducts;
+    let products = JSON.parse(localStorage.getItem("mm_products_v4") || "null") || defaultProducts;
     let cart = [];
     let draftPhoto = "";
 
-    function persistProducts() { localStorage.setItem("mm_products_v2", JSON.stringify(products)); }
+    function persistProducts() { localStorage.setItem("mm_products_v4", JSON.stringify(products)); }
 
     function renderAll() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -520,30 +551,31 @@
 
       let list = products.filter(p => {
         const unitMatch = p.variants.some(v => v.unit.toLowerCase().includes(q));
-        const textMatch = p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q) || unitMatch;
+        const textMatch = p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q) || p.group.toLowerCase().includes(q) || unitMatch;
         return (group === "all" || p.group === group) && textMatch;
       });
 
-      const minPrice = (p) => Math.min(...p.variants.map(v => v.pricePi));
+      const minPrice = (p) => Math.min(...p.variants.map(v => roundPi(v.pricePi)));
       if (sort === "price-asc") list.sort((a, b) => minPrice(a) - minPrice(b));
       if (sort === "price-desc") list.sort((a, b) => minPrice(b) - minPrice(a));
       if (sort === "unit") list.sort((a, b) => (a.variants[0]?.unit || "").localeCompare(b.variants[0]?.unit || ""));
 
-      const groups = [...new Set(list.map(p => p.group))];
-      document.getElementById("groupedCatalog").innerHTML = groups.map(g => {
+      const activeGroups = group === "all" ? [...new Set(list.map(p => p.group))] : [group];
+      document.getElementById("groupedCatalog").innerHTML = activeGroups.map(g => {
         const items = list.filter(p => p.group === g);
         return `
           <div class="space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
               <h3 class="text-base font-extrabold text-amber-300">${g}</h3>
-              <span class="text-xs text-slate-400">${items.length} item(s)</span>
+              <span class="text-xs text-slate-400">${items.length} listing(s)</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${items.map(p => renderCard(p)).join("")}
+              ${items.length ? items.map(p => renderCard(p)).join("") :
+                `<div class="glass-panel rounded-2xl p-5 text-xs text-slate-400 col-span-full">No listings in this category yet. Click <strong>Seller Studio</strong> to add one.</div>`}
             </div>
           </div>
         `;
-      }).join("") || `<p class="text-sm text-slate-400">No products match your filter.</p>`;
+      }).join("") || `<p class="text-sm text-slate-400">No listings match your filter.</p>`;
 
       renderSellerList();
     }
@@ -578,17 +610,17 @@
       const p = products.find(x => x.id === productId);
       const idx = Number(document.getElementById(`var-${productId}`).value || 0);
       const v = p.variants[idx];
-      cart.push({ productId: p.id, name: p.name, unit: v.unit, pricePi: v.pricePi });
+      cart.push({ productId: p.id, name: p.name, unit: v.unit, pricePi: roundPi(v.pricePi) });
       updateCartUI();
       openCartModal();
     }
 
     function updateCartUI() {
       document.getElementById("cartCount").textContent = cart.length;
-      const totalPi = cart.reduce((s, i) => s + i.pricePi, 0);
-      document.getElementById("cartTotalPi").textContent = totalPi.toFixed(2);
+      const totalPi = roundPi(cart.reduce((s, i) => s + roundPi(i.pricePi), 0));
+      document.getElementById("cartTotalPi").textContent = formatPi(totalPi);
       document.getElementById("cartTotalFiat").textContent =
-        `$${(totalPi * rateUsd).toFixed(2)} USD • K${(totalPi * rateUsd * zmwPerUsd).toFixed(2)} ZMW`;
+        `${formatFiat(totalPi * rateUsd, "$")} USD • ${formatFiat(totalPi * rateUsd * zmwPerUsd, "K")} ZMW`;
       document.getElementById("cartItems").innerHTML = cart.map((item, i) => `
         <div class="flex justify-between items-center bg-slate-950/90 border border-slate-800 p-2.5 rounded-xl">
           <div>
@@ -617,9 +649,8 @@
 
     async function submitOrderPayment(e) {
       e.preventDefault();
-      const total = cart.reduce((s, i) => s + i.pricePi, 0);
-      if (total <= 0) return alert("Add at least one item to your cart before paying.");
-
+      const total = roundPi(cart.reduce((s, i) => s + roundPi(i.pricePi), 0));
+      if (total < MIN_PI) return alert("Add at least one item to your cart before paying.");
       const buyer = getBuyerProfile();
       if (!buyer.fullName || !buyer.phone || !buyer.email || !buyer.country || !buyer.city || !buyer.address) {
         return alert("Please complete every field in your buyer profile before payment.");
@@ -629,16 +660,14 @@
         orderId: "MM-" + Date.now(),
         buyer,
         items: cart,
-        totalPi: Number(total.toFixed(2)),
-        totalUsd: Number((total * rateUsd).toFixed(2)),
+        totalPi: total,
+        totalUsd: Number((total * rateUsd).toFixed(7)),
         account: currentUser
       };
       localStorage.setItem("mm_last_order", JSON.stringify(orderSummary));
 
       if (!window.Pi) {
-        alert(
-          `Profile Verified!\nOrder: ${orderSummary.orderId}\nBuyer: ${buyer.fullName} (${buyer.city}, ${buyer.country})\nTotal: ${total.toFixed(2)} π ($${orderSummary.totalUsd} USD)\n\nOpen inside Pi Browser to trigger live Pi Sandbox payment.`
-        );
+        alert(`Profile Verified!\nOrder: ${orderSummary.orderId}\nBuyer: ${buyer.fullName} (${buyer.city}, ${buyer.country})\nTotal: ${formatPi(total)}\n\nOpen inside Pi Browser to trigger live Pi Sandbox payment.`);
         return;
       }
 
@@ -673,11 +702,12 @@
       } else {
         document.getElementById("editId").value = "";
         document.getElementById("pName").value = "";
+        document.getElementById("pGroup").value = CATEGORIES[0];
         document.getElementById("pLocation").value = currentCountry;
         document.getElementById("pStock").value = 10;
         draftPhoto = "";
         addVariantRow("1kg", 2.0);
-        addVariantRow("1L", 3.5);
+        addVariantRow("250ml", MIN_PI);
       }
       const prev = document.getElementById("photoPreview");
       if (draftPhoto) { prev.src = draftPhoto; prev.classList.remove("hidden"); }
@@ -688,9 +718,10 @@
     function addVariantRow(unit = "", pricePi = "") {
       const row = document.createElement("div");
       row.className = "flex gap-2";
+      const valStr = pricePi === "" ? "" : roundPi(pricePi).toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "");
       row.innerHTML = `
-        <input type="text" value="${unit}" placeholder="Unit (1kg, 1L, 5L)" class="v-unit flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
-        <input type="number" step="0.01" value="${pricePi}" placeholder="Price (Pi)" class="v-price w-28 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
+        <input type="text" value="${unit}" placeholder="Unit (1kg, 1L, 250ml)" class="v-unit flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
+        <input type="number" step="0.0000001" min="0.0000001" value="${valStr}" placeholder="Price (e.g. 0.0000001)" class="v-price w-36 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
         <button type="button" onclick="this.parentElement.remove()" class="px-2 text-rose-400 text-xs">✕</button>
       `;
       document.getElementById("variantRows").appendChild(row);
@@ -721,10 +752,15 @@
     function saveProduct(e) {
       e.preventDefault();
       const editId = document.getElementById("editId").value;
-      const variants = [...document.querySelectorAll("#variantRows > div")].map(r => ({
-        unit: r.querySelector(".v-unit").value.trim() || "1 Unit",
-        pricePi: parseFloat(r.querySelector(".v-price").value) || 1
-      }));
+      const variants = [];
+      for (const r of document.querySelectorAll("#variantRows > div")) {
+        const unit = r.querySelector(".v-unit").value.trim() || "1 Unit";
+        const parsed = parseFloat(r.querySelector(".v-price").value);
+        if (!Number.isFinite(parsed) || parsed < MIN_PI) {
+          return alert(`Unit "${unit}" must have a valid Pi price of at least ${MIN_PI}.`);
+        }
+        variants.push({ unit, pricePi: roundPi(parsed) });
+      }
       if (!variants.length) return alert("Add at least one unit variant.");
 
       const payload = {
@@ -756,7 +792,7 @@
         <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
           <div>
             <span class="font-bold">${p.name}</span>
-            <span class="text-slate-400">• ${p.group} • ${p.variants.map(v => v.unit).join(", ")}</span>
+            <span class="text-slate-400">• ${p.group} • ${p.variants.map(v => `${v.unit} (${formatPi(v.pricePi)})`).join(", ")}</span>
           </div>
           <div class="flex gap-2">
             <button onclick='openSellerModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-amber-300 hover:underline">Edit</button>
@@ -780,9 +816,9 @@
       const box = document.getElementById("aiMessages");
       box.innerHTML += `<div class="bg-emerald-400/15 border border-emerald-400/30 p-2 rounded-xl ml-6">${text}</div>`;
       const l = text.toLowerCase();
-      let reply = "Add a product variant to Cart, fill in your full delivery profile, then confirm payment with Pi.";
-      if (l.includes("country")) reply = "All countries are supported in the Welcome modal and Buyer Profile checkout.";
-      if (l.includes("seller") || l.includes("camera")) reply = "Open <strong>Seller Studio</strong> to capture photos with Camera or Gallery and manage 1kg/1L units.";
+      let reply = "Pick any category, choose a unit size, complete your buyer profile in Cart, then pay with Pi.";
+      if (l.includes("decimal") || l.includes("0.0000001") || l.includes("price")) reply = "Seller Studio supports up to 7 decimals (0.0000001 π) across listings, cart totals, and checkout.";
+      if (l.includes("seller") || l.includes("camera")) reply = "Open <strong>Seller Studio</strong> to capture photos with Camera or Gallery and assign any category.";
       box.innerHTML += `<div class="bg-slate-800/90 p-2.5 rounded-xl mr-6">${reply}</div>`;
       input.value = "";
       box.scrollTop = box.scrollHeight;
@@ -813,6 +849,7 @@
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     // Init
+    initCategories();
     populateCountrySelects(currentCountry);
     applyCountry(currentCountry);
     updateRateLabels("(Stored rate)");
@@ -820,4 +857,4 @@
     renderAll();
   </script>
 </body>
-</html> 
+</html>
