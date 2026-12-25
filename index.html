@@ -20,30 +20,33 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Entry Sign-In Gate (Shown First) -->
+  <!-- Entry Sign-In Gate -->
   <div id="gateScreen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
-    <div class="panel rounded-3xl max-w-md w-full p-6 space-y-5 border-emerald-500/30">
+    <div class="panel rounded-3xl max-w-md w-full p-6 space-y-4 border-emerald-500/30">
       <div class="flex items-center gap-3">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-lg">MM</div>
         <div>
           <h1 class="font-extrabold text-xl leading-tight">MM MARKET</h1>
-          <p class="text-xs text-slate-400">@omer25091 • Pi Mainnet Escrow (7-Decimal π)</p>
+          <p class="text-xs text-slate-400">@omer25091 • Pi Mainnet Escrow</p>
         </div>
       </div>
 
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Sign in with your <strong>Pi Wallet</strong> or <strong>Email</strong> to buy, sell, edit, or delete listings with exact 7-decimal Pi precision.
-      </p>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="gateCountry" class="text-xs font-bold text-emerald-300">1. Select Your Country</label>
+          <span id="countryTotalBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">195 Countries Available</span>
+        </div>
+        <select id="gateCountry" onchange="syncGateCountry()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"></select>
+      </div>
 
       <button type="button" onclick="signInPi('gate')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-sm">
-        Sign in with Pi (username + payments)
+        Sign in with Pi
       </button>
 
-      <div class="border-t border-slate-800 pt-4 space-y-2.5">
-        <label class="block text-xs font-semibold text-slate-300">Or Sign in with Email</label>
-        <input id="gateName" type="text" placeholder="Display Name (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
+      <div class="border-t border-slate-800 pt-3.5 space-y-2.5">
+        <label for="gateEmail" class="block text-xs font-semibold text-slate-300">Or Continue with Email</label>
         <input id="gateEmail" type="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
-        <button type="button" onclick="signInEmail('gate')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Continue with Email</button>
+        <button type="button" onclick="signInEmail()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Continue with Email</button>
       </div>
 
       <p id="gateStatus" class="text-xs text-amber-300 min-h-[1rem]"></p>
@@ -84,7 +87,7 @@
     <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5 flex-wrap">
         <span class="text-emerald-300 font-semibold">● Escrow Active</span>
-        <span id="rateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">1 π = $314,159.0000 USD</span>
+        <span id="rateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">1 π = $0.0569 USD</span>
         <select id="countrySelect" onchange="saveCountry()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-amber-300"></select>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -248,9 +251,46 @@
     const GCV_RATE = 314159;
     const DEFAULT_MARKET_RATE = 0.0569;
     const COUNTRIES = [
-      ["ZM", "Zambia"], ["BI", "Burundi"], ["RW", "Rwanda"], ["CD", "DR Congo"],
-      ["KE", "Kenya"], ["UG", "Uganda"], ["TZ", "Tanzania"], ["NG", "Nigeria"],
-      ["GH", "Ghana"], ["ZA", "South Africa"], ["US", "United States"], ["GB", "United Kingdom"]
+      ["AF","Afghanistan"],["AL","Albania"],["DZ","Algeria"],["AD","Andorra"],["AO","Angola"],
+      ["AG","Antigua and Barbuda"],["AR","Argentina"],["AM","Armenia"],["AU","Australia"],["AT","Austria"],
+      ["AZ","Azerbaijan"],["BS","Bahamas"],["BH","Bahrain"],["BD","Bangladesh"],["BB","Barbados"],
+      ["BY","Belarus"],["BE","Belgium"],["BZ","Belize"],["BJ","Benin"],["BT","Bhutan"],
+      ["BO","Bolivia"],["BA","Bosnia and Herzegovina"],["BW","Botswana"],["BR","Brazil"],["BN","Brunei"],
+      ["BG","Bulgaria"],["BF","Burkina Faso"],["BI","Burundi"],["CV","Cabo Verde"],["KH","Cambodia"],
+      ["CM","Cameroon"],["CA","Canada"],["CF","Central African Republic"],["TD","Chad"],["CL","Chile"],
+      ["CN","China"],["CO","Colombia"],["KM","Comoros"],["CG","Congo"],["CD","Congo (DRC)"],
+      ["CR","Costa Rica"],["CI","Côte d'Ivoire"],["HR","Croatia"],["CU","Cuba"],["CY","Cyprus"],
+      ["CZ","Czechia"],["DK","Denmark"],["DJ","Djibouti"],["DM","Dominica"],["DO","Dominican Republic"],
+      ["EC","Ecuador"],["EG","Egypt"],["SV","El Salvador"],["GQ","Equatorial Guinea"],["ER","Eritrea"],
+      ["EE","Estonia"],["SZ","Eswatini"],["ET","Ethiopia"],["FJ","Fiji"],["FI","Finland"],
+      ["FR","France"],["GA","Gabon"],["GM","Gambia"],["GE","Georgia"],["DE","Germany"],
+      ["GH","Ghana"],["GR","Greece"],["GD","Grenada"],["GT","Guatemala"],["GN","Guinea"],
+      ["GW","Guinea-Bissau"],["GY","Guyana"],["HT","Haiti"],["HN","Honduras"],["HU","Hungary"],
+      ["IS","Iceland"],["IN","India"],["ID","Indonesia"],["IR","Iran"],["IQ","Iraq"],
+      ["IE","Ireland"],["IL","Israel"],["IT","Italy"],["JM","Jamaica"],["JP","Japan"],
+      ["JO","Jordan"],["KZ","Kazakhstan"],["KE","Kenya"],["KI","Kiribati"],["KP","Korea (North)"],
+      ["KR","Korea (South)"],["KW","Kuwait"],["KG","Kyrgyzstan"],["LA","Laos"],["LV","Latvia"],
+      ["LB","Lebanon"],["LS","Lesotho"],["LR","Liberia"],["LY","Libya"],["LI","Liechtenstein"],
+      ["LT","Lithuania"],["LU","Luxembourg"],["MG","Madagascar"],["MW","Malawi"],["MY","Malaysia"],
+      ["MV","Maldives"],["ML","Mali"],["MT","Malta"],["MH","Marshall Islands"],["MR","Mauritania"],
+      ["MU","Mauritius"],["MX","Mexico"],["FM","Micronesia"],["MD","Moldova"],["MC","Monaco"],
+      ["MN","Mongolia"],["ME","Montenegro"],["MA","Morocco"],["MZ","Mozambique"],["MM","Myanmar"],
+      ["NA","Namibia"],["NR","Nauru"],["NP","Nepal"],["NL","Netherlands"],["NZ","New Zealand"],
+      ["NI","Nicaragua"],["NE","Niger"],["NG","Nigeria"],["MK","North Macedonia"],["NO","Norway"],
+      ["OM","Oman"],["PK","Pakistan"],["PW","Palau"],["PS","Palestine"],["PA","Panama"],
+      ["PG","Papua New Guinea"],["PY","Paraguay"],["PE","Peru"],["PH","Philippines"],["PL","Poland"],
+      ["PT","Portugal"],["QA","Qatar"],["RO","Romania"],["RU","Russia"],["RW","Rwanda"],
+      ["KN","Saint Kitts and Nevis"],["LC","Saint Lucia"],["VC","Saint Vincent and the Grenadines"],
+      ["WS","Samoa"],["SM","San Marino"],["ST","Sao Tome and Principe"],["SA","Saudi Arabia"],
+      ["SN","Senegal"],["RS","Serbia"],["SC","Seychelles"],["SL","Sierra Leone"],["SG","Singapore"],
+      ["SK","Slovakia"],["SI","Slovenia"],["SB","Solomon Islands"],["SO","Somalia"],["ZA","South Africa"],
+      ["SS","South Sudan"],["ES","Spain"],["LK","Sri Lanka"],["SD","Sudan"],["SR","Suriname"],
+      ["SE","Sweden"],["CH","Switzerland"],["SY","Syria"],["TJ","Tajikistan"],["TZ","Tanzania"],
+      ["TH","Thailand"],["TL","Timor-Leste"],["TG","Togo"],["TO","Tonga"],["TT","Trinidad and Tobago"],
+      ["TN","Tunisia"],["TR","Turkey"],["TM","Turkmenistan"],["TV","Tuvalu"],["UG","Uganda"],
+      ["UA","Ukraine"],["AE","United Arab Emirates"],["GB","United Kingdom"],["US","United States"],
+      ["UY","Uruguay"],["UZ","Uzbekistan"],["VU","Vanuatu"],["VA","Vatican City"],["VE","Venezuela"],
+      ["VN","Vietnam"],["YE","Yemen"],["ZM","Zambia"],["ZW","Zimbabwe"]
     ];
     const CATEGORIES = ["All", "Electronics", "Groceries", "Agriculture", "Livestock", "Fashion", "Home & Kitchen", "Digital Goods", "Services", "Vehicles", "Health", "Crafts"];
 
@@ -258,7 +298,6 @@
     const fmtPi = v => toPi7(v).toFixed(7) + " π";
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
-    // Realistic photo fallbacks (guaranteed valid HTTPS images with instant canvas/svg backup if offline)
     function photoFallback(label, c1, c2) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.06)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
@@ -334,6 +373,7 @@
 
     async function signInPi(source) {
       initPi();
+      syncGateCountry();
       const statusEl = document.getElementById(source === "gate" ? "gateStatus" : "payStatus");
       if (!window.Pi?.authenticate) {
         if (statusEl) statusEl.textContent = "Pi SDK detected outside Pi Browser. You can use Email or Guest to browse.";
@@ -364,10 +404,10 @@
 
     function signInEmail() {
       const email = document.getElementById("gateEmail").value.trim();
-      const name = document.getElementById("gateName").value.trim();
       const st = document.getElementById("gateStatus");
       if (!email.includes("@")) { st.textContent = "Enter a valid email address."; return; }
-      user = { type: "email", handle: name || email.split("@")[0], email };
+      syncGateCountry();
+      user = { type: "email", handle: email.split("@")[0], email };
       localStorage.setItem("mm_user_v9", JSON.stringify(user));
       updateHeader();
       closeGate();
@@ -375,6 +415,7 @@
     }
 
     function enterGuest() {
+      syncGateCountry();
       user = { type: "guest", handle: "Guest" };
       localStorage.setItem("mm_user_v9", JSON.stringify(user));
       updateHeader();
@@ -407,16 +448,42 @@
     }
 
     function initSelectors() {
+      const optionsHtml = COUNTRIES.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
+      const savedCode = localStorage.getItem("mm_country_v9") || "ZM";
+
+      const gateSel = document.getElementById("gateCountry");
+      if (gateSel) {
+        gateSel.innerHTML = optionsHtml;
+        gateSel.value = savedCode;
+      }
+      const badge = document.getElementById("countryTotalBadge");
+      if (badge) badge.textContent = `${COUNTRIES.length} Countries Available`;
+
       const cSel = document.getElementById("countrySelect");
-      cSel.innerHTML = COUNTRIES.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
-      cSel.value = localStorage.getItem("mm_country_v9") || "ZM";
+      if (cSel) {
+        cSel.innerHTML = optionsHtml;
+        cSel.value = savedCode;
+      }
+
       document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       renderPills();
     }
 
+    function syncGateCountry() {
+      const gateSel = document.getElementById("gateCountry");
+      if (!gateSel) return;
+      const code = gateSel.value;
+      localStorage.setItem("mm_country_v9", code);
+      const cSel = document.getElementById("countrySelect");
+      if (cSel) cSel.value = code;
+    }
+
     function saveCountry() {
-      localStorage.setItem("mm_country_v9", document.getElementById("countrySelect").value);
+      const code = document.getElementById("countrySelect").value;
+      localStorage.setItem("mm_country_v9", code);
+      const gateSel = document.getElementById("gateCountry");
+      if (gateSel) gateSel.value = code;
     }
 
     function renderPills() {
