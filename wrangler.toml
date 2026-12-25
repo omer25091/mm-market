@@ -1,6 +1,3 @@
-name = "mm-market-live"
-main = "worker.js"
-compatibility_date = "2026-12-01"
-
-[assets]
-directory = "."
+ [[kv_namespaces]]
+binding = "MARKET_KV"
+id = "29792d383bfa4bc08fd387520634ee2"
