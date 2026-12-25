@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MM MARKET — Global Pi Marketplace</title>
+  <title>MM MARKET — Global Pi Mainnet Marketplace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
@@ -14,9 +14,14 @@
         #060b14;
     }
     .glass-panel {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #legalModal, #legalModal * { visibility: visible; }
+      #legalModal { position: static; background: #fff; color: #000; }
     }
   </style>
 </head>
@@ -28,9 +33,9 @@
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center shrink-0 shadow-lg">MM</div>
         <div>
-          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Global Escrow Commerce</span>
+          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Pi Mainnet Escrow Commerce</span>
           <h2 class="text-xl font-extrabold leading-tight">Welcome to MM MARKET</h2>
-          <p class="text-xs text-slate-400">Choose your country and sign in to shop or sell anything.</p>
+          <p class="text-xs text-slate-400">Choose your country and sign in to shop or sell globally.</p>
         </div>
       </div>
 
@@ -40,8 +45,8 @@
       </div>
 
       <div class="space-y-2.5 pt-1">
-        <button onclick="welcomeSignInPi()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg transition">
-          Sign in with Pi
+        <button type="button" onclick="welcomeSignInPi()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg transition">
+          Sign in with Pi (Mainnet)
         </button>
 
         <div class="relative flex items-center py-1">
@@ -67,22 +72,28 @@
       <div class="flex items-center gap-3 shrink-0">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center">MM</div>
         <div>
-          <h1 class="font-extrabold text-base leading-tight tracking-tight">MM MARKET</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base leading-tight tracking-tight">MM MARKET</h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 font-bold">MAINNET</span>
+          </div>
           <p id="countrySubtitle" class="text-[11px] text-emerald-300 font-medium">Zambia • Global Escrow Marketplace</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 overflow-x-auto max-w-full py-0.5">
-        <button onclick="openWelcomeModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
+        <button type="button" onclick="openWelcomeModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
           Country
         </button>
-        <button onclick="openSellerModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
+        <button type="button" onclick="openSellerModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
           Seller Studio
         </button>
-        <button onclick="openCartModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
+        <button type="button" onclick="openOrdersModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
+          Orders (<span id="ordersCount">0</span>)
+        </button>
+        <button type="button" onclick="openCartModal()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold border border-slate-700 shrink-0 whitespace-nowrap">
           Cart (<span id="cartCount">0</span>)
         </button>
-        <button id="piLoginBtn" onclick="openWelcomeModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0 whitespace-nowrap">
+        <button type="button" id="piLoginBtn" onclick="openWelcomeModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shrink-0 whitespace-nowrap">
           Sign in with Pi
         </button>
       </div>
@@ -107,10 +118,10 @@
         </select>
         <input id="customRateInput" type="number" step="0.0000001" placeholder="π→USD"
           class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs" />
-        <button onclick="applyCustomRate()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold">
+        <button type="button" onclick="applyCustomRate()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold">
           Set Rate
         </button>
-        <button onclick="fetchLiveRate()" class="px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 font-semibold">
+        <button type="button" onclick="fetchLiveRate()" class="px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-300 border border-emerald-400/40 font-semibold">
           Sync Live
         </button>
       </div>
@@ -128,11 +139,11 @@
         </span>
         <h2 class="text-2xl font-black tracking-tight">Buy &amp; Sell Anything Worldwide with Pi Escrow</h2>
         <p class="text-sm text-slate-300 max-w-2xl">
-          Browse 12+ categories, list micro-prices down to 0.0000001 π, complete your buyer delivery details in Cart, and pay securely.
+          Browse 12+ categories, list micro-prices down to 0.0000001 π, complete your buyer delivery details in Cart, and pay on Pi Mainnet.
         </p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openSellerModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
+        <button type="button" onclick="openSellerModal()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
           + List an Item
         </button>
       </div>
@@ -174,7 +185,7 @@
         </div>
         <div class="flex gap-2">
           <input id="mapQuery" type="text" value="Solwezi, Zambia" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs" />
-          <button onclick="updateMap()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+          <button type="button" onclick="updateMap()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
             Update Map
           </button>
         </div>
@@ -190,7 +201,7 @@
   <!-- Footer -->
   <footer class="bg-slate-950/90 border-t border-slate-800/80 mt-10">
     <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-      <p>© 2026 MM MARKET (@omer25091) • Global Pi Marketplace</p>
+      <p>© 2026 MM MARKET (@omer25091) • Global Pi Mainnet Marketplace</p>
       <div class="flex items-center gap-4">
         <a href="#privacy" onclick="openLegal('privacy'); return false;" class="text-emerald-300 hover:underline">Privacy Policy</a>
         <a href="#terms" onclick="openLegal('terms'); return false;" class="text-emerald-300 hover:underline">Terms of Service</a>
@@ -199,7 +210,7 @@
   </footer>
 
   <!-- Floating AI Guide -->
-  <button onclick="toggleAiDrawer()" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-extrabold text-sm shadow-2xl">
+  <button type="button" onclick="toggleAiDrawer()" class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-extrabold text-sm shadow-2xl">
     🤖 AI Guide
   </button>
 
@@ -210,7 +221,7 @@
         <h3 class="font-bold text-sm">MM MARKET AI Guide</h3>
         <p class="text-[11px] text-slate-400">Categories, 7-decimal Pi prices, profile &amp; checkout</p>
       </div>
-      <button onclick="toggleAiDrawer()" class="text-slate-300 hover:text-white text-sm">✕</button>
+      <button type="button" onclick="toggleAiDrawer()" class="text-slate-300 hover:text-white text-sm">✕</button>
     </div>
     <div id="aiMessages" class="p-3 h-60 overflow-y-auto space-y-2 text-xs">
       <div class="bg-slate-800/80 p-2.5 rounded-xl">
@@ -220,7 +231,7 @@
     <div class="p-2.5 border-t border-slate-800 flex gap-2">
       <input id="aiInput" type="text" placeholder="Ask AI Guide..." onkeydown="if(event.key==='Enter') sendAiMessage()"
         class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs outline-none" />
-      <button onclick="sendAiMessage()" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Send</button>
+      <button type="button" onclick="sendAiMessage()" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">Send</button>
     </div>
   </div>
 
@@ -232,7 +243,7 @@
           <h3 class="font-bold text-base">Seller Studio — Add &amp; Edit Listings</h3>
           <p class="text-xs text-slate-400">Camera/Gallery, any category, and unit prices down to 0.0000001 π</p>
         </div>
-        <button onclick="closeModal('sellerModal')" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closeModal('sellerModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
       <form onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -282,12 +293,14 @@
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 class="font-bold text-base">Cart &amp; Buyer Profile Checkout</h3>
-          <p class="text-xs text-slate-400">Complete all buyer details before payment is enabled.</p>
+          <p class="text-xs text-slate-400">Complete all buyer details before Mainnet payment.</p>
         </div>
-        <button onclick="closeModal('cartModal')" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="closeModal('cartModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
 
       <div id="cartItems" class="space-y-2 text-sm max-h-44 overflow-y-auto"></div>
+
+      <div id="paymentStatusBanner" class="hidden text-xs px-3 py-2 rounded-xl bg-emerald-400/15 text-emerald-200 border border-emerald-400/30"></div>
 
       <form id="buyerProfileForm" onsubmit="submitOrderPayment(event)" class="space-y-3 border-t border-slate-800 pt-3">
         <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Required Buyer Profile</p>
@@ -317,27 +330,55 @@
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg">
+        <button id="paySubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg disabled:opacity-50">
           Confirm Profile &amp; Pay with Pi
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Legal Modal -->
-  <div id="legalModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-lg w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="legalTitle" class="font-bold text-base"></h3>
-        <button onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white">✕</button>
+  <!-- Orders / Receipts Modal -->
+  <div id="ordersModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-5 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-bold text-base">Orders &amp; Mainnet Receipts</h3>
+          <p class="text-xs text-slate-400">Saved locally with paymentId and blockchain txid.</p>
+        </div>
+        <button type="button" onclick="closeModal('ordersModal')" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <div id="legalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+      <div id="ordersList" class="space-y-2.5 max-h-96 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Legal Modal -->
+  <div id="legalModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-2xl w-full p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="legalTitle" class="font-bold text-base"></h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyLegalText()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Copy</button>
+          <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Print</button>
+          <button type="button" onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white px-1">✕</button>
+        </div>
+      </div>
+      <div id="legalBody" class="text-xs text-slate-300 space-y-3 leading-relaxed max-h-[65vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
   <script>
     const PI_DECIMALS = 7;
     const MIN_PI = 0.0000001;
+    const API_BASE = ""; // Same-origin Worker routes (/api/pi/approve, /api/pi/complete, /api/pi/incomplete)
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function roundPi(val) {
       const n = Number(val);
@@ -348,8 +389,7 @@
     function formatPi(piAmount) {
       const n = roundPi(piAmount);
       if (n === 0) return "0.00 π";
-      if (n < 0.01) return `${n.toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "")} π`;
-      return `${n.toFixed(2)} π`;
+      if (n < 0.01) return `${n.toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "")} π`; return `${n.toFixed(2)} π`;
     }
 
     const CATEGORIES = [
@@ -371,15 +411,26 @@
       const filterSel = document.getElementById("groupFilter");
       const sellerSel = document.getElementById("pGroup");
       filterSel.innerHTML = `<option value="all">All Categories (${CATEGORIES.length})</option>` +
-        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
-      sellerSel.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+        CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      sellerSel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
 
-      document.getElementById("categoryPills").innerHTML = [
-        `<button onclick="selectCategoryPill('all')" class="px-3 py-1.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold">All</button>`,
-        ...CATEGORIES.map(c =>
-          `<button onclick="selectCategoryPill('${c.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-medium">${c}</button>`
-        )
-      ].join("");
+      const pillsEl = document.getElementById("categoryPills");
+      pillsEl.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "px-3 py-1.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold";
+      allBtn.textContent = "All";
+      allBtn.onclick = () => selectCategoryPill("all");
+      pillsEl.appendChild(allBtn);
+
+      CATEGORIES.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700/80 text-xs font-medium";
+        btn.textContent = c;
+        btn.onclick = () => selectCategoryPill(c);
+        pillsEl.appendChild(btn);
+      });
     }
 
     function selectCategoryPill(cat) {
@@ -405,55 +456,8 @@
     })();
 
     function populateCountrySelects(selectedCountry = "Zambia") {
-      document.getElementById("countrySelect").innerHTML = ALL_COUNTRIES.map(c =>
-        `<option value="${c}" ${c === selectedCountry ? "selected" : ""}>${c}</option>`
-      ).join("");
-      document.getElementById("buyerCountry").innerHTML = ALL_COUNTRIES.map(c =>
-        `<option value="${c}" ${c === selectedCountry ? "selected" : ""}>${c}</option>`
-      ).join("");
-    }
-
-    // Exchange Rate
-    let rateUsd = parseFloat(localStorage.getItem("mm_rate_usd") || "1.00");
-    let zmwPerUsd = parseFloat(localStorage.getItem("mm_zmw_usd") || "27.50");
-
-    function updateRateLabels(statusText) {
-      document.getElementById("rateUsdText").textContent = rateUsd.toFixed(2);
-      document.getElementById("rateZmwText").textContent = (rateUsd * zmwPerUsd).toFixed(2);
-      if (statusText) document.getElementById("rateStatus").textContent = statusText;
-    }
-
-    function applyCustomRate() {
-      const val = parseFloat(document.getElementById("customRateInput").value);
-      if (!Number.isFinite(val) || val <= 0) return alert("Enter a valid Pi-to-USD rate.");
-      rateUsd = val;
-      localStorage.setItem("mm_rate_usd", String(rateUsd));
-      updateRateLabels("(Manual rate)");
-      renderAll();
-    }
-
-    async function fetchLiveRate() {
-      try {
-        const [piRes, fxRes] = await Promise.all([
-          fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd"),
-          fetch("https://open.er-api.com/v6/latest/USD")
-        ]);
-        const piData = await piRes.json();
-        const fxData = await fxRes.json();
-        if (piData["pi-network"]?.usd) rateUsd = Number(piData["pi-network"].usd);
-        if (fxData?.rates?.ZMW) zmwPerUsd = Number(fxData.rates.ZMW);
-        localStorage.setItem("mm_rate_usd", String(rateUsd));
-        localStorage.setItem("mm_zmw_usd", String(zmwPerUsd));
-        updateRateLabels("(Live synced)");
-        renderAll();
-      } catch {
-        updateRateLabels("(Offline fallback)");
-      }
-    }
-
-    function formatFiat(amount, symbol) {
-      const n = Number(amount) || 0;
-      if (n === 0) return `${symbol}0.00`;
+      const opts = ALL_COUNTRIES.map(c =>
+        `<option value="${escapeHtml(c)}" ${c === selectedCountry ? "selected" : ""}>${escapeHtml(c)}</option>` ).join(""); document.getElementById("countrySelect").innerHTML = opts; document.getElementById("buyerCountry").innerHTML = opts; }  // Exchange Rate let rateUsd = parseFloat(localStorage.getItem("mm_rate_usd") \vert{}\vert{} "1.00"); let zmwPerUsd = parseFloat(localStorage.getItem("mm_zmw_usd") \vert{}\vert{} "27.50");  function formatRateDisplay(val) { const n = Number(val) \vert{}\vert{} 0; if (n > 0 && n < 0.01) return n.toFixed(6).replace(/0+$/, "").replace(/\.$/, ""); return n.toFixed(2); }  function updateRateLabels(statusText) { document.getElementById("rateUsdText").textContent = formatRateDisplay(rateUsd); document.getElementById("rateZmwText").textContent = formatRateDisplay(rateUsd * zmwPerUsd); if (statusText) document.getElementById("rateStatus").textContent = statusText; }  function applyCustomRate() { const val = parseFloat(document.getElementById("customRateInput").value); if (!Number.isFinite(val) \vert{}\vert{} val <= 0) return alert("Enter a valid Pi-to-USD rate."); rateUsd = val; localStorage.setItem("mm_rate_usd", String(rateUsd)); updateRateLabels("(Manual rate)"); renderAll(); }  async function fetchLiveRate() { try { const [piRes, fxRes] = await Promise.all([ fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd"), fetch("https://open.er-api.com/v6/latest/USD") ]); const piData = await piRes.json(); const fxData = await fxRes.json(); if (piData["pi-network"]?.usd) rateUsd = Number(piData["pi-network"].usd); if (fxData?.rates?.ZMW) zmwPerUsd = Number(fxData.rates.ZMW); localStorage.setItem("mm_rate_usd", String(rateUsd)); localStorage.setItem("mm_zmw_usd", String(zmwPerUsd)); updateRateLabels("(Live synced)"); renderAll(); } catch { updateRateLabels("(Offline fallback)"); } }  function formatFiat(amount, symbol) { const n = Number(amount) \vert{}\vert{} 0; if (n === 0) return `${symbol}0.00`;
       if (n < 0.01) return `${symbol}${n.toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "")}`;
       return `${symbol}${n.toFixed(2)}`;
     }
@@ -469,12 +473,20 @@
     // Auth & Country
     let currentUser = JSON.parse(localStorage.getItem("mm_user") || "null");
     let currentCountry = localStorage.getItem("mm_country_name") || "Zambia";
-    if (window.Pi) window.Pi.init({ version: "2.0", sandbox: true });
+    let paymentInFlight = false;
 
-    function applyCountry(countryName) {
-      currentCountry = countryName || "Zambia";
-      localStorage.setItem("mm_country_name", currentCountry);
-      document.getElementById("countrySubtitle").textContent = `${currentCountry} • Global Escrow Marketplace`;
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: false });
+    }
+
+    function setPaymentStatus(msg, isError = false) {
+      const el = document.getElementById("paymentStatusBanner");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.className = `text-xs px-3 py-2 rounded-xl border ${ isError ? "bg-rose-500/15 text-rose-200 border-rose-500/40" : "bg-emerald-400/15 text-emerald-200 border-emerald-400/30" }`; el.textContent = msg; el.classList.remove("hidden"); }  function applyCountry(countryName) { currentCountry = countryName \vert{}\vert{} "Zambia"; localStorage.setItem("mm_country_name", currentCountry); document.getElementById("countrySubtitle").textContent = `${currentCountry} • Global Escrow Marketplace`;
       document.getElementById("mapQuery").value = currentCountry === "Zambia" ? "Solwezi, Zambia" : currentCountry;
       document.getElementById("buyerCountry").value = currentCountry;
       updateMap();
@@ -486,30 +498,40 @@
       const btn = document.getElementById("piLoginBtn");
       if (currentUser?.method === "pi") {
         badge.textContent = `${currentCountry} • Pi: @${currentUser.label}`;
-        btn.textContent = `@${currentUser.label}`;
-      } else if (currentUser?.method === "email") {
-        badge.textContent = `${currentCountry} • ${currentUser.label}`;
-        btn.textContent = "Account";
-      } else {
-        badge.textContent = `${currentCountry} • Guest mode`;
+        btn.textContent = `@${currentUser.label}`; } else if (currentUser?.method === "email") { badge.textContent = `${currentCountry} • ${currentUser.label}`; btn.textContent = "Account"; } else { badge.textContent = `${currentCountry} • Guest mode`;
         btn.textContent = "Sign in with Pi";
+      }
+    }
+
+    async function onIncompletePaymentFound(payment) {
+      try {
+        await fetch(`${API_BASE}/api/pi/incomplete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            paymentId: payment?.identifier,
+            txid: payment?.transaction?.txid || null
+          })
+        });
+      } catch (err) {
+        console.warn("Incomplete payment recovery failed:", err);
       }
     }
 
     async function welcomeSignInPi() {
       applyCountry(document.getElementById("countrySelect").value);
       if (!window.Pi) {
-        alert("Pi Browser not detected. Continue with Email or open inside Pi Browser.");
+        alert("Pi Browser not detected. Open MM MARKET inside Pi Browser or continue with Email.");
         return;
       }
       try {
-        const auth = await window.Pi.authenticate(["username", "payments"], (p) => console.log("Incomplete:", p));
-        currentUser = { method: "pi", label: auth.user.username };
+        const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+        currentUser = { method: "pi", label: auth.user.username, uid: auth.user.uid };
         localStorage.setItem("mm_user", JSON.stringify(currentUser));
         updateAuthUI();
         closeModal("welcomeModal");
       } catch {
-        alert("Pi authentication failed.");
+        alert("Pi Mainnet authentication failed. Please try again.");
       }
     }
 
@@ -530,7 +552,11 @@
       document.getElementById("welcomeModal").classList.remove("hidden");
     }
 
-    // Catalog
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // Catalog & Orders
     const defaultProducts = [
       { id: 1, name: "Cooking Oil", group: "Groceries & Oils", location: "Solwezi Central", stock: 25, img: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=600&q=80", variants: [{ unit: "1L", pricePi: 1.2 }, { unit: "5L", pricePi: 5.5 }] },
       { id: 2, name: "Fattening Cattle", group: "Livestock & Fattening", location: "Solwezi Rural", stock: 6, img: "https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=600&q=80", variants: [{ unit: "1 Head", pricePi: 120 }, { unit: "50kg Live", pricePi: 35 }] },
@@ -539,17 +565,20 @@
     ];
 
     let products = JSON.parse(localStorage.getItem("mm_products_v4") || "null") || defaultProducts;
-    let cart = [];
+    let cart = JSON.parse(localStorage.getItem("mm_cart_v1") || "[]");
+    let orders = JSON.parse(localStorage.getItem("mm_orders_v1") || "[]");
     let draftPhoto = "";
 
     function persistProducts() { localStorage.setItem("mm_products_v4", JSON.stringify(products)); }
+    function persistCart() { localStorage.setItem("mm_cart_v1", JSON.stringify(cart)); }
+    function persistOrders() { localStorage.setItem("mm_orders_v1", JSON.stringify(orders)); }
 
     function renderAll() {
       const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const group = document.getElementById("groupFilter").value;
       const sort = document.getElementById("sortFilter").value;
 
-      let list = products.filter(p => {
+      const list = products.filter(p => {
         const unitMatch = p.variants.some(v => v.unit.toLowerCase().includes(q));
         const textMatch = p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q) || p.group.toLowerCase().includes(q) || unitMatch;
         return (group === "all" || p.group === group) && textMatch;
@@ -566,7 +595,7 @@
         return `
           <div class="space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <h3 class="text-base font-extrabold text-amber-300">${g}</h3>
+              <h3 class="text-base font-extrabold text-amber-300">${escapeHtml(g)}</h3>
               <span class="text-xs text-slate-400">${items.length} listing(s)</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -578,27 +607,32 @@
       }).join("") || `<p class="text-sm text-slate-400">No listings match your filter.</p>`;
 
       renderSellerList();
+      updateCartUI();
+      updateOrdersCount();
     }
 
     function renderCard(p) {
       const options = p.variants.map((v, i) =>
-        `<option value="${i}">${v.unit} — ${formatPrice(v.pricePi)}</option>`
+        `<option value="${i}">${escapeHtml(v.unit)} —${escapeHtml(formatPrice(v.pricePi))}</option>`
       ).join("");
+      const safeImg = /^https?:\/\//i.test(p.img) || /^data:image\//i.test(p.img)
+        ? p.img
+        : "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80";
       return `
         <div class="glass-panel rounded-2xl overflow-hidden flex flex-col hover:border-emerald-400/50 transition">
-          <img src="${p.img}" alt="${p.name}" class="h-44 w-full object-cover bg-slate-900" />
+          <img src="${escapeHtml(safeImg)}" alt="${escapeHtml(p.name)}" class="h-44 w-full object-cover bg-slate-900" />
           <div class="p-4 flex-1 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between text-[11px] text-slate-400">
-                <span>📍 ${p.location}</span>
-                <span>Stock: ${p.stock}</span>
+                <span>📍 ${escapeHtml(p.location)}</span>
+                <span>Stock: ${Number(p.stock) || 0}</span>
               </div>
-              <h4 class="font-bold text-base mt-1">${p.name}</h4>
-              <select id="var-${p.id}" class="mt-2 w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+              <h4 class="font-bold text-base mt-1">${escapeHtml(p.name)}</h4>
+              <select id="var-${Number(p.id)}" class="mt-2 w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
                 ${options}
               </select>
             </div>
-            <button onclick="addVariantToCart(${p.id})" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
+            <button type="button" onclick="addVariantToCart(${Number(p.id)})" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">
               Add to Cart
             </button>
           </div>
@@ -606,37 +640,90 @@
       `;
     }
 
+    // Cart & Checkout
     function addVariantToCart(productId) {
       const p = products.find(x => x.id === productId);
+      if (!p) return;
       const idx = Number(document.getElementById(`var-${productId}`).value || 0);
-      const v = p.variants[idx];
+      const v = p.variants[idx] || p.variants[0];
       cart.push({ productId: p.id, name: p.name, unit: v.unit, pricePi: roundPi(v.pricePi) });
+      persistCart();
       updateCartUI();
-      openCartModal();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      persistCart();
+      updateCartUI();
+    }
+
+    function getCartTotalPi() {
+      return roundPi(cart.reduce((sum, item) => sum + roundPi(item.pricePi), 0));
     }
 
     function updateCartUI() {
-      document.getElementById("cartCount").textContent = cart.length;
-      const totalPi = roundPi(cart.reduce((s, i) => s + roundPi(i.pricePi), 0));
+      document.getElementById("cartCount").textContent = String(cart.length);
+      const listEl = document.getElementById("cartItems");
+      if (!cart.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-2">Your cart is empty. Add items from the catalog first.</p>`;
+      } else {
+        listEl.innerHTML = cart.map((item, i) => `
+          <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+            <div>
+              <p class="font-bold text-slate-100">${escapeHtml(item.name)} <span class="text-slate-400">(${escapeHtml(item.unit)})</span></p>
+              <p class="text-amber-300 font-semibold">${escapeHtml(formatPi(item.pricePi))}</p>
+            </div>
+            <button type="button" onclick="removeCartItem(${i})" class="text-rose-400 hover:text-rose-300 font-bold px-2">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      const totalPi = getCartTotalPi();
       document.getElementById("cartTotalPi").textContent = formatPi(totalPi);
       document.getElementById("cartTotalFiat").textContent =
         `${formatFiat(totalPi * rateUsd, "$")} USD • ${formatFiat(totalPi * rateUsd * zmwPerUsd, "K")} ZMW`;
-      document.getElementById("cartItems").innerHTML = cart.map((item, i) => `
-        <div class="flex justify-between items-center bg-slate-950/90 border border-slate-800 p-2.5 rounded-xl">
-          <div>
-            <p class="font-semibold">${item.name} <span class="text-emerald-300">(${item.unit})</span></p>
-            <p class="text-xs text-slate-400">${formatPrice(item.pricePi)}</p>
-          </div>
-          <button onclick="removeCart(${i})" class="text-rose-400 text-xs font-semibold">Remove</button>
-        </div>
-      `).join("") || `<p class="text-slate-400">Your cart is empty.</p>`;
     }
 
-    function removeCart(i) { cart.splice(i, 1); updateCartUI(); }
+    function openCartModal() {
+      const savedProfile = JSON.parse(localStorage.getItem("mm_buyer_profile") || "null");
+      if (savedProfile) {
+        document.getElementById("buyerName").value = savedProfile.name || "";
+        document.getElementById("buyerPhone").value = savedProfile.phone || "";
+        document.getElementById("buyerEmail").value = savedProfile.email || "";
+        document.getElementById("buyerCountry").value = savedProfile.country || currentCountry;
+        document.getElementById("buyerCity").value = savedProfile.city || "";
+        document.getElementById("buyerAddress").value = savedProfile.address || "";
+      } else if (currentUser?.method === "email") {
+        document.getElementById("buyerEmail").value = currentUser.label;
+      }
+      setPaymentStatus("");
+      updateCartUI();
+      document.getElementById("cartModal").classList.remove("hidden");
+    }
 
-    function getBuyerProfile() {
+    function setPayButtonBusy(busy, label = "Confirm Profile & Pay with Pi") {
+      paymentInFlight = busy;
+      const btn = document.getElementById("paySubmitBtn");
+      btn.disabled = busy;
+      btn.textContent = label;
+    }
+
+    async function submitOrderPayment(e) {
+      e.preventDefault();
+      if (paymentInFlight) return;
+      if (!cart.length) {
+        setPaymentStatus("Your cart is empty.", true);
+        return;
+      }
+
+      const totalPi = getCartTotalPi();
+      if (totalPi < MIN_PI) {
+        setPaymentStatus("Payment amount must be at least 0.0000001 π.", true);
+        return;
+      }
+
       const profile = {
-        fullName: document.getElementById("buyerName").value.trim(),
+        name: document.getElementById("buyerName").value.trim(),
         phone: document.getElementById("buyerPhone").value.trim(),
         email: document.getElementById("buyerEmail").value.trim(),
         country: document.getElementById("buyerCountry").value,
@@ -644,217 +731,83 @@
         address: document.getElementById("buyerAddress").value.trim()
       };
       localStorage.setItem("mm_buyer_profile", JSON.stringify(profile));
-      return profile;
-    }
-
-    async function submitOrderPayment(e) {
-      e.preventDefault();
-      const total = roundPi(cart.reduce((s, i) => s + roundPi(i.pricePi), 0));
-      if (total < MIN_PI) return alert("Add at least one item to your cart before paying.");
-      const buyer = getBuyerProfile();
-      if (!buyer.fullName || !buyer.phone || !buyer.email || !buyer.country || !buyer.city || !buyer.address) {
-        return alert("Please complete every field in your buyer profile before payment.");
-      }
-
-      const orderSummary = {
-        orderId: "MM-" + Date.now(),
-        buyer,
-        items: cart,
-        totalPi: total,
-        totalUsd: Number((total * rateUsd).toFixed(7)),
-        account: currentUser
-      };
-      localStorage.setItem("mm_last_order", JSON.stringify(orderSummary));
 
       if (!window.Pi) {
-        alert(`Profile Verified!\nOrder: ${orderSummary.orderId}\nBuyer: ${buyer.fullName} (${buyer.city}, ${buyer.country})\nTotal: ${formatPi(total)}\n\nOpen inside Pi Browser to trigger live Pi Sandbox payment.`);
+        setPaymentStatus(`Buyer profile saved for ${profile.name}. Open MM MARKET inside Pi Browser to complete ${formatPi(totalPi)} on Mainnet.`, true);
         return;
       }
 
-      await window.Pi.createPayment({
-        amount: total,
-        memo: `MM MARKET Order ${orderSummary.orderId}`,
-        metadata: orderSummary
-      }, {
-        onReadyForServerApproval: (id) => console.log("Approve:", id),
-        onReadyForServerCompletion: (id, txid) => {
-          alert(`Payment Confirmed!\nOrder: ${orderSummary.orderId}\nTXID: ${txid}`);
-          cart = [];
-          updateCartUI();
-          closeModal("cartModal");
-        },
-        onCancel: () => console.log("Cancelled"),
-        onError: (err) => alert("Payment error: " + err.message)
-      });
-    }
+      const snapshotCart = cart.map(x => ({ ...x }));
+      setPayButtonBusy(true, "Authenticating Pi Mainnet...");
+      setPaymentStatus("Step 1/4: Authenticating your Pi account...");
 
-    // Seller Studio
-    function openSellerModal(editProduct = null) {
-      document.getElementById("variantRows").innerHTML = "";
-      if (editProduct) {
-        document.getElementById("editId").value = editProduct.id;
-        document.getElementById("pName").value = editProduct.name;
-        document.getElementById("pGroup").value = editProduct.group;
-        document.getElementById("pLocation").value = editProduct.location;
-        document.getElementById("pStock").value = editProduct.stock;
-        draftPhoto = editProduct.img;
-        editProduct.variants.forEach(v => addVariantRow(v.unit, v.pricePi));
-      } else {
-        document.getElementById("editId").value = "";
-        document.getElementById("pName").value = "";
-        document.getElementById("pGroup").value = CATEGORIES[0];
-        document.getElementById("pLocation").value = currentCountry;
-        document.getElementById("pStock").value = 10;
-        draftPhoto = "";
-        addVariantRow("1kg", 2.0);
-        addVariantRow("250ml", MIN_PI);
-      }
-      const prev = document.getElementById("photoPreview");
-      if (draftPhoto) { prev.src = draftPhoto; prev.classList.remove("hidden"); }
-      else prev.classList.add("hidden");
-      document.getElementById("sellerModal").classList.remove("hidden");
-    }
-
-    function addVariantRow(unit = "", pricePi = "") {
-      const row = document.createElement("div");
-      row.className = "flex gap-2";
-      const valStr = pricePi === "" ? "" : roundPi(pricePi).toFixed(PI_DECIMALS).replace(/0+$/, "").replace(/\.$/, "");
-      row.innerHTML = `
-        <input type="text" value="${unit}" placeholder="Unit (1kg, 1L, 250ml)" class="v-unit flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
-        <input type="number" step="0.0000001" min="0.0000001" value="${valStr}" placeholder="Price (e.g. 0.0000001)" class="v-price w-36 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-2 text-rose-400 text-xs">✕</button>
-      `;
-      document.getElementById("variantRows").appendChild(row);
-    }
-
-    function handlePhoto(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 800 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          draftPhoto = canvas.toDataURL("image/jpeg", 0.72);
-          const prev = document.getElementById("photoPreview");
-          prev.src = draftPhoto;
-          prev.classList.remove("hidden");
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveProduct(e) {
-      e.preventDefault();
-      const editId = document.getElementById("editId").value;
-      const variants = [];
-      for (const r of document.querySelectorAll("#variantRows > div")) {
-        const unit = r.querySelector(".v-unit").value.trim() || "1 Unit";
-        const parsed = parseFloat(r.querySelector(".v-price").value);
-        if (!Number.isFinite(parsed) || parsed < MIN_PI) {
-          return alert(`Unit "${unit}" must have a valid Pi price of at least ${MIN_PI}.`);
+      try {
+        if (!currentUser || currentUser.method !== "pi") {
+          const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+          currentUser = { method: "pi", label: auth.user.username, uid: auth.user.uid };
+          localStorage.setItem("mm_user", JSON.stringify(currentUser));
+          updateAuthUI();
         }
-        variants.push({ unit, pricePi: roundPi(parsed) });
+
+        setPayButtonBusy(true, "Waiting for Pi Wallet...");
+        setPaymentStatus("Step 2/4: Approve the payment inside Pi Wallet...");
+
+        window.Pi.createPayment(
+          {
+            amount: totalPi,
+            memo: `MM MARKET Order (${snapshotCart.length} item${snapshotCart.length > 1 ? "s" : ""})`, metadata: { buyer: profile, items: snapshotCart } }, { onReadyForServerApproval: async (paymentId) => { setPaymentStatus("Step 3/4: Approving payment on server..."); const res = await fetch(`${API_BASE}/api/pi/approve`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, amount: totalPi, buyer: profile, items: snapshotCart })
+              });
+              if (!res.ok) throw new Error(`Approval failed (${res.status})`); }, onReadyForServerCompletion: async (paymentId, txid) => { setPaymentStatus("Step 4/4: Verifying blockchain completion..."); const res = await fetch(`${API_BASE}/api/pi/complete`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid, amount: totalPi, buyer: profile, items: snapshotCart })
+              });
+              if (!res.ok) throw new Error(`Completion failed (${res.status})`);  orders.unshift({ id: `ORD-${Date.now()}`,
+                paymentId,
+                txid,
+                date: new Date().toISOString(),
+                totalPi,
+                buyer: profile,
+                items: snapshotCart
+              });
+              persistOrders();
+              updateOrdersCount();
+
+              cart = [];
+              persistCart();
+              updateCartUI();
+              setPayButtonBusy(false);
+              setPaymentStatus(`Completed! Receipt saved (txid: ${txid}).`);
+              closeModal("cartModal");
+              openOrdersModal();
+            },
+            onCancel: () => {
+              setPayButtonBusy(false);
+              setPaymentStatus("Payment cancelled. Your cart items are still saved.", true);
+            },
+            onError: (err) => {
+              setPayButtonBusy(false);
+              setPaymentStatus("Payment error: " + (err?.message || "Please retry."), true);
+            }
+          }
+        );
+      } catch (err) {
+        setPayButtonBusy(false);
+        setPaymentStatus("Could not complete payment: " + (err?.message || "Check Pi Browser & Worker API."), true);
       }
-      if (!variants.length) return alert("Add at least one unit variant.");
-
-      const payload = {
-        id: editId ? Number(editId) : Date.now(),
-        name: document.getElementById("pName").value.trim(),
-        group: document.getElementById("pGroup").value,
-        location: document.getElementById("pLocation").value.trim() || currentCountry,
-        stock: Number(document.getElementById("pStock").value) || 1,
-        img: draftPhoto || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&q=80",
-        variants
-      };
-
-      if (editId) products = products.map(p => p.id === payload.id ? payload : p);
-      else products.unshift(payload);
-
-      persistProducts();
-      renderAll();
-      closeModal("sellerModal");
     }
 
-    function deleteProduct(id) {
-      products = products.filter(p => p.id !== id);
-      persistProducts();
-      renderAll();
+    function updateOrdersCount() {
+      document.getElementById("ordersCount").textContent = String(orders.length);
     }
 
-    function renderSellerList() {
-      document.getElementById("sellerList").innerHTML = products.map(p => `
-        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-          <div>
-            <span class="font-bold">${p.name}</span>
-            <span class="text-slate-400">• ${p.group} • ${p.variants.map(v => `${v.unit} (${formatPi(v.pricePi)})`).join(", ")}</span>
-          </div>
-          <div class="flex gap-2">
-            <button onclick='openSellerModal(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-amber-300 hover:underline">Edit</button>
-            <button onclick="deleteProduct(${p.id})" class="text-rose-400 hover:underline">Delete</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function updateMap() {
-      const q = encodeURIComponent(document.getElementById("mapQuery").value.trim() || currentCountry);
-      document.getElementById("gmapFrame").src = `https://www.google.com/maps?q=${q}&output=embed`;
-    }
-
-    function toggleAiDrawer() { document.getElementById("aiDrawer").classList.toggle("hidden"); }
-
-    function sendAiMessage() {
-      const input = document.getElementById("aiInput");
-      const text = input.value.trim();
-      if (!text) return;
-      const box = document.getElementById("aiMessages");
-      box.innerHTML += `<div class="bg-emerald-400/15 border border-emerald-400/30 p-2 rounded-xl ml-6">${text}</div>`;
-      const l = text.toLowerCase();
-      let reply = "Pick any category, choose a unit size, complete your buyer profile in Cart, then pay with Pi.";
-      if (l.includes("decimal") || l.includes("0.0000001") || l.includes("price")) reply = "Seller Studio supports up to 7 decimals (0.0000001 π) across listings, cart totals, and checkout.";
-      if (l.includes("seller") || l.includes("camera")) reply = "Open <strong>Seller Studio</strong> to capture photos with Camera or Gallery and assign any category.";
-      box.innerHTML += `<div class="bg-slate-800/90 p-2.5 rounded-xl mr-6">${reply}</div>`;
-      input.value = "";
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function openLegal(type) {
-      document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy" : "Terms of Service";
-      document.getElementById("legalBody").innerHTML = type === "privacy"
-        ? "<p>MM MARKET uses your selected country, buyer profile, and order items solely for escrow delivery coordination.</p>"
-        : "<p>Sellers must honor listed units and pricing. Buyers must provide accurate delivery addresses before Pi settlement.</p>";
-      document.getElementById("legalModal").classList.remove("hidden");
-    }
-
-    function openCartModal() {
-      const savedBuyer = JSON.parse(localStorage.getItem("mm_buyer_profile") || "null");
-      if (savedBuyer) {
-        document.getElementById("buyerName").value = savedBuyer.fullName || "";
-        document.getElementById("buyerPhone").value = savedBuyer.phone || "";
-        document.getElementById("buyerEmail").value = savedBuyer.email || (currentUser?.method === "email" ? currentUser.label : "");
-        if (savedBuyer.country) document.getElementById("buyerCountry").value = savedBuyer.country;
-        document.getElementById("buyerCity").value = savedBuyer.city || "";
-        document.getElementById("buyerAddress").value = savedBuyer.address || "";
-      }
-      updateCartUI();
-      document.getElementById("cartModal").classList.remove("hidden");
-    }
-
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-
-    // Init
-    initCategories();
-    populateCountrySelects(currentCountry);
-    applyCountry(currentCountry);
-    updateRateLabels("(Stored rate)");
-    fetchLiveRate();
-    renderAll();
-  </script>
-</body>
-</html>
+    function openOrdersModal() {
+      const el = document.getElementById("ordersList");
+      if (!orders.length) {
+        el.innerHTML = `<p class="text-slate-400">No completed Mainnet orders yet.</p>`;
+      } else {
+        el.innerHTML = orders.map(o => `
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3
