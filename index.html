@@ -7,168 +7,236 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
+    :root { color-scheme: dark; }
     body {
-      background: radial-gradient(circle at top, #0f172a 0%, #020617 75%);
-      color: #f1f5f9;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #064e3b 0%, #0f172a 42%, #020617 90%);
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+    .panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(52, 211, 153, 0.5);
     }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col selection:bg-emerald-400 selection:text-slate-950">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Welcome / Country / Sign-In Modal -->
-  <div id="welcomeModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center">
-          MM
-        </div>
-        <div>
-          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Pi Mainnet Escrow Commerce</span>
-          <h2 class="text-xl font-extrabold leading-tight">Welcome to MM MARKET</h2>
-          <p class="text-xs text-slate-400">Choose your country and sign in to shop or sell globally.</p>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <label for="countrySelect" class="text-xs font-semibold text-amber-300">Country (All Countries)</label>
-        <select id="countrySelect" class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-400"></select>
-      </div>
-
-      <div class="space-y-2.5 pt-1">
-        <button type="button" onclick="welcomeSignInPi()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">
-          Sign in with Pi (Mainnet)
-        </button>
-
-        <div class="relative flex items-center py-1">
-          <div class="flex-grow border-t border-slate-800"></div>
-          <span class="px-2.5 text-[11px] uppercase text-slate-500">or continue with email</span>
-          <div class="flex-grow border-t border-slate-800"></div>
-        </div>
-
-        <div class="flex gap-2">
-          <input id="welcomeEmailInput" type="email" placeholder="you@example.com" class="flex-1 bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-emerald-400" />
-          <button type="button" onclick="welcomeSignInEmail()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold">
-            Email
-          </button>
-        </div>
-      </div>
-
-      <p id="welcomeStatus" class="text-xs text-slate-400 min-h-[1rem]"></p>
-    </div>
-  </div>
-
-  <!-- Top Navigation -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+  <header class="sticky top-0 z-40 panel border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-sm">MM</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-sm">MM</div>
         <div>
-          <h1 class="font-extrabold text-base leading-none">MM MARKET</h1>
-          <p class="text-[11px] text-slate-400">@omer25091 • Mainnet Escrow</p>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base leading-none">MM MARKET</h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">MAINNET LIVE</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">@omer25091 • 7-Decimal Pi Escrow</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <span id="sessionBadge" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">Guest</span>
-        <button type="button" onclick="openWelcomeModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Country / Sign In</button>
-        <button type="button" onclick="openSellerModal()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30">Seller Studio</button>
-        <button type="button" onclick="openOrdersModal()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Orders (<span id="ordersCount">0</span>)</button>
-        <button type="button" onclick="openCartModal()" class="text-xs px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold hover:opacity-95">Cart (<span id="cartCount">0</span>)</button>
+      <div class="flex items-center gap-2 flex-wrap text-xs">
+        <span id="sessionBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300">Guest</span>
+        <button type="button" onclick="openModal('authModal')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Country / Sign In</button>
+        <button type="button" onclick="openModal('aiModal')" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-semibold">AI Guide</button>
+        <button type="button" onclick="openModal('deliveryModal')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Delivery Zones</button>
+        <button type="button" onclick="openModal('sellerModal')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">+ Seller Studio</button>
+        <button type="button" onclick="openOrdersModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Orders (<span id="ordersCount">0</span>)</button>
+        <button type="button" onclick="openCartModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold">Cart (<span id="cartCount">0</span>)</button>
       </div>
     </div>
   </header>
 
-  <!-- Search, Category & Controls -->
+  <div class="bg-slate-950/85 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="text-emerald-300 font-semibold">● Escrow Active (0.0000001 π)</span>
+        <span id="liveRateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">1 π = $0.6500 USD</span>
+        <span id="regionBadge" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">Region: Zambia</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <select id="rateMode" onchange="handleRateMode()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-amber-300">
+          <option value="live" selected>Live Market / DEX Auto</option>
+          <option value="custom">Custom DEX Override</option>
+        </select>
+        <input id="customRateInput" type="number" step="0.0000001" min="0.0000001" placeholder="USD / 1 π" onchange="applyCustomRate()" class="hidden w-24 bg-slate-900 border border-amber-400/50 rounded-lg px-2 py-0.5 text-[11px]" />
+        <button type="button" onclick="fetchLiveRate(true)" class="px-2 py-0.5 rounded bg-slate-800 text-emerald-300 text-[11px]">↻ Refresh</button>
+        <button type="button" onclick="openLegal('privacy')" class="underline text-slate-400 hover:text-slate-200">Privacy Policy</button>
+        <button type="button" onclick="openLegal('terms')" class="underline text-slate-400 hover:text-slate-200">Terms of Service</button>
+      </div>
+    </div>
+  </div>
+
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-    <section class="glass-panel rounded-2xl p-4 space-y-3">
+    <section class="panel rounded-2xl p-4 space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, categories..." class="md:col-span-2 bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2 text-sm" />
-        <select id="categoryFilter" onchange="renderProducts()" class="bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
-        <select id="sortSelect" onchange="renderProducts()" class="bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, categories, locations..." class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+        <select id="categorySelect" onchange="syncCategory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
+        <select id="sortSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
           <option value="featured">Sort: Featured</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
+          <option value="asc">Price: Low to High (7-dec π)</option>
+          <option value="desc">Price: High to Low (7-dec π)</option>
+          <option value="newest">Newest Arrivals</option>
         </select>
       </div>
       <div id="categoryPills" class="flex gap-2 overflow-x-auto pb-1"></div>
     </section>
 
-    <!-- Catalog Grid -->
     <section>
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-bold">Marketplace Listings</h2>
-        <div class="flex items-center gap-3 text-xs text-slate-400">
-          <button type="button" onclick="openLegalModal('privacy')" class="underline hover:text-slate-200">Privacy Policy</button>
-          <button type="button" onclick="openLegalModal('terms')" class="underline hover:text-slate-200">Terms of Service</button>
-        </div>
+        <h2 class="text-lg font-extrabold">Marketplace Listings</h2>
+        <span id="countBadge" class="text-xs text-slate-400"></span>
       </div>
-      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
     </section>
   </main>
 
-  <!-- Checkout / Cart Modal -->
-  <div id="cartModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Escrow Cart & Buyer Profile</h3>
-        <button type="button" onclick="closeModal('cartModal')" class="text-slate-400 hover:text-white">✕</button>
+  <footer class="panel border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <span>MM MARKET • Operator: <strong class="text-emerald-300">@omer25091</strong></span>
+      <div class="flex gap-4">
+        <button type="button" onclick="openLegal('privacy')" class="hover:text-emerald-300">Privacy Policy</button>
+        <button type="button" onclick="openLegal('terms')" class="hover:text-emerald-300">Terms of Service</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Country & Sign In</h3>
+        <button type="button" onclick="closeModal('authModal')" class="text-slate-400">✕</button>
+      </div>
+      <select id="countrySelect" onchange="saveCountry()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
+      <button type="button" onclick="signInPi(false)" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-sm">Sign in with Pi (Mainnet)</button>
+      <div class="flex gap-2">
+        <input id="emailInput" type="email" placeholder="you@example.com" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button type="button" onclick="signInEmail()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm font-semibold">Email</button>
+      </div>
+      <p id="authStatus" class="text-xs text-slate-400"></p>
+    </div>
+  </div>
+
+  <div id="cartModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Escrow Cart & Buyer Profile</h3>
+        <button type="button" onclick="closeModal('cartModal')" class="text-slate-400">✕</button>
       </div>
       <div id="cartItems" class="space-y-2 text-sm"></div>
       <div class="border-t border-slate-800 pt-3 space-y-2">
-        <p class="text-xs font-semibold text-amber-300">Required Buyer Profile</p>
-        <input id="buyerName" type="text" placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-amber-300">Required Buyer Profile</span>
+          <span id="piScopeBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Checking...</span>
+        </div>
+        <input id="buyerName" type="text" placeholder="Full Legal Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="buyerPhone" type="tel" placeholder="Phone / WhatsApp" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <input id="buyerAddress" type="text" placeholder="Delivery Address & City" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <input id="buyerAddress" type="text" placeholder="Delivery Address, City & Country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
       </div>
-      <div class="flex items-center justify-between font-bold text-sm pt-1">
-        <span>Total (Pi Mainnet)</span>
-        <span id="cartTotal" class="text-emerald-300">0.0000000 π</span>
+      <div class="flex justify-between font-extrabold text-sm border-t border-slate-800 pt-2">
+        <span>Total (7 Decimals)</span>
+        <span id="cartTotal" class="text-emerald-300 font-mono">0.0000000 π</span>
       </div>
-      <p id="paymentStatus" class="text-xs text-slate-400 min-h-[1rem]"></p>
-      <button id="payButton" type="button" onclick="submitOrderPayment()" class="w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm hover:opacity-95">
-        Confirm Profile & Pay with Pi
-      </button>
+      <div id="piWarnBox" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/40 p-3 space-y-2">
+        <p class="text-xs text-amber-200">Authenticate Pi Wallet (<strong>payments</strong> scope) inside <strong>Pi Browser</strong>.</p>
+        <button type="button" onclick="signInPi(true)" class="w-full py-2 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">Authenticate Pi Wallet Now</button>
+      </div>
+      <p id="payStatus" class="text-xs text-slate-400"></p>
+      <button id="payBtn" type="button" onclick="payWithPi()" class="w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">Confirm Profile & Pay with Pi</button>
     </div>
   </div>
 
-  <!-- Seller Studio Modal -->
-  <div id="sellerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Seller Studio</h3>
-        <button type="button" onclick="closeModal('sellerModal')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="sellerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Seller Studio</h3>
+        <button type="button" onclick="closeModal('sellerModal')" class="text-slate-400">✕</button>
       </div>
-      <input id="sellerTitle" type="text" placeholder="Product Title" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-      <input id="sellerPrice" type="number" step="0.0000001" min="0.0000001" placeholder="Price in Pi (e.g. 1.5000000)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-      <select id="sellerCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
-      <input id="sellerImageFile" type="file" accept="image/*" capture="environment" class="w-full text-xs text-slate-300" />
-      <button type="button" onclick="addSellerListing()" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm">Publish Listing</button>
+      <input id="sTitle" type="text" placeholder="Product Title" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="sMode" onchange="toggleSellerMode()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-300">
+          <option value="usd_live" selected>Auto from USD (Live DEX)</option>
+          <option value="fixed_pi">Fixed Pi (7 Decimals)</option>
+        </select>
+        <select id="sCat" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="sUsd" oninput="updateSellerPreview()" type="number" step="0.01" min="0.01" placeholder="USD Price" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <input id="sPi" oninput="updateSellerPreview()" type="number" step="0.0000001" min="0.0000001" placeholder="Pi (0.0000000)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono" />
+      </div>
+      <p id="sPreviewText" class="text-[11px] text-emerald-300"></p>
+      <input id="sLoc" type="text" placeholder="Origin City / Country (e.g. Solwezi, Zambia)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <textarea id="sDesc" rows="2" placeholder="Description..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="document.getElementById('camInput').click()" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">📷 Take Photo (Camera)</button>
+        <button type="button" onclick="document.getElementById('galInput').click()" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-xs">🖼️ Choose from Gallery</button>
+      </div>
+      <input id="camInput" type="file" accept="image/*" capture="environment" onchange="onImgSelect(event)" class="hidden" />
+      <input id="galInput" type="file" accept="image/*" onchange="onImgSelect(event)" class="hidden" />
+      <div id="imgPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700">
+        <img id="imgPreview" src="" alt="Preview" class="w-full h-40 object-cover" />
+        <button type="button" onclick="clearImg()" class="absolute top-2 right-2 px-2 py-1 rounded bg-slate-950/85 text-rose-300 text-xs">Remove</button>
+      </div>
+      <button type="button" onclick="publishListing()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-sm">Publish Listing</button>
     </div>
   </div>
 
-  <!-- Orders Modal -->
-  <div id="ordersModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Orders & Receipts</h3>
-        <button type="button" onclick="closeModal('ordersModal')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Mainnet Orders & Receipts</h3>
+        <button type="button" onclick="closeModal('ordersModal')" class="text-slate-400">✕</button>
       </div>
-      <div id="ordersList" class="space-y-2 text-sm"></div>
+      <div id="ordersList" class="space-y-2 text-xs"></div>
     </div>
   </div>
 
-  <!-- Legal Modal -->
-  <div id="legalModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="legalTitle" class="text-lg font-bold">Legal</h3>
-        <button type="button" onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white">✕</button>
+  <div id="deliveryModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-2xl w-full p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">Delivery Zones (Google Maps)</h3>
+        <button type="button" onclick="closeModal('deliveryModal')" class="text-slate-400">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="mapInput" type="text" value="Solwezi, Zambia" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button type="button" onclick="updateMap()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-bold text-xs">Locate</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-700 h-60">
+        <iframe id="mapFrame" class="w-full h-full border-0" loading="lazy" src="https://www.google.com/maps?q=Solwezi%2C%20Zambia&output=embed"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="aiModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">MM MARKET AI Guide</h3>
+        <button type="button" onclick="closeModal('aiModal')" class="text-slate-400">✕</button>
+      </div>
+      <div id="aiLog" class="space-y-2 text-xs max-h-60 overflow-y-auto">
+        <div class="p-3 rounded-xl bg-indigo-500/15 border border-indigo-500/30">Ask me about 7-decimal Pi escrow, Pi Browser payments scope, Camera/Gallery listings, or delivery hubs.</div>
+      </div>
+      <form onsubmit="sendAi(event)" class="flex gap-2">
+        <input id="aiInput" type="text" placeholder="Ask a question..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-500 text-white font-bold text-xs">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="legalModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-xl w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 id="legalTitle" class="font-extrabold text-base">Legal</h3>
+        <button type="button" onclick="closeModal('legalModal')" class="text-slate-400">✕</button>
       </div>
       <div id="legalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
     </div>
@@ -176,333 +244,287 @@
 
   <script>
     const COUNTRIES = [
-      ["", "All Countries"], ["ZM", "Zambia"], ["RW", "Rwanda"], ["CD", "DR Congo"],
+      ["", "All Countries (Global)"], ["ZM", "Zambia"], ["RW", "Rwanda"], ["CD", "DR Congo"],
       ["KE", "Kenya"], ["UG", "Uganda"], ["TZ", "Tanzania"], ["NG", "Nigeria"],
-      ["GH", "Ghana"], ["ZA", "South Africa"], ["US", "United States"], ["GB", "United Kingdom"],
-      ["CA", "Canada"], ["DE", "Germany"], ["FR", "France"], ["IN", "India"], ["BR", "Brazil"]
+      ["GH", "Ghana"], ["ZA", "South Africa"], ["US", "United States"], ["GB", "United Kingdom"]
+    ];
+    const CATEGORIES = ["All", "Electronics", "Groceries", "Agriculture", "Livestock", "Fashion", "Home & Kitchen", "Digital Goods", "Services", "Vehicles", "Health", "Crafts"];
+
+    const toPi7 = v => Number.isFinite(Number(v)) ? Number(Number(v).toFixed(7)) : 0;
+    const fmtPi = v => toPi7(v).toFixed(7) + " π";
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function svgThumb(label, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="340" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="26">${label}</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULTS = [
+      { id:"p1", title:"Organic Solwezi Potatoes (25kg)", usdPrice:12, priceMode:"usd_live", pricePi:18.4615385, category:"Agriculture", seller:"@omer25091", location:"Solwezi, Zambia", desc:"Fresh irrigated potatoes.", image:svgThumb("SOLWEZI POTATOES","#065f46","#0f172a") },
+      { id:"p2", title:"Solar LED Lantern & Powerbank", usdPrice:18.5, priceMode:"usd_live", pricePi:28.4615385, category:"Electronics", seller:"MM Store", location:"Solwezi, Zambia", desc:"Dual USB solar lantern.", image:svgThumb("SOLAR LANTERN","#1e3a8a","#0f172a") },
+      { id:"p3", title:"Refined Cooking Oil (5L)", usdPrice:9.5, priceMode:"usd_live", pricePi:14.6153846, category:"Groceries", seller:"MM Store", location:"Solwezi, Zambia", desc:"Sealed 5L cooking oil.", image:svgThumb("COOKING OIL 5L","#78350f","#0f172a") }
     ];
 
-    const CATEGORIES = [
-      "All", "Electronics", "Groceries", "Agriculture", "Livestock", "Fashion",
-      "Home & Kitchen", "Digital Goods", "Services", "Vehicles", "Health", "Crafts"
-    ];
+    let products = JSON.parse(localStorage.getItem("mm_prod_v5") || "null") || DEFAULTS;
+    let cart = JSON.parse(localStorage.getItem("mm_cart_v5") || "[]");
+    let orders = JSON.parse(localStorage.getItem("mm_ord_v5") || "[]");
+    let sessionUser = JSON.parse(localStorage.getItem("mm_user_v5") || "null");
+    let activeCat = "All";
+    let piUser = null, piReady = false, pendingImg = "";
+    let piUsdRate = Number(localStorage.getItem("mm_rate_v5") || "0.65");
+    let rateMode = localStorage.getItem("mm_rate_mode_v5") || "live";
 
-    let products = JSON.parse(localStorage.getItem("mm_products_v1") || "null") || [
-      { id: "p1", title: "Organic Solwezi Potatoes (25kg)", pricePi: 4.5, category: "Agriculture", seller: "@omer25091", image: "" },
-      { id: "p2", title: "Solar LED Lantern & Powerbank", pricePi: 2.25, category: "Electronics", seller: "MM Store", image: "" },
-      { id: "p3", title: "Refined Cooking Oil (5L)", pricePi: 1.8, category: "Groceries", seller: "MM Store", image: "" }
-    ];
+    const effPi = p => (p.priceMode === "usd_live" && p.usdPrice > 0 && piUsdRate > 0) ? toPi7(p.usdPrice / piUsdRate) : toPi7(p.pricePi);
 
-    let cart = JSON.parse(localStorage.getItem("mm_cart_v1") || "[]");
-    let orders = JSON.parse(localStorage.getItem("mm_orders_v1") || "[]");
-    let sessionUser = JSON.parse(localStorage.getItem("mm_session_v1") || "null");
-    let activeCategory = "All";
-    let piUser = null;
+    function openModal(id){ document.getElementById(id)?.classList.remove("hidden"); }
+    function closeModal(id){ document.getElementById(id)?.classList.add("hidden"); }
 
-    function esc(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function initSelectors() {
+      const cSel = document.getElementById("countrySelect");
+      cSel.innerHTML = COUNTRIES.map(([k,v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
+      cSel.value = localStorage.getItem("mm_country_v5") || "ZM";
+      saveCountry();
+
+      document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      renderPills();
     }
 
-    function fmtPi(val) {
-      return Number(val || 0).toFixed(7) + " π";
+    function saveCountry() {
+      const cSel = document.getElementById("countrySelect");
+      localStorage.setItem("mm_country_v5", cSel.value);
+      document.getElementById("regionBadge").textContent = "Region: " + (cSel.options[cSel.selectedIndex]?.text || "Global");
     }
 
-    function populateCountries() {
-      const sel = document.getElementById("countrySelect");
-      if (!sel) return;
-      sel.innerHTML = COUNTRIES.map(([code, name]) => `<option value="${esc(code)}">${esc(name)}</option>`).join("");
-      const saved = localStorage.getItem("mm_country_v1") || "ZM";
-      if ([...sel.options].some(o => o.value === saved)) sel.value = saved;
-      sel.addEventListener("change", () => localStorage.setItem("mm_country_v1", sel.value));
+    function renderPills() {
+      document.getElementById("categoryPills").innerHTML = CATEGORIES.map(c =>
+        `<button type="button" onclick="setCat('${esc(c)}')" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap ${c === activeCat ? "bg-emerald-400 text-slate-950 font-extrabold" : "bg-slate-800 text-slate-300"}">${esc(c)}</button>`
+      ).join("");
     }
-
-    function populateCategories() {
-      const filter = document.getElementById("categoryFilter");
-      const sellerCat = document.getElementById("sellerCategory");
-      const pills = document.getElementById("categoryPills");
-
-      if (filter) filter.innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      if (sellerCat) sellerCat.innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      if (pills) {
-        pills.innerHTML = CATEGORIES.map(c => {
-          const active = c === activeCategory;
-          return `<button type="button" onclick="selectCategory('${esc(c)}')" class="px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${active ? "bg-emerald-400 text-slate-950 font-bold" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}">${esc(c)}</button>`;
-        }).join("");
-      }
-    }
-
-    function selectCategory(cat) {
-      activeCategory = cat;
-      const filter = document.getElementById("categoryFilter");
-      if (filter) filter.value = cat;
-      populateCategories();
-      renderProducts();
-    }
+    function setCat(c){ activeCat = c; document.getElementById("categorySelect").value = c; renderPills(); renderProducts(); }
+    function syncCategory(){ activeCat = document.getElementById("categorySelect").value; renderPills(); renderProducts(); }
 
     function renderProducts() {
-      const grid = document.getElementById("productsGrid");
-      const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
-      const cat = document.getElementById("categoryFilter")?.value || activeCategory;
-      const sort = document.getElementById("sortSelect")?.value || "featured";
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const sort = document.getElementById("sortSelect").value;
+      let list = products.filter(p => (activeCat === "All" || p.category === activeCat) && (!q || (p.title + p.seller + p.category + (p.location||"")).toLowerCase().includes(q)));
+      if (sort === "asc") list.sort((a,b) => effPi(a) - effPi(b));
+      if (sort === "desc") list.sort((a,b) => effPi(b) - effPi(a));
+      if (sort === "newest") list = [...list].reverse();
+      document.getElementById("countBadge").textContent = `${list.length} items`;
 
-      let list = products.filter(p => {
-        const matchCat = cat === "All" || p.category === cat;
-        const matchQ = !q || p.title.toLowerCase().includes(q) || p.seller.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      if (sort === "price-asc") list.sort((a, b) => a.pricePi - b.pricePi);
-      if (sort === "price-desc") list.sort((a, b) => b.pricePi - a.pricePi);
-
-      grid.innerHTML = list.map(p => `
-        <article class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" class="w-full h-40 object-cover rounded-xl" />` : `<div class="w-full h-32 rounded-xl bg-slate-900 flex items-center justify-center text-xs text-slate-500">${esc(p.category)}</div>`}
-            <div class="flex items-center justify-between text-[11px] text-emerald-300">
-              <span>${esc(p.category)}</span>
-              <span class="text-slate-400">${esc(p.seller)}</span>
+      document.getElementById("productsGrid").innerHTML = list.map(p => {
+        const pi = effPi(p);
+        const usd = p.priceMode === "usd_live" && p.usdPrice ? Number(p.usdPrice) : (pi * piUsdRate);
+        return `<article class="card rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="${esc(p.image || svgThumb(p.category,'#1e293b','#020617'))}" alt="${esc(p.title)}" class="w-full h-40 object-cover bg-slate-950" />
+            <div class="p-3.5 space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-400"><span>${esc(p.category)}</span><span>${esc(p.seller)}</span></div>
+              <h3 class="font-extrabold text-sm">${esc(p.title)}</h3>
+              <p class="text-xs text-slate-400">${esc(p.desc || "")}</p>
             </div>
-            <h3 class="font-bold text-sm leading-snug">${esc(p.title)}</h3>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-            <span class="font-extrabold text-amber-300 text-sm">${fmtPi(p.pricePi)}</span>
-            <button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs hover:opacity-95">Add to Cart</button>
+          <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-amber-300 font-mono">${fmtPi(pi)}</div>
+              <div class="text-[10px] text-slate-400">≈ $${usd.toFixed(2)} USD</div>
+            </div>
+            <button type="button" onclick="addCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Add to Cart</button>
           </div>
-        </article>
-      `).join("") || `<p class="text-sm text-slate-400 col-span-full">No listings match your filter.</p>`;
+        </article>`;
+      }).join("");
     }
 
-    function addToCart(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod) return;
-      const existing = cart.find(i => i.id === id);
-      if (existing) existing.qty += 1;
-      else cart.push({ id: prod.id, title: prod.title, pricePi: prod.pricePi, qty: 1 });
-      localStorage.setItem("mm_cart_v1", JSON.stringify(cart));
-      updateCounts();
-      openCartModal();
+    function addCart(id){
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const ex = cart.find(x => x.id === id);
+      if (ex) { ex.qty += 1; ex.pricePi = effPi(p); } else cart.push({ id:p.id, title:p.title, pricePi:effPi(p), qty:1 });
+      localStorage.setItem("mm_cart_v5", JSON.stringify(cart));
+      updateCounts(); openCartModal();
     }
-
-    function updateCounts() {
-      const c = cart.reduce((s, i) => s + i.qty, 0);
-      document.getElementById("cartCount").textContent = String(c);
-      document.getElementById("ordersCount").textContent = String(orders.length);
+    function removeCart(id){ cart = cart.filter(x => x.id !== id); localStorage.setItem("mm_cart_v5", JSON.stringify(cart)); updateCounts(); openCartModal(); }
+    function updateCounts(){
+      document.getElementById("cartCount").textContent = cart.reduce((s,x)=>s+x.qty,0);
+      document.getElementById("ordersCount").textContent = orders.length;
       document.getElementById("sessionBadge").textContent = sessionUser?.label || "Guest";
     }
 
-    function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
-    function openWelcomeModal() { openModal("welcomeModal"); }
-    function openSellerModal() { openModal("sellerModal"); }
-
-    function openCartModal() {
-      const box = document.getElementById("cartItems");
-      if (!cart.length) {
-        box.innerHTML = `<p class="text-slate-400">Your cart is empty.</p>`;
-      } else {
-        box.innerHTML = cart.map(i => `
-          <div class="flex items-center justify-between bg-slate-950/70 rounded-xl px-3 py-2">
-            <span>${esc(i.title)} × ${i.qty}</span>
-            <span class="text-emerald-300 font-semibold">${fmtPi(i.pricePi * i.qty)}</span>
-          </div>
-        `).join("");
-      }
-      const total = cart.reduce((s, i) => s + i.pricePi * i.qty, 0);
+    function openCartModal(){
+      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(i =>
+        `<div class="flex justify-between items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <div><div class="font-bold">${esc(i.title)}</div><div class="text-slate-400 font-mono">${i.qty} × ${fmtPi(i.pricePi)}</div></div>
+          <div class="flex items-center gap-2"><span class="text-emerald-300 font-mono font-bold">${fmtPi(toPi7(i.pricePi*i.qty))}</span><button type="button" onclick="removeCart('${esc(i.id)}')" class="text-rose-400">✕</button></div>
+        </div>`
+      ).join("") : `<p class="text-xs text-slate-400">Cart is empty.</p>`;
+      const total = toPi7(cart.reduce((s,i)=>s+toPi7(i.pricePi*i.qty),0));
       document.getElementById("cartTotal").textContent = fmtPi(total);
+      const badge = document.getElementById("piScopeBadge");
+      const warn = document.getElementById("piWarnBox");
+      if (piReady && piUser) { badge.textContent = `✓ @${piUser.username}`; warn.classList.add("hidden"); }
+      else { badge.textContent = "Pi Auth Required"; warn.classList.remove("hidden"); }
       openModal("cartModal");
     }
 
-    function openOrdersModal() {
-      const el = document.getElementById("ordersList");
-      if (!orders.length) {
-        el.innerHTML = `<p class="text-slate-400">No completed Mainnet orders yet.</p>`;
-      } else {
-        el.innerHTML = orders.map(o => `
-          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1">
-            <div class="flex justify-between text-xs text-emerald-300 font-bold">
-              <span>Order #${esc(o.id)}</span>
-              <span>${fmtPi(o.totalPi)}</span>
-            </div>
-            <p class="text-xs text-slate-400">Buyer: ${esc(o.buyer?.name || "N/A")} • TX: ${esc(o.txid || "pending")}</p>
-          </div>
-        `).join("");
-      }
+    function openOrdersModal(){
+      document.getElementById("ordersList").innerHTML = orders.length ? orders.map(o =>
+        `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+          <div class="flex justify-between font-mono font-bold text-emerald-300"><span>#${esc(o.id)}</span><span>${fmtPi(o.totalPi)}</span></div>
+          <div>${esc(o.buyer.name)} • ${esc(o.buyer.address)}</div>
+          <div class="text-amber-300 break-all">TXID: ${esc(o.txid)}</div>
+        </div>`
+      ).join("") : `<p class="text-slate-400">No Mainnet receipts yet.</p>`;
       openModal("ordersModal");
     }
 
-    function openLegalModal(type) {
-      const title = document.getElementById("legalTitle");
-      const body = document.getElementById("legalBody");
-      if (type === "privacy") {
-        title.textContent = "Privacy Policy";
-        body.innerHTML = `<p>MM MARKET stores buyer profile details, country selection, and order receipts locally or via your configured escrow endpoints to fulfill Mainnet orders.</p>`;
+    function toggleSellerMode(){
+      const usd = document.getElementById("sMode").value === "usd_live";
+      document.getElementById("sUsd").classList.toggle("hidden", !usd);
+      document.getElementById("sPi").readOnly = usd;
+      updateSellerPreview();
+    }
+    function updateSellerPreview(){
+      const usdMode = document.getElementById("sMode").value === "usd_live";
+      const usd = parseFloat(document.getElementById("sUsd").value);
+      const piEl = document.getElementById("sPi");
+      if (usdMode) {
+        if (usd > 0 && piUsdRate > 0) { const v = toPi7(usd / piUsdRate); piEl.value = v.toFixed(7); document.getElementById("sPreviewText").textContent = `$${usd.toFixed(2)} = ${v.toFixed(7)} π`; }
+        else { piEl.value = ""; document.getElementById("sPreviewText").textContent = "Auto-converts to 7-decimal π"; }
       } else {
-        title.textContent = "Terms of Service";
-        body.innerHTML = `<p>All payments execute on Pi Mainnet. Buyers and sellers agree to verify delivery details and comply with applicable local regulations.</p>`;
+        const v = toPi7(parseFloat(piEl.value));
+        document.getElementById("sPreviewText").textContent = v > 0 ? `Fixed: ${v.toFixed(7)} π` : "Enter 7-decimal π";
       }
-      openModal("legalModal");
     }
+    function onImgSelect(e){
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const scale = Math.min(1, 720 / img.width);
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          pendingImg = c.toDataURL("image/jpeg", 0.78);
+          document.getElementById("imgPreview").src = pendingImg;
+          document.getElementById("imgPreviewWrap").classList.remove("hidden");
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    }
+    function clearImg(){ pendingImg = ""; document.getElementById("imgPreviewWrap").classList.add("hidden"); }
 
-    async function addSellerListing() {
-      const title = document.getElementById("sellerTitle").value.trim();
-      const pricePi = parseFloat(document.getElementById("sellerPrice").value);
-      const category = document.getElementById("sellerCategory").value;
-      const file = document.getElementById("sellerImageFile").files?.[0];
-      if (!title || !Number.isFinite(pricePi) || pricePi <= 0) return alert("Enter valid title and Pi price.");
-
-      let image = "";
-      if (file) {
-        image = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(file);
-        });
-      }
-
+    function publishListing(){
+      const title = document.getElementById("sTitle").value.trim();
+      const mode = document.getElementById("sMode").value;
+      const usd = parseFloat(document.getElementById("sUsd").value);
+      const pi = toPi7(parseFloat(document.getElementById("sPi").value));
+      if (!title || pi <= 0) return alert("Enter title and valid Pi price.");
       products.unshift({
-        id: "p_" + Date.now(),
-        title,
-        pricePi: Number(pricePi.toFixed(7)),
-        category,
-        seller: sessionUser?.label || "@omer25091",
-        image
+        id:"p_"+Date.now(), title, priceMode:mode, usdPrice:mode==="usd_live"?usd:null, pricePi:pi,
+        category:document.getElementById("sCat").value, location:document.getElementById("sLoc").value.trim()||"Solwezi, Zambia",
+        desc:document.getElementById("sDesc").value.trim()||"Verified listing.", seller:sessionUser?.label||"@omer25091",
+        image:pendingImg || svgThumb(title.slice(0,20),"#065f46","#0f172a")
       });
-      localStorage.setItem("mm_products_v1", JSON.stringify(products));
-      renderProducts();
-      closeModal("sellerModal");
+      try { localStorage.setItem("mm_prod_v5", JSON.stringify(products)); } catch(_){}
+      clearImg(); closeModal("sellerModal"); setCat("All");
     }
 
-    function welcomeSignInEmail() {
-      const email = document.getElementById("welcomeEmailInput").value.trim();
-      const status = document.getElementById("welcomeStatus");
-      if (!email || !email.includes("@")) {
-        status.textContent = "Please enter a valid email address.";
-        return;
-      }
-      sessionUser = { type: "email", label: email };
-      localStorage.setItem("mm_session_v1", JSON.stringify(sessionUser));
-      updateCounts();
-      closeModal("welcomeModal");
+    function signInEmail(){
+      const em = document.getElementById("emailInput").value.trim();
+      if (!em.includes("@")) return;
+      sessionUser = { type:"email", label:em };
+      localStorage.setItem("mm_user_v5", JSON.stringify(sessionUser));
+      updateCounts(); closeModal("authModal");
     }
-
-    function initPiSdk() {
-      if (window.Pi && typeof window.Pi.init === "function") {
-        window.Pi.init({ version: "2.0", sandbox: false });
-      }
-    }
-
-    async function welcomeSignInPi() {
-      const status = document.getElementById("welcomeStatus");
-      initPiSdk();
-      if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-        status.textContent = "Open inside Pi Browser to authenticate with Pi Mainnet.";
-        return;
-      }
+    function initPi(){ if (window.Pi?.init) window.Pi.init({ version:"2.0", sandbox:false }); }
+    async function signInPi(fromCart){
+      initPi();
+      const st = document.getElementById(fromCart ? "payStatus" : "authStatus");
+      if (!window.Pi?.authenticate) { st.textContent = "Open inside Pi Browser."; return false; }
       try {
-        status.textContent = "Authenticating with Pi Mainnet...";
-        const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
-        piUser = auth.user;
-        sessionUser = { type: "pi", label: "@" + (auth.user?.username || "pioneer") };
-        localStorage.setItem("mm_session_v1", JSON.stringify(sessionUser));
+        const auth = await window.Pi.authenticate(["username","payments"], p => fetch("/api/pi/incomplete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId:p?.identifier,txid:p?.transaction?.txid})}).catch(()=>{}));
+        piUser = auth.user; piReady = true;
+        sessionUser = { type:"pi", label:"@"+(auth.user?.username||"pioneer") };
+        localStorage.setItem("mm_user_v5", JSON.stringify(sessionUser));
         updateCounts();
-        closeModal("welcomeModal");
-      } catch (err) {
-        status.textContent = "Pi sign-in error: " + (err?.message || "cancelled");
-      }
+        if (fromCart) openCartModal(); else closeModal("authModal");
+        return true;
+      } catch(e){ st.textContent = e?.message || "Pi sign-in failed."; return false; }
     }
 
-    async function onIncompletePaymentFound(payment) {
-      await fetch("/api/pi/incomplete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          paymentId: payment?.identifier,
-          txid: payment?.transaction?.txid
-        })
-      }).catch(() => {});
-    }
-
-    function setPaymentStatus(msg, isError = false) {
-      const el = document.getElementById("paymentStatus");
-      el.textContent = msg;
-      el.className = "text-xs min-h-[1rem] " + (isError ? "text-rose-400" : "text-emerald-300");
-    }
-
-    function setPaymentButtonBusy(busy) {
-      const btn = document.getElementById("payButton");
-      btn.disabled = busy;
-      btn.classList.toggle("opacity-60", busy);
-    }
-
-    async function submitOrderPayment() {
+    async function payWithPi(){
       const name = document.getElementById("buyerName").value.trim();
       const phone = document.getElementById("buyerPhone").value.trim();
       const address = document.getElementById("buyerAddress").value.trim();
-      if (!cart.length) return setPaymentStatus("Your cart is empty.", true);
-      if (!name || !phone || !address) return setPaymentStatus("Complete all buyer profile fields.", true);
+      const st = document.getElementById("payStatus");
+      if (!cart.length || !name || !phone || !address) { st.textContent = "Complete cart & buyer profile."; return; }
+      initPi();
+      if (!window.Pi?.createPayment) { st.textContent = "Open in Pi Browser to pay."; return; }
+      if (!piReady && !(await signInPi(true))) return;
+      const totalPi = toPi7(cart.reduce((s,i)=>s+toPi7(i.pricePi*i.qty),0));
+      window.Pi.createPayment({ amount:totalPi, memo:`MM MARKET (${name})`, metadata:{ buyer:{name,phone,address} } }, {
+        onReadyForServerApproval: async paymentId => { const r = await fetch("/api/pi/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId})}); if(!r.ok) throw new Error("Approve failed"); },
+        onReadyForServerCompletion: async (paymentId, txid) => {
+          const r = await fetch("/api/pi/complete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentId,txid})}); if(!r.ok) throw new Error("Complete failed");
+          orders.unshift({ id:String(paymentId).slice(-8), totalPi, txid, buyer:{name,phone,address} });
+          localStorage.setItem("mm_ord_v5", JSON.stringify(orders));
+          cart = []; localStorage.setItem("mm_cart_v5", "[]");
+          updateCounts(); st.textContent = "Paid on Pi Mainnet!";
+        },
+        onCancel: () => { st.textContent = "Cancelled."; },
+        onError: e => { st.textContent = e?.message || "Payment error."; }
+      });
+    }
 
-      const totalPi = Number(cart.reduce((s, i) => s + i.pricePi * i.qty, 0).toFixed(7));
-      initPiSdk();
-      if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        return setPaymentStatus("Pi SDK unavailable outside Pi Browser.", true);
-      }
-
-      setPaymentButtonBusy(true);
-      setPaymentStatus("Creating Pi Mainnet payment...");
-
+    async function fetchLiveRate(manual){
+      if (rateMode === "custom") return;
       try {
-        window.Pi.createPayment(
-          {
-            amount: totalPi,
-            memo: `MM MARKET Order (${name})`,
-            metadata: { buyer: { name, phone, address }, country: document.getElementById("countrySelect").value }
-          },
-          {
-            onReadyForServerApproval: async (paymentId) => {
-              const r = await fetch("/api/pi/approve", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId })
-              });
-              if (!r.ok) throw new Error("Server approval failed");
-            },
-            onReadyForServerCompletion: async (paymentId, txid) => {
-              const r = await fetch("/api/pi/complete", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId, txid })
-              });
-              if (!r.ok) throw new Error("Server completion failed");
-              orders.unshift({ id: String(paymentId).slice(-8), totalPi, txid, buyer: { name, phone, address } });
-              localStorage.setItem("mm_orders_v1", JSON.stringify(orders));
-              cart = [];
-              localStorage.setItem("mm_cart_v1", "[]");
-              updateCounts();
-              setPaymentButtonBusy(false);
-              setPaymentStatus("Payment completed! Receipt saved in Orders.");
-            },
-            onCancel: () => {
-              setPaymentButtonBusy(false);
-              setPaymentStatus("Payment cancelled.", true);
-            },
-            onError: (err) => {
-              setPaymentButtonBusy(false);
-              setPaymentStatus("Payment error: " + (err?.message || "Please retry."), true);
-            }
-          }
-        );
-      } catch (err) {
-        setPaymentButtonBusy(false);
-        setPaymentStatus("Could not complete payment: " + (err?.message || "Check Pi Browser & Worker API."), true);
-      }
+        const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd", { cache:"no-store" });
+        const d = await r.json();
+        const v = Number(d?.["pi-network"]?.usd);
+        if (v > 0) { piUsdRate = v; localStorage.setItem("mm_rate_v5", String(v)); }
+      } catch(_){}
+      document.getElementById("liveRateBadge").textContent = `1 π = $${piUsdRate.toFixed(4)} USD`;
+      updateSellerPreview(); renderProducts();
+    }
+    function handleRateMode(){
+      rateMode = document.getElementById("rateMode").value;
+      localStorage.setItem("mm_rate_mode_v5", rateMode);
+      const inp = document.getElementById("customRateInput");
+      inp.classList.toggle("hidden", rateMode !== "custom");
+      if (rateMode === "custom") inp.value = piUsdRate.toFixed(4); else fetchLiveRate(true);
+    }
+    function applyCustomRate(){
+      const v = parseFloat(document.getElementById("customRateInput").value);
+      if (v > 0) { piUsdRate = v; localStorage.setItem("mm_rate_v5", String(v)); document.getElementById("liveRateBadge").textContent = `1 π = $${piUsdRate.toFixed(4)} USD`; updateSellerPreview(); renderProducts(); }
+    }
+
+    function updateMap(){ document.getElementById("mapFrame").src = "https://www.google.com/maps?q=" + encodeURIComponent(document.getElementById("mapInput").value || "Solwezi, Zambia") + "&output=embed"; }
+    function sendAi(e){
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      const q = inp.value.trim(); if (!q) return; inp.value = "";
+      const log = document.getElementById("aiLog");
+      log.innerHTML += `<div class="p-2.5 rounded-xl bg-slate-800 ml-6">${esc(q)}</div>`;
+      const ans = q.toLowerCase().includes("scope") ? "Authenticate with Pi Wallet inside Pi Browser for payments scope." : "All Pi prices use exact 7-decimal precision (0.0000001 π) with escrow approval & completion.";
+      log.innerHTML += `<div class="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 mr-4">${esc(ans)}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+    function openLegal(type){
+      document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy — MM MARKET" : "Terms of Service — MM MARKET";
+      document.getElementById("legalBody").innerHTML = type === "privacy"
+        ? "<p>MM MARKET (@omer25091) uses Pi SDK authentication and collects buyer delivery details solely for order fulfillment and escrow verification.</p>"
+        : "<p>Payments execute on Pi Mainnet with exact 7-decimal precision (0.0000001 π) via /api/pi/approve and /api/pi/complete.</p>";
+      openModal("legalModal");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      populateCountries();
-      populateCategories();
-      renderProducts();
-      updateCounts();
-      initPiSdk();
+      initSelectors(); toggleSellerMode(); updateCounts(); initPi();
+      document.getElementById("rateMode").value = rateMode;
+      if (rateMode === "custom") handleRateMode(); else fetchLiveRate(false);
     });
   </script>
 </body>
