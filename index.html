@@ -103,6 +103,9 @@
   <!-- Main -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
 
+    <!-- Sync Notice -->
+    <div id="syncNotice" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200"></div>
+
     <!-- Welcome Banner -->
     <section id="welcomeBanner" class="panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
@@ -339,22 +342,30 @@
       }
     ];
 
-    let products = JSON.parse(localStorage.getItem("mm_prod_v10") || "null") || DEFAULTS;
-    let cart = JSON.parse(localStorage.getItem("mm_cart_v10") || "[]");
-    let orders = JSON.parse(localStorage.getItem("mm_ord_v10") || "[]");
-    let user = JSON.parse(localStorage.getItem("mm_user_v10") || "null");
-    let rateMode = localStorage.getItem("mm_rate_mode_v10") || "market";
-    let rateUsd = Number(localStorage.getItem("mm_rate_v10") || String(DEFAULT_MARKET_RATE));
+    let products = JSON.parse(localStorage.getItem("mm_prod_v11") || "null") || DEFAULTS;
+    let cart = JSON.parse(localStorage.getItem("mm_cart_v11") || "[]");
+    let orders = JSON.parse(localStorage.getItem("mm_ord_v11") || "[]");
+    let user = JSON.parse(localStorage.getItem("mm_user_v11") || "null");
+    let rateMode = localStorage.getItem("mm_rate_mode_v11") || "market";
+    let rateUsd = Number(localStorage.getItem("mm_rate_v11") || String(DEFAULT_MARKET_RATE));
     if (!Number.isFinite(rateUsd) || rateUsd <= 0) rateUsd = DEFAULT_MARKET_RATE;
 
     let activeCat = "All", editingId = null, pendingPhoto = "", piUser = null, piReady = false;
 
     const toPiFromUsd = usd => toPi7(Number(usd || 0) / rateUsd);
 
+    function setSyncNotice(msg) {
+      const el = document.getElementById("syncNotice");
+      if (!el) return;
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
     function persist() {
-      try { localStorage.setItem("mm_prod_v10", JSON.stringify(products)); } catch (_) {}
-      try { localStorage.setItem("mm_cart_v10", JSON.stringify(cart)); } catch (_) {}
-      try { localStorage.setItem("mm_ord_v10", JSON.stringify(orders)); } catch (_) {}
+      try { localStorage.setItem("mm_prod_v11", JSON.stringify(products)); } catch (_) {}
+      try { localStorage.setItem("mm_cart_v11", JSON.stringify(cart)); } catch (_) {}
+      try { localStorage.setItem("mm_ord_v11", JSON.stringify(orders)); } catch (_) {}
     }
 
     function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
@@ -363,7 +374,7 @@
     function closeGate() { document.getElementById("gateScreen")?.classList.add("hidden"); }
 
     function dismissWelcome() {
-      localStorage.setItem("mm_welcome_v10", "1");
+      localStorage.setItem("mm_welcome_v11", "1");
       document.getElementById("welcomeBanner")?.classList.add("hidden");
     }
 
@@ -391,7 +402,7 @@
         piUser = auth.user;
         piReady = true;
         user = { type: "pi", handle: "@" + (auth.user?.username || "pioneer") };
-        localStorage.setItem("mm_user_v10", JSON.stringify(user));
+        localStorage.setItem("mm_user_v11", JSON.stringify(user));
         updateHeader();
         closeGate();
         renderProducts();
@@ -408,7 +419,7 @@
       if (!email.includes("@")) { st.textContent = "Enter a valid email address."; return; }
       syncGateCountry();
       user = { type: "email", handle: email.split("@")[0], email };
-      localStorage.setItem("mm_user_v10", JSON.stringify(user));
+      localStorage.setItem("mm_user_v11", JSON.stringify(user));
       updateHeader();
       closeGate();
       renderProducts();
@@ -417,7 +428,7 @@
     function enterGuest() {
       syncGateCountry();
       user = { type: "guest", handle: "Guest" };
-      localStorage.setItem("mm_user_v10", JSON.stringify(user));
+      localStorage.setItem("mm_user_v11", JSON.stringify(user));
       updateHeader();
       closeGate();
       renderProducts();
@@ -426,7 +437,7 @@
     function signOut() {
       user = null;
       piReady = false;
-      localStorage.removeItem("mm_user_v10");
+      localStorage.removeItem("mm_user_v11");
       updateHeader();
       openGate();
     }
@@ -449,7 +460,7 @@
 
     function initSelectors() {
       const optionsHtml = COUNTRIES.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
-      const savedCode = localStorage.getItem("mm_country_v10") || "ZM";
+      const savedCode = localStorage.getItem("mm_country_v11") || "ZM";
 
       const gateSel = document.getElementById("gateCountry");
       if (gateSel) { gateSel.innerHTML = optionsHtml; gateSel.value = savedCode; }
@@ -468,14 +479,14 @@
       const gateSel = document.getElementById("gateCountry");
       if (!gateSel) return;
       const code = gateSel.value;
-      localStorage.setItem("mm_country_v10", code);
+      localStorage.setItem("mm_country_v11", code);
       const cSel = document.getElementById("countrySelect");
       if (cSel) cSel.value = code;
     }
 
     function saveCountry() {
       const code = document.getElementById("countrySelect").value;
-      localStorage.setItem("mm_country_v10", code);
+      localStorage.setItem("mm_country_v11", code);
       const gateSel = document.getElementById("gateCountry");
       if (gateSel) gateSel.value = code;
     }
@@ -499,6 +510,7 @@
               fallback: p.fallback || photoFallback((p.title || p.category || "MM").slice(0, 22), "#065f46", "#0f172a")
             }));
             persist();
+            setSyncNotice("");
           }
         }
       } catch (_) {}
@@ -631,25 +643,32 @@
       btn.disabled = true;
       btn.textContent = "Saving to Market...";
 
+      let syncedToServer = false;
       try {
         const r = await fetch("/api/products", {
           method: editingId ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(item)
         });
-        if (!r.ok) {
-          const err = await r.text();
-          alert("Server save error: " + err);
-        }
-      } catch (e) {
-        alert("Network error saving product.");
+        syncedToServer = r.ok;
+      } catch (_) {}
+
+      if (editingId) products = products.map(p => p.id === editingId ? item : p);
+      else products.unshift(item);
+      persist();
+
+      if (syncedToServer) {
+        setSyncNotice("");
+        await loadServerProducts();
+      } else {
+        setSyncNotice("Saved on this device only: bind MARKET_KV in Cloudflare Workers & Pages for this deployment to share items globally.");
+        renderProducts();
       }
 
       btn.disabled = false;
       clearPhoto();
       editingId = null;
       closeModal("sellerModal");
-      await loadServerProducts();
     }
 
     async function deleteListing(id) {
@@ -657,11 +676,18 @@
       if (!p || !canManage(p)) return;
       if (!confirm("Delete this listing permanently?")) return;
 
-      await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
+      let syncedToServer = false;
+      try {
+        const r = await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        syncedToServer = r.ok;
+      } catch (_) {}
+
+      products = products.filter(x => x.id !== id);
       cart = cart.filter(c => c.id !== id);
       persist();
       updateHeader();
-      await loadServerProducts();
+      if (syncedToServer) await loadServerProducts();
+      else renderProducts();
     }
 
     function addCart(id) {
@@ -780,8 +806,8 @@
     function handleRateMode() {
       rateMode = document.getElementById("rateMode").value;
       rateUsd = rateMode === "gcv" ? GCV_RATE : DEFAULT_MARKET_RATE;
-      localStorage.setItem("mm_rate_mode_v10", rateMode);
-      localStorage.setItem("mm_rate_v10", String(rateUsd));
+      localStorage.setItem("mm_rate_mode_v11", rateMode);
+      localStorage.setItem("mm_rate_v11", String(rateUsd));
       applyRateUI();
     }
 
@@ -790,8 +816,8 @@
       if (v > 0) {
         rateMode = "market";
         rateUsd = v;
-        localStorage.setItem("mm_rate_mode_v10", rateMode);
-        localStorage.setItem("mm_rate_v10", String(rateUsd));
+        localStorage.setItem("mm_rate_mode_v11", rateMode);
+        localStorage.setItem("mm_rate_v11", String(rateUsd));
         applyRateUI();
       }
     }
@@ -816,7 +842,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("mm_welcome_v10") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
+      if (localStorage.getItem("mm_welcome_v11") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
       initSelectors();
       updateHeader();
       applyRateUI();
