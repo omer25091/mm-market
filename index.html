@@ -108,7 +108,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Realistic pricing, persistent Camera/Gallery listings, seller Edit/Delete ownership, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -339,12 +339,12 @@
       }
     ];
 
-    let products = JSON.parse(localStorage.getItem("mm_prod_v9") || "null") || DEFAULTS;
-    let cart = JSON.parse(localStorage.getItem("mm_cart_v9") || "[]");
-    let orders = JSON.parse(localStorage.getItem("mm_ord_v9") || "[]");
-    let user = JSON.parse(localStorage.getItem("mm_user_v9") || "null");
-    let rateMode = localStorage.getItem("mm_rate_mode_v9") || "market";
-    let rateUsd = Number(localStorage.getItem("mm_rate_v9") || String(DEFAULT_MARKET_RATE));
+    let products = JSON.parse(localStorage.getItem("mm_prod_v10") || "null") || DEFAULTS;
+    let cart = JSON.parse(localStorage.getItem("mm_cart_v10") || "[]");
+    let orders = JSON.parse(localStorage.getItem("mm_ord_v10") || "[]");
+    let user = JSON.parse(localStorage.getItem("mm_user_v10") || "null");
+    let rateMode = localStorage.getItem("mm_rate_mode_v10") || "market";
+    let rateUsd = Number(localStorage.getItem("mm_rate_v10") || String(DEFAULT_MARKET_RATE));
     if (!Number.isFinite(rateUsd) || rateUsd <= 0) rateUsd = DEFAULT_MARKET_RATE;
 
     let activeCat = "All", editingId = null, pendingPhoto = "", piUser = null, piReady = false;
@@ -352,9 +352,9 @@
     const toPiFromUsd = usd => toPi7(Number(usd || 0) / rateUsd);
 
     function persist() {
-      try { localStorage.setItem("mm_prod_v9", JSON.stringify(products)); } catch (_) {}
-      try { localStorage.setItem("mm_cart_v9", JSON.stringify(cart)); } catch (_) {}
-      try { localStorage.setItem("mm_ord_v9", JSON.stringify(orders)); } catch (_) {}
+      try { localStorage.setItem("mm_prod_v10", JSON.stringify(products)); } catch (_) {}
+      try { localStorage.setItem("mm_cart_v10", JSON.stringify(cart)); } catch (_) {}
+      try { localStorage.setItem("mm_ord_v10", JSON.stringify(orders)); } catch (_) {}
     }
 
     function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
@@ -363,7 +363,7 @@
     function closeGate() { document.getElementById("gateScreen")?.classList.add("hidden"); }
 
     function dismissWelcome() {
-      localStorage.setItem("mm_welcome_v9", "1");
+      localStorage.setItem("mm_welcome_v10", "1");
       document.getElementById("welcomeBanner")?.classList.add("hidden");
     }
 
@@ -391,7 +391,7 @@
         piUser = auth.user;
         piReady = true;
         user = { type: "pi", handle: "@" + (auth.user?.username || "pioneer") };
-        localStorage.setItem("mm_user_v9", JSON.stringify(user));
+        localStorage.setItem("mm_user_v10", JSON.stringify(user));
         updateHeader();
         closeGate();
         renderProducts();
@@ -408,7 +408,7 @@
       if (!email.includes("@")) { st.textContent = "Enter a valid email address."; return; }
       syncGateCountry();
       user = { type: "email", handle: email.split("@")[0], email };
-      localStorage.setItem("mm_user_v9", JSON.stringify(user));
+      localStorage.setItem("mm_user_v10", JSON.stringify(user));
       updateHeader();
       closeGate();
       renderProducts();
@@ -417,7 +417,7 @@
     function enterGuest() {
       syncGateCountry();
       user = { type: "guest", handle: "Guest" };
-      localStorage.setItem("mm_user_v9", JSON.stringify(user));
+      localStorage.setItem("mm_user_v10", JSON.stringify(user));
       updateHeader();
       closeGate();
       renderProducts();
@@ -426,7 +426,7 @@
     function signOut() {
       user = null;
       piReady = false;
-      localStorage.removeItem("mm_user_v9");
+      localStorage.removeItem("mm_user_v10");
       updateHeader();
       openGate();
     }
@@ -449,21 +449,15 @@
 
     function initSelectors() {
       const optionsHtml = COUNTRIES.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
-      const savedCode = localStorage.getItem("mm_country_v9") || "ZM";
+      const savedCode = localStorage.getItem("mm_country_v10") || "ZM";
 
       const gateSel = document.getElementById("gateCountry");
-      if (gateSel) {
-        gateSel.innerHTML = optionsHtml;
-        gateSel.value = savedCode;
-      }
+      if (gateSel) { gateSel.innerHTML = optionsHtml; gateSel.value = savedCode; }
       const badge = document.getElementById("countryTotalBadge");
       if (badge) badge.textContent = `${COUNTRIES.length} Countries Available`;
 
       const cSel = document.getElementById("countrySelect");
-      if (cSel) {
-        cSel.innerHTML = optionsHtml;
-        cSel.value = savedCode;
-      }
+      if (cSel) { cSel.innerHTML = optionsHtml; cSel.value = savedCode; }
 
       document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
@@ -474,14 +468,14 @@
       const gateSel = document.getElementById("gateCountry");
       if (!gateSel) return;
       const code = gateSel.value;
-      localStorage.setItem("mm_country_v9", code);
+      localStorage.setItem("mm_country_v10", code);
       const cSel = document.getElementById("countrySelect");
       if (cSel) cSel.value = code;
     }
 
     function saveCountry() {
       const code = document.getElementById("countrySelect").value;
-      localStorage.setItem("mm_country_v9", code);
+      localStorage.setItem("mm_country_v10", code);
       const gateSel = document.getElementById("gateCountry");
       if (gateSel) gateSel.value = code;
     }
@@ -493,6 +487,23 @@
     }
     function setCat(c) { activeCat = c; document.getElementById("categorySelect").value = c; renderPills(); renderProducts(); }
     function syncCategory() { activeCat = document.getElementById("categorySelect").value; renderPills(); renderProducts(); }
+
+    async function loadServerProducts() {
+      try {
+        const res = await fetch("/api/products");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            products = data.map(p => ({
+              ...p,
+              fallback: p.fallback || photoFallback((p.title || p.category || "MM").slice(0, 22), "#065f46", "#0f172a")
+            }));
+            persist();
+          }
+        }
+      } catch (_) {}
+      renderProducts();
+    }
 
     function renderProducts() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
@@ -578,11 +589,11 @@
         const img = new Image();
         img.onload = () => {
           const c = document.createElement("canvas");
-          const scale = Math.min(1, 800 / img.width);
+          const scale = Math.min(1, 720 / img.width);
           c.width = img.width * scale;
           c.height = img.height * scale;
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          pendingPhoto = c.toDataURL("image/jpeg", 0.78);
+          pendingPhoto = c.toDataURL("image/jpeg", 0.72);
           document.getElementById("photoPreview").src = pendingPhoto;
           document.getElementById("photoWrap").classList.remove("hidden");
         };
@@ -596,7 +607,7 @@
       document.getElementById("photoWrap").classList.add("hidden");
     }
 
-    function saveListing() {
+    async function saveListing() {
       if (!requireSignedIn()) return;
       const title = document.getElementById("sTitle").value.trim();
       const usd = parseFloat(document.getElementById("sUsd").value);
@@ -616,25 +627,41 @@
         fallback: photoFallback(title.slice(0, 22), "#065f46", "#0f172a")
       };
 
-      if (editingId) products = products.map(p => p.id === editingId ? item : p);
-      else products.unshift(item);
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving to Market...";
 
-      persist();
+      try {
+        const r = await fetch("/api/products", {
+          method: editingId ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        if (!r.ok) {
+          const err = await r.text();
+          alert("Server save error: " + err);
+        }
+      } catch (e) {
+        alert("Network error saving product.");
+      }
+
+      btn.disabled = false;
       clearPhoto();
       editingId = null;
       closeModal("sellerModal");
-      renderProducts();
+      await loadServerProducts();
     }
 
-    function deleteListing(id) {
+    async function deleteListing(id) {
       const p = products.find(x => x.id === id);
       if (!p || !canManage(p)) return;
       if (!confirm("Delete this listing permanently?")) return;
-      products = products.filter(x => x.id !== id);
+
+      await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {});
       cart = cart.filter(c => c.id !== id);
       persist();
       updateHeader();
-      renderProducts();
+      await loadServerProducts();
     }
 
     function addCart(id) {
@@ -753,8 +780,8 @@
     function handleRateMode() {
       rateMode = document.getElementById("rateMode").value;
       rateUsd = rateMode === "gcv" ? GCV_RATE : DEFAULT_MARKET_RATE;
-      localStorage.setItem("mm_rate_mode_v9", rateMode);
-      localStorage.setItem("mm_rate_v9", String(rateUsd));
+      localStorage.setItem("mm_rate_mode_v10", rateMode);
+      localStorage.setItem("mm_rate_v10", String(rateUsd));
       applyRateUI();
     }
 
@@ -763,8 +790,8 @@
       if (v > 0) {
         rateMode = "market";
         rateUsd = v;
-        localStorage.setItem("mm_rate_mode_v9", rateMode);
-        localStorage.setItem("mm_rate_v9", String(rateUsd));
+        localStorage.setItem("mm_rate_mode_v10", rateMode);
+        localStorage.setItem("mm_rate_v10", String(rateUsd));
         applyRateUI();
       }
     }
@@ -779,7 +806,7 @@
       document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy — MM MARKET" : "Terms & Conditions — MM MARKET";
       document.getElementById("legalBody").innerHTML = type === "privacy"
         ? `<p><strong>1. Scope of Data:</strong> MM MARKET (@omer25091) processes Pi SDK authentication handles (username/payments scope), optional email sign-in details, and buyer delivery information solely for order fulfillment and escrow verification.</p>
-           <p><strong>2. Storage & Security:</strong> Marketplace listings, compressed photos, cart state, and order receipts are stored in browser storage; server-side payment approval runs through Cloudflare Worker endpoints without exposing secrets to clients.</p>
+           <p><strong>2. Storage & Security:</strong> Marketplace listings, compressed photos, cart state, and order receipts are stored across Cloudflare KV and browser storage; server-side payment approval runs through Cloudflare Worker endpoints without exposing secrets to clients.</p>
            <p><strong>3. Third Parties & Retention:</strong> We do not sell buyer profiles to advertising brokers. Records are kept only for dispute resolution and transaction auditing.</p>`
         : `<p><strong>1. Eligibility & Accounts:</strong> Users must comply with applicable laws and authenticate via Pi Wallet or Email before publishing, editing, deleting, or checking out orders.</p>
            <p><strong>2. Escrow & 7-Decimal Precision:</strong> Payments execute on Pi Mainnet with exact 7-decimal precision (0.0000001 π) through /api/pi/approve and /api/pi/complete.</p>
@@ -789,11 +816,12 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("mm_welcome_v9") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
+      if (localStorage.getItem("mm_welcome_v10") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
       initSelectors();
       updateHeader();
       applyRateUI();
       initPi();
+      loadServerProducts();
       if (user) closeGate();
       else openGate();
     });
