@@ -122,7 +122,7 @@
     <!-- Search & Filters -->
     <section class="panel rounded-2xl p-4 space-y-3">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, categories, cities..." class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, categories, countries, cities..." class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
         <select id="categorySelect" onchange="syncCategory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
         <select id="sortSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
           <option value="featured">Sort: Featured</option>
@@ -169,7 +169,10 @@
         <input id="sUsd" oninput="updateSellerCalc()" type="number" step="0.01" min="0.01" placeholder="Real USD Price (e.g. 15.00)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
       </div>
       <p id="sCalc" class="text-[11px] text-emerald-300 font-mono"></p>
-      <input id="sLoc" type="text" placeholder="City / Country (e.g. Solwezi, Zambia)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="sCountry" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+        <input id="sCity" type="text" placeholder="City / Town (e.g. Solwezi)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      </div>
       <textarea id="sDesc" rows="2" placeholder="Condition, weight, delivery details..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
 
       <div class="grid grid-cols-2 gap-2">
@@ -301,6 +304,17 @@
     const fmtPi = v => toPi7(v).toFixed(7) + " π";
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
+    function getCountryNameByCode(code) {
+      const found = COUNTRIES.find(([k]) => k === code);
+      return found ? found[1] : "Zambia";
+    }
+
+    function getCountryCodeByName(name) {
+      const clean = String(name || "").trim().toLowerCase();
+      const found = COUNTRIES.find(([k, v]) => v.toLowerCase() === clean || k.toLowerCase() === clean);
+      return found ? found[0] : (localStorage.getItem("mm_country_v11") || "ZM");
+    }
+
     function photoFallback(label, c1, c2) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.06)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
@@ -313,6 +327,8 @@
         usdPrice: 14.50,
         category: "Agriculture",
         seller: "@omer25091",
+        country: "Zambia",
+        city: "Solwezi",
         location: "Solwezi, Zambia",
         desc: "Freshly harvested irrigated potatoes, farm-gate graded.",
         image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=75",
@@ -324,6 +340,8 @@
         usdPrice: 22.00,
         category: "Electronics",
         seller: "@omer25091",
+        country: "Zambia",
+        city: "Solwezi",
         location: "Solwezi, Zambia",
         desc: "Rechargeable solar lamp with USB output for phones.",
         image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=75",
@@ -335,6 +353,8 @@
         usdPrice: 10.80,
         category: "Groceries",
         seller: "@omer25091",
+        country: "Zambia",
+        city: "Solwezi",
         location: "Solwezi, Zambia",
         desc: "Factory-sealed 5-liter cooking oil for households & retail.",
         image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=75",
@@ -470,6 +490,9 @@
       const cSel = document.getElementById("countrySelect");
       if (cSel) { cSel.innerHTML = optionsHtml; cSel.value = savedCode; }
 
+      const sSel = document.getElementById("sCountry");
+      if (sSel) { sSel.innerHTML = optionsHtml; sSel.value = savedCode; }
+
       document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       renderPills();
@@ -482,6 +505,8 @@
       localStorage.setItem("mm_country_v11", code);
       const cSel = document.getElementById("countrySelect");
       if (cSel) cSel.value = code;
+      const sSel = document.getElementById("sCountry");
+      if (sSel && !editingId) sSel.value = code;
     }
 
     function saveCountry() {
@@ -489,6 +514,8 @@
       localStorage.setItem("mm_country_v11", code);
       const gateSel = document.getElementById("gateCountry");
       if (gateSel) gateSel.value = code;
+      const sSel = document.getElementById("sCountry");
+      if (sSel && !editingId) sSel.value = code;
     }
 
     function renderPills() {
@@ -520,10 +547,11 @@
     function renderProducts() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const sort = document.getElementById("sortSelect").value;
-      let list = products.filter(p =>
-        (activeCat === "All" || p.category === activeCat) &&
-        (!q || (p.title + p.seller + p.category + (p.location || "")).toLowerCase().includes(q))
-      );
+      let list = products.filter(p => {
+        const locText = [p.location, p.city, p.country].filter(Boolean).join(" ");
+        return (activeCat === "All" || p.category === activeCat) &&
+          (!q || (p.title + " " + p.seller + " " + p.category + " " + locText).toLowerCase().includes(q));
+      });
       if (sort === "usd_asc") list.sort((a, b) => a.usdPrice - b.usdPrice);
       if (sort === "usd_desc") list.sort((a, b) => b.usdPrice - a.usdPrice);
       if (sort === "newest") list = [...list].reverse();
@@ -534,6 +562,7 @@
         const pi = toPiFromUsd(p.usdPrice);
         const owned = canManage(p);
         const fb = esc(p.fallback || photoFallback(p.category, "#1e293b", "#020617"));
+        const displayLoc = p.location || [p.city, p.country].filter(Boolean).join(", ") || "Global";
         return `
           <article class="card rounded-2xl overflow-hidden flex flex-col justify-between">
             <div>
@@ -544,313 +573,377 @@
                   <span>${esc(p.seller)}</span>
                 </div>
                 <h3 class="font-extrabold text-sm">${esc(p.title)}</h3>
+                <p class="text-[11px] text-emerald-300 font-semibold">📍 ${esc(displayLoc)}</p>
                 <p class="text-xs text-slate-400">${esc(p.desc || "")}</p>
               </div>
             </div>
-            <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800 space-y-2">
+            <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80 space-y-2">
               <div class="flex items-center justify-between">
                 <div>
-                  <div class="text-xs font-extrabold text-amber-300 font-mono">${fmtPi(pi)}</div>
-                  <div class="text-[11px] text-emerald-300 font-semibold">$${Number(p.usdPrice).toFixed(2)} USD</div>
+                  <div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div>
+                  <div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div>
                 </div>
-                <button type="button" onclick="addCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Add to Cart</button>
+                <button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Add to Cart</button>
               </div>
               ${owned ? `
-                <div class="flex gap-2">
-                  <button type="button" onclick="openSellerModal('${esc(p.id)}')" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs">Edit</button>
-                  <button type="button" onclick="deleteListing('${esc(p.id)}')" class="flex-1 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold text-xs">Delete</button>
-                </div>` : ""}
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Edit</button>
+                  <button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold">Delete</button>
+                </div>
+              ` : ""}
             </div>
           </article>
         `;
       }).join("");
     }
 
-    function openSellerModal(id) {
-      if (!requireSignedIn("Sign in with Pi or Email to list or edit items.")) return;
-      editingId = id || null;
-      const p = editingId ? products.find(x => x.id === editingId) : null;
-      document.getElementById("sellerTitle").textContent = p ? "Edit Listing" : "Seller Studio";
-      document.getElementById("saveBtn").textContent = p ? "Save Changes" : "Publish Listing";
-      document.getElementById("sTitle").value = p?.title || "";
-      document.getElementById("sCat").value = p?.category || "Electronics";
-      document.getElementById("sUsd").value = p?.usdPrice ?? "";
-      document.getElementById("sLoc").value = p?.location || "Solwezi, Zambia";
-      document.getElementById("sDesc").value = p?.desc || "";
-      pendingPhoto = p?.image || "";
+    function updateSellerCalc() {
+      const usd = Number(document.getElementById("sUsd").value || 0);
+      const calcEl = document.getElementById("sCalc");
+      if (!calcEl) return;
+      calcEl.textContent = usd > 0 ? `≈ ${fmtPi(toPiFromUsd(usd))} at current rate` : "";
+    }
+
+    function openSellerModal(prod) {
+      if (!requireSignedIn("Please sign in with Pi or Email to list or edit products.")) return;
+      editingId = prod ? prod.id : null;
+      document.getElementById("sellerTitle").textContent = prod ? "Edit Product" : "Seller Studio — List Product";
+      document.getElementById("saveBtn").textContent = prod ? "Save Changes" : "Publish Listing";
+      document.getElementById("sTitle").value = prod ? (prod.title || "") : "";
+      document.getElementById("sCat").value = prod ? (prod.category || "Groceries") : "Groceries";
+      document.getElementById("sUsd").value = prod ? (prod.usdPrice || "") : "";
+
+      const defaultCode = localStorage.getItem("mm_country_v11") || "ZM";
+      const countryCode = prod && prod.country ? getCountryCodeByName(prod.country) : defaultCode;
+      document.getElementById("sCountry").value = countryCode;
+      document.getElementById("sCity").value = prod ? (prod.city || (prod.location && prod.location.includes(",") ? prod.location.split(",")[0].trim() : "")) : "";
+
+      document.getElementById("sDesc").value = prod ? (prod.desc || "") : "";
+      pendingPhoto = prod ? (prod.image || "") : "";
       if (pendingPhoto) {
         document.getElementById("photoPreview").src = pendingPhoto;
         document.getElementById("photoWrap").classList.remove("hidden");
       } else {
-        document.getElementById("photoWrap").classList.add("hidden");
+        clearPhoto();
       }
       updateSellerCalc();
       openModal("sellerModal");
     }
 
-    function updateSellerCalc() {
-      const usd = parseFloat(document.getElementById("sUsd").value);
-      document.getElementById("sCalc").textContent = usd > 0 ? `≈ ${fmtPi(toPiFromUsd(usd))} at current rate` : "Enter realistic USD price";
+    function editById(id) {
+      const p = products.find(x => x.id === id);
+      if (p) openSellerModal(p);
     }
 
-    function onPhoto(e) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
+    async function deleteById(id) {
+      if (!confirm("Delete this product from the marketplace?")) return;
+      products = products.filter(p => p.id !== id);
+      persist();
+      renderProducts();
+      try {
+        await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      } catch (_) {}
+    }
+
+    function onPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const c = document.createElement("canvas");
-          const scale = Math.min(1, 720 / img.width);
-          c.width = img.width * scale;
-          c.height = img.height * scale;
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          pendingPhoto = c.toDataURL("image/jpeg", 0.72);
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingPhoto = canvas.toDataURL("image/jpeg", 0.78);
           document.getElementById("photoPreview").src = pendingPhoto;
           document.getElementById("photoWrap").classList.remove("hidden");
         };
-        img.src = r.result;
+        img.src = reader.result;
       };
-      r.readAsDataURL(f);
+      reader.readAsDataURL(file);
     }
 
     function clearPhoto() {
       pendingPhoto = "";
+      document.getElementById("photoPreview").src = "";
       document.getElementById("photoWrap").classList.add("hidden");
+      document.getElementById("camInput").value = "";
+      document.getElementById("galInput").value = "";
     }
 
     async function saveListing() {
-      if (!requireSignedIn()) return;
+      if (!requireSignedIn("Sign in before publishing a listing.")) return;
       const title = document.getElementById("sTitle").value.trim();
-      const usd = parseFloat(document.getElementById("sUsd").value);
-      const cat = document.getElementById("sCat").value;
-      if (!title || !(usd > 0)) return alert("Enter a title and valid USD price.");
+      const category = document.getElementById("sCat").value;
+      const usdPrice = Number(document.getElementById("sUsd").value);
+      const countryCode = document.getElementById("sCountry").value;
+      const country = getCountryNameByCode(countryCode);
+      const city = document.getElementById("sCity").value.trim();
+      const location = city ? `${city}, ${country}` : country;
+      const desc = document.getElementById("sDesc").value.trim();
 
-      const existing = editingId ? products.find(p => p.id === editingId) : null;
+      if (!title || !Number.isFinite(usdPrice) || usdPrice <= 0) {
+        alert("Please enter a valid product title and USD price.");
+        return;
+      }
+
+      const fallback = photoFallback(title.slice(0, 22), "#065f46", "#0f172a");
       const item = {
         id: editingId || ("p_" + Date.now()),
         title,
-        usdPrice: Number(usd.toFixed(2)),
-        category: cat,
-        location: document.getElementById("sLoc").value.trim() || "Solwezi, Zambia",
-        desc: document.getElementById("sDesc").value.trim() || "Verified marketplace item.",
-        seller: existing?.seller || user.handle,
-        image: pendingPhoto || existing?.image || photoFallback(title.slice(0, 22), "#065f46", "#0f172a"),
-        fallback: photoFallback(title.slice(0, 22), "#065f46", "#0f172a")
+        usdPrice,
+        category,
+        seller: user.handle,
+        country,
+        city,
+        location,
+        desc,
+        image: pendingPhoto || fallback,
+        fallback
       };
 
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
-      btn.textContent = "Saving to Market...";
+      btn.textContent = "Saving...";
 
-      let syncedToServer = false;
       try {
-        const r = await fetch("/api/products", {
-          method: editingId ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item)
-        });
-        syncedToServer = r.ok;
-      } catch (_) {}
-
-      if (editingId) products = products.map(p => p.id === editingId ? item : p);
-      else products.unshift(item);
-      persist();
-
-      if (syncedToServer) {
-        setSyncNotice("");
-        await loadServerProducts();
-      } else {
-        setSyncNotice("Saved on this device only: bind MARKET_KV in Cloudflare Workers & Pages for this deployment to share items globally.");
+        if (editingId) {
+          products = products.map(p => (p.id === editingId ? item : p));
+          await fetch("/api/products", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+        } else {
+          products.unshift(item);
+          await fetch("/api/products", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          });
+        }
+        persist();
         renderProducts();
+        closeModal("sellerModal");
+      } catch (_) {
+        setSyncNotice("Saved locally; network sync will retry on refresh.");
+        persist();
+        renderProducts();
+        closeModal("sellerModal");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editingId ? "Save Changes" : "Publish Listing";
       }
-
-      btn.disabled = false;
-      clearPhoto();
-      editingId = null;
-      closeModal("sellerModal");
     }
 
-    async function deleteListing(id) {
-      const p = products.find(x => x.id === id);
-      if (!p || !canManage(p)) return;
-      if (!confirm("Delete this listing permanently?")) return;
-
-      let syncedToServer = false;
-      try {
-        const r = await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-        syncedToServer = r.ok;
-      } catch (_) {}
-
-      products = products.filter(x => x.id !== id);
-      cart = cart.filter(c => c.id !== id);
+    function addToCart(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const existing = cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: prod.id, title: prod.title, usdPrice: prod.usdPrice, seller: prod.seller, qty: 1 });
       persist();
       updateHeader();
-      if (syncedToServer) await loadServerProducts();
-      else renderProducts();
-    }
-
-    function addCart(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      const ex = cart.find(x => x.id === id);
-      if (ex) ex.qty += 1;
-      else cart.push({ id: p.id, title: p.title, usdPrice: p.usdPrice, qty: 1 });
-      persist();
-      updateHeader();
-      openCartModal();
-    }
-
-    function removeCart(id) {
-      cart = cart.filter(x => x.id !== id);
-      persist();
-      updateHeader();
-      openCartModal();
     }
 
     function openCartModal() {
-      document.getElementById("cartItems").innerHTML = cart.length ? cart.map(i => {
-        const p = products.find(x => x.id === i.id);
-        const unitUsd = p ? p.usdPrice : i.usdPrice;
-        return `<div class="flex justify-between items-center bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-          <div>
-            <div class="font-bold">${esc(i.title)}</div>
-            <div class="text-slate-400 font-mono">${i.qty} × ${fmtPi(toPiFromUsd(unitUsd))} ($${Number(unitUsd).toFixed(2)})</div>
-          </div>
-          <button type="button" onclick="removeCart('${esc(i.id)}')" class="text-rose-400">✕</button>
-        </div>`;
-      }).join("") : `<p class="text-slate-400">Your cart is empty.</p>`;
-
-      const totalUsd = cart.reduce((s, i) => {
-        const p = products.find(x => x.id === i.id);
-        return s + (p ? p.usdPrice : i.usdPrice) * i.qty;
-      }, 0);
-      document.getElementById("cartUsd").textContent = `$${totalUsd.toFixed(2)} USD`;
-      document.getElementById("cartPi").textContent = fmtPi(toPiFromUsd(totalUsd));
+      renderCart();
       openModal("cartModal");
     }
 
-    async function payWithPi() {
-      if (!requireSignedIn("Sign in with Pi Wallet to complete escrow checkout.")) return;
-      const name = document.getElementById("buyerName").value.trim();
-      const phone = document.getElementById("buyerPhone").value.trim();
-      const address = document.getElementById("buyerAddress").value.trim();
-      const st = document.getElementById("payStatus");
-      if (!cart.length || !name || !phone || !address) {
-        st.textContent = "Add items and fill buyer name, phone/WhatsApp, and address.";
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<p class="text-slate-400">Your escrow cart is empty.</p>`;
+        document.getElementById("cartPi").textContent = "0.0000000 π";
+        document.getElementById("cartUsd").textContent = "$0.00 USD";
         return;
       }
-      const totalUsd = cart.reduce((s, i) => {
-        const p = products.find(x => x.id === i.id);
-        return s + (p ? p.usdPrice : i.usdPrice) * i.qty;
-      }, 0);
+      let totalUsd = 0;
+      box.innerHTML = cart.map((c, idx) => {
+        const lineUsd = Number(c.usdPrice || 0) * c.qty;
+        totalUsd += lineUsd;
+        return `
+          <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+            <div>
+              <div class="font-bold">${esc(c.title)}</div>
+              <div class="text-slate-400">${c.qty} × $${Number(c.usdPrice).toFixed(2)} (${esc(c.seller)})</div>
+            </div>
+            <button type="button" onclick="removeCart(${idx})" class="text-rose-300 text-xs">Remove</button>
+          </div>
+        `;
+      }).join("");
       const totalPi = toPiFromUsd(totalUsd);
+      document.getElementById("cartPi").textContent = fmtPi(totalPi);
+      document.getElementById("cartUsd").textContent = `$${totalUsd.toFixed(2)} USD`;
+    }
 
-      initPi();
-      if (!window.Pi?.createPayment) {
-        st.textContent = "Open inside Pi Browser to execute Pi Mainnet escrow payments.";
-        return;
+    function removeCart(idx) {
+      cart.splice(idx, 1);
+      persist();
+      updateHeader();
+      renderCart();
+    }
+
+    async function payWithPi() {
+      const st = document.getElementById("payStatus");
+      if (!cart.length) { st.textContent = "Add at least one item to your cart first."; return; }
+      const totalUsd = cart.reduce((s, c) => s + Number(c.usdPrice || 0) * c.qty, 0);
+      const amountPi = toPiFromUsd(totalUsd);
+      if (amountPi <= 0) { st.textContent = "Invalid Pi amount."; return; }
+
+      if (!piReady) {
+        const ok = await signInPi("cart");
+        if (!ok) return;
       }
-      if (!piReady && !(await signInPi("cart"))) return;
 
-      st.textContent = "Awaiting Pi Wallet approval...";
-      window.Pi.createPayment({ amount: totalPi, memo: `MM MARKET (${name})`, metadata: { buyer: { name, phone, address } } }, {
-        onReadyForServerApproval: async paymentId => {
-          const r = await fetch("/api/pi/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId }) });
-          if (!r.ok) {
-            const txt = await r.text().catch(() => "Approval failed");
-            st.textContent = `Approve failed (${r.status}): ${txt}`;
-            throw new Error(txt);
+      const buyer = {
+        name: document.getElementById("buyerName").value.trim(),
+        phone: document.getElementById("buyerPhone").value.trim(),
+        address: document.getElementById("buyerAddress").value.trim()
+      };
+
+      st.textContent = "Opening Pi Wallet...";
+      try {
+        window.Pi.createPayment(
+          {
+            amount: amountPi,
+            memo: "MM MARKET (Nkuruziza Moses)",
+            metadata: { items: cart.map(c => ({ id: c.id, title: c.title, qty: c.qty })), buyer }
+          },
+          {
+            onReadyForServerApproval: async paymentId => {
+              st.textContent = "Approving payment on server...";
+              const r = await fetch("/api/pi/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId })
+              });
+              if (!r.ok) {
+                const errTxt = await r.text();
+                st.textContent = `Approval error (${r.status}): ${errTxt}`;
+              }
+            },
+            onReadyForServerCompletion: async (paymentId, txid) => {
+              st.textContent = "Completing Mainnet escrow...";
+              await fetch("/api/pi/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid })
+              });
+              orders.unshift({
+                id: paymentId,
+                txid,
+                amountPi,
+                totalUsd,
+                items: [...cart],
+                buyer,
+                createdAt: new Date().toISOString()
+              });
+              cart = [];
+              persist();
+              updateHeader();
+              renderCart();
+              st.textContent = "Escrow payment completed! Receipt saved in Orders.";
+            },
+            onCancel: () => { st.textContent = "Payment cancelled."; },
+            onError: err => { st.textContent = err?.message || "Pi payment error."; }
           }
-        },
-        onReadyForServerCompletion: async (paymentId, txid) => {
-          const r = await fetch("/api/pi/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId, txid }) });
-          if (!r.ok) {
-            const txt = await r.text().catch(() => "Completion failed");
-            st.textContent = `Complete failed (${r.status}): ${txt}`;
-            throw new Error(txt);
-          }
-          orders.unshift({ id: String(paymentId).slice(-8), totalPi, totalUsd, txid, buyer: { name, phone, address } });
-          cart = [];
-          persist();
-          updateHeader();
-          st.textContent = "Escrow payment completed! Receipt saved in Orders.";
-        },
-        onCancel: () => { st.textContent = "Payment cancelled."; },
-        onError: e => { st.textContent = (e?.message || "Payment error") + " — check Cloudflare Worker /api/pi/approve & PI_API_KEY."; }
-      });
+        );
+      } catch (e) {
+        st.textContent = e?.message || "Could not start Pi payment.";
+      }
     }
 
     function openOrdersModal() {
-      document.getElementById("ordersList").innerHTML = orders.length ? orders.map(o =>
-        `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-          <div class="flex justify-between font-mono font-bold text-emerald-300"><span>#${esc(o.id)}</span><span>${fmtPi(o.totalPi)}</span></div>
-          <div>${esc(o.buyer.name)} • ${esc(o.buyer.address)}</div>
-          <div class="text-amber-300 break-all">TXID: ${esc(o.txid)}</div>
-        </div>`
-      ).join("") : `<p class="text-slate-400">No receipts yet.</p>`;
+      const box = document.getElementById("ordersList");
+      box.innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+              <div class="flex justify-between font-bold text-emerald-300">
+                <span>${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)})</span>
+                <span>${new Date(o.createdAt).toLocaleDateString()}</span>
+              </div>
+              <div class="text-slate-400 break-all">TXID: ${esc(o.txid || o.id)}</div>
+            </div>
+          `).join("")
+        : `<p class="text-slate-400">No completed escrow orders yet.</p>`;
       openModal("ordersModal");
     }
 
     function updateMap() {
-      document.getElementById("mapFrame").src = "https://www.google.com/maps?q=" + encodeURIComponent(document.getElementById("mapInput").value || "Solwezi, Zambia") + "&output=embed";
+      const q = document.getElementById("mapInput").value.trim() || "Solwezi, Zambia";
+      document.getElementById("mapFrame").src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
     }
 
-    function applyRateUI() {
-      document.getElementById("rateMode").value = rateMode;
-      document.getElementById("customRateInput").value = rateUsd;
-      document.getElementById("rateBadge").textContent = `1 π = $${rateUsd.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} USD`;
-      renderProducts();
+    function openLegal(type) {
+      document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy" : "Terms & Conditions";
+      document.getElementById("legalBody").innerHTML = type === "privacy"
+        ? `<p>MM MARKET stores product listings in Cloudflare KV and processes payments strictly via official Pi Network SDK & Mainnet APIs. Your wallet passphrase is never requested or stored.</p>`
+        : `<p>Sellers are responsible for accurate product descriptions, pricing, and delivery timelines. Escrow funds settle on Pi Mainnet according to Pi Network guidelines.</p>`;
+      openModal("legalModal");
     }
 
     function handleRateMode() {
       rateMode = document.getElementById("rateMode").value;
-      rateUsd = rateMode === "gcv" ? GCV_RATE : DEFAULT_MARKET_RATE;
       localStorage.setItem("mm_rate_mode_v11", rateMode);
+      if (rateMode === "gcv") {
+        rateUsd = GCV_RATE;
+      } else {
+        const custom = Number(document.getElementById("customRateInput").value);
+        rateUsd = custom > 0 ? custom : DEFAULT_MARKET_RATE;
+      }
       localStorage.setItem("mm_rate_v11", String(rateUsd));
-      applyRateUI();
+      updateRateBadge();
+      renderProducts();
     }
 
     function applyCustomRate() {
-      const v = parseFloat(document.getElementById("customRateInput").value);
-      if (v > 0) {
-        rateMode = "market";
-        rateUsd = v;
-        localStorage.setItem("mm_rate_mode_v11", rateMode);
-        localStorage.setItem("mm_rate_v11", String(rateUsd));
-        applyRateUI();
-      }
+      const val = Number(document.getElementById("customRateInput").value);
+      if (!Number.isFinite(val) || val <= 0) return;
+      rateMode = "market";
+      document.getElementById("rateMode").value = "market";
+      rateUsd = val;
+      localStorage.setItem("mm_rate_mode_v11", rateMode);
+      localStorage.setItem("mm_rate_v11", String(rateUsd));
+      updateRateBadge();
+      renderProducts();
+    }
+
+    function updateRateBadge() {
+      const badge = document.getElementById("rateBadge");
+      if (badge) badge.textContent = `1 π = $${rateUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })} USD`;
     }
 
     function updateHeader() {
-      document.getElementById("userBadge").textContent = user?.handle || "Guest";
-      document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-      document.getElementById("ordersCount").textContent = orders.length;
+      const uBadge = document.getElementById("userBadge");
+      if (uBadge) uBadge.textContent = user ? user.handle : "Guest";
+      const cCount = document.getElementById("cartCount");
+      if (cCount) cCount.textContent = String(cart.reduce((s, c) => s + c.qty, 0));
+      const oCount = document.getElementById("ordersCount");
+      if (oCount) oCount.textContent = String(orders.length);
     }
 
-    function openLegal(type) {
-      document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy — MM MARKET" : "Terms & Conditions — MM MARKET";
-      document.getElementById("legalBody").innerHTML = type === "privacy"
-        ? `<p><strong>1. Scope of Data:</strong> MM MARKET (@omer25091) processes Pi SDK authentication handles (username/payments scope), optional email sign-in details, and buyer delivery information solely for order fulfillment and escrow verification.</p>
-           <p><strong>2. Storage & Security:</strong> Marketplace listings, compressed photos, cart state, and order receipts are stored across Cloudflare KV and browser storage; server-side payment approval runs through Cloudflare Worker endpoints without exposing secrets to clients.</p>
-           <p><strong>3. Third Parties & Retention:</strong> We do not sell buyer profiles to advertising brokers. Records are kept only for dispute resolution and transaction auditing.</p>`
-        : `<p><strong>1. Eligibility & Accounts:</strong> Users must comply with applicable laws and authenticate via Pi Wallet or Email before publishing, editing, deleting, or checking out orders.</p>
-           <p><strong>2. Escrow & 7-Decimal Precision:</strong> Payments execute on Pi Mainnet with exact 7-decimal precision (0.0000001 π) through /api/pi/approve and /api/pi/complete.</p>
-           <p><strong>3. Seller Responsibilities & Prohibited Goods:</strong> Sellers must provide accurate descriptions, realistic pricing, and lawful goods. Counterfeit, hazardous, or restricted items are prohibited.</p>
-           <p><strong>4. Delivery & Disputes:</strong> Buyers must provide accurate delivery zones; disputes are reviewed using order receipts and Mainnet transaction IDs.</p>`;
-      openModal("legalModal");
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("mm_welcome_v11") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
-      initSelectors();
-      updateHeader();
-      applyRateUI();
+    (function boot() {
       initPi();
-      loadServerProducts();
+      initSelectors();
+      document.getElementById("rateMode").value = rateMode;
+      if (rateMode === "market" && rateUsd !== DEFAULT_MARKET_RATE) {
+        document.getElementById("customRateInput").value = rateUsd;
+      }
+      updateRateBadge();
+      updateHeader();
+      if (localStorage.getItem("mm_welcome_v11") === "1") {
+        document.getElementById("welcomeBanner")?.classList.add("hidden");
+      }
       if (user) closeGate();
-      else openGate();
-    });
+      renderProducts();
+      loadServerProducts();
+    })();
   </script>
 </body>
 </html>
