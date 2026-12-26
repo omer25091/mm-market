@@ -5,6 +5,8 @@
     usdPrice: 14.50,
     category: "Agriculture",
     seller: "@omer25091",
+    country: "Zambia",
+    city: "Solwezi",
     location: "Solwezi, Zambia",
     desc: "Freshly harvested irrigated potatoes, farm-gate graded.",
     image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=75"
@@ -15,6 +17,8 @@
     usdPrice: 22.00,
     category: "Electronics",
     seller: "@omer25091",
+    country: "Zambia",
+    city: "Solwezi",
     location: "Solwezi, Zambia",
     desc: "Rechargeable solar lamp with USB output for phones.",
     image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=75"
@@ -25,11 +29,34 @@
     usdPrice: 10.80,
     category: "Groceries",
     seller: "@omer25091",
+    country: "Zambia",
+    city: "Solwezi",
     location: "Solwezi, Zambia",
     desc: "Factory-sealed 5-liter cooking oil for households & retail.",
     image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=75"
   }
 ];
+
+function enrichLocation(item) {
+  const country = String(item.country || "").trim();
+  const city = String(item.city || "").trim();
+  let location = String(item.location || "").trim();
+
+  if (city && country) {
+    location = `${city}, ${country}`;
+  } else if (country) {
+    location = country;
+  } else if (!location) {
+    location = "Global";
+  }
+
+  return {
+    ...item,
+    country: country || (location.includes(",") ? location.split(",").pop().trim() : "Zambia"),
+    city: city || (location.includes(",") ? location.split(",")[0].trim() : ""),
+    location
+  };
+}
 
 async function getProducts(env) {
   if (!env.MARKET_KV) return DEFAULT_PRODUCTS;
@@ -40,7 +67,7 @@ async function getProducts(env) {
   }
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : DEFAULT_PRODUCTS;
+    return Array.isArray(parsed) ? parsed.map(enrichLocation) : DEFAULT_PRODUCTS;
   } catch {
     return DEFAULT_PRODUCTS;
   }
@@ -75,7 +102,8 @@ export default {
             headers: { "Content-Type": "application/json", ...cors },
           });
         }
-        const item = await request.json();
+        const rawItem = await request.json();
+        const item = enrichLocation(rawItem);
         const list = await getProducts(env);
         list.unshift(item);
         await env.MARKET_KV.put("products_list", JSON.stringify(list));
@@ -94,7 +122,7 @@ export default {
         }
         const updated = await request.json();
         let list = await getProducts(env);
-        list = list.map(p => (p.id === updated.id ? { ...p, ...updated } : p));
+        list = list.map(p => (p.id === updated.id ? enrichLocation({ ...p, ...updated }) : p));
         await env.MARKET_KV.put("products_list", JSON.stringify(list));
         return new Response(JSON.stringify({ ok: true }), {
           status: 200,
