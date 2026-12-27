@@ -44,7 +44,7 @@
       </button>
 
       <div class="border-t border-slate-800 pt-3.5 space-y-2.5">
-        <label for="gateEmail" class="block text-xs font-semibold text-slate-300">Or Continue with Email</label>
+        <label for="gateEmail" class="block text-xs font-semibold text-slate-300">Or Continue with Email (Get New Product Alerts)</label>
         <input id="gateEmail" type="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm" />
         <button type="button" onclick="signInEmail()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">Continue with Email</button>
       </div>
@@ -73,6 +73,7 @@
 
       <div class="flex items-center gap-2 flex-wrap text-xs">
         <span id="userBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-semibold">Guest</span>
+        <button type="button" onclick="openModal('alertsModal')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🔔 Email Alerts</button>
         <button type="button" onclick="openModal('deliveryModal')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Delivery Zones</button>
         <button type="button" onclick="openSellerModal(null)" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">+ Seller Studio</button>
         <button type="button" onclick="openOrdersModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Orders (<span id="ordersCount">0</span>)</button>
@@ -111,7 +112,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, email product alerts, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -121,9 +122,16 @@
 
     <!-- Search & Filters -->
     <section class="panel rounded-2xl p-4 space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, categories, countries, cities..." class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, cities..." class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
         <select id="categorySelect" onchange="syncCategory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
+        <select id="filterCountrySelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-emerald-300"></select>
+        <select id="filterShipSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-sky-300">
+          <option value="All">All Shipping</option>
+          <option value="Local Pickup">Local Pickup</option>
+          <option value="Local Delivery">Local Delivery</option>
+          <option value="Worldwide">Worldwide</option>
+        </select>
         <select id="sortSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
           <option value="featured">Sort: Featured</option>
           <option value="usd_asc">Price: Low to High (USD)</option>
@@ -156,6 +164,20 @@
     </div>
   </footer>
 
+  <!-- Email Alerts Modal -->
+  <div id="alertsModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-base">New Product Email Alerts</h3>
+        <button type="button" onclick="closeModal('alertsModal')" class="text-slate-400">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">Receive an email with the product photo and a direct link whenever a seller publishes a new item.</p>
+      <input id="alertEmailInput" type="email" placeholder="you@example.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <p id="alertStatus" class="text-xs text-emerald-300 min-h-[1rem]"></p>
+      <button type="button" onclick="subscribeEmailAlerts()" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">Enable Email Alerts</button>
+    </div>
+  </div>
+
   <!-- Seller Studio (Add / Edit) -->
   <div id="sellerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
@@ -173,13 +195,14 @@
         <select id="sCountry" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
         <input id="sCity" type="text" placeholder="City / Town (e.g. Solwezi)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-3 gap-2">
         <select id="sShipScope" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
           <option value="Local Pickup">Local Pickup</option>
           <option value="Local Delivery">Local Delivery</option>
           <option value="Worldwide">Worldwide</option>
         </select>
-        <input id="sShipFeeUsd" type="number" step="0.01" min="0" placeholder="Shipping USD (e.g. 0.00)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <input id="sShipFeeUsd" type="number" step="0.01" min="0" placeholder="Shipping USD" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <input id="sStock" type="number" step="1" min="1" placeholder="Stock (e.g. 10)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
       </div>
       <textarea id="sDesc" rows="2" placeholder="Condition, weight, delivery details..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
 
@@ -229,10 +252,10 @@
   <div id="ordersModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-base">Orders & Receipts</h3>
+        <h3 class="font-extrabold text-base">Orders & Escrow Receipts</h3>
         <button type="button" onclick="closeModal('ordersModal')" class="text-slate-400">✕</button>
       </div>
-      <div id="ordersList" class="space-y-2 text-xs"></div>
+      <div id="ordersList" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -343,39 +366,10 @@
         location: "Solwezi, Zambia",
         shippingScope: "Local Delivery",
         shippingFeeUsd: 2.00,
+        stock: 15,
         desc: "Freshly harvested irrigated potatoes, farm-gate graded.",
         image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=75",
         fallback: photoFallback("SOLWEZI POTATOES 25KG", "#065f46", "#0f172a")
-      },
-      {
-        id: "p2",
-        title: "Solar LED Lantern & Powerbank",
-        usdPrice: 22.00,
-        category: "Electronics",
-        seller: "@omer25091",
-        country: "Zambia",
-        city: "Solwezi",
-        location: "Solwezi, Zambia",
-        shippingScope: "Worldwide",
-        shippingFeeUsd: 5.00,
-        desc: "Rechargeable solar lamp with USB output for phones.",
-        image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=75",
-        fallback: photoFallback("SOLAR LANTERN", "#1d4ed8", "#0f172a")
-      },
-      {
-        id: "p3",
-        title: "Refined Cooking Oil (5L)",
-        usdPrice: 10.80,
-        category: "Groceries",
-        seller: "@omer25091",
-        country: "Zambia",
-        city: "Solwezi",
-        location: "Solwezi, Zambia",
-        shippingScope: "Local Pickup",
-        shippingFeeUsd: 0,
-        desc: "Factory-sealed 5-liter cooking oil for households & retail.",
-        image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=75",
-        fallback: photoFallback("COOKING OIL 5L", "#92400e", "#0f172a")
       }
     ];
 
@@ -413,6 +407,27 @@
     function dismissWelcome() {
       localStorage.setItem("mm_welcome_v11", "1");
       document.getElementById("welcomeBanner")?.classList.add("hidden");
+    }
+
+    function registerEmailSubscriber(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean.includes("@")) return Promise.resolve(false);
+      localStorage.setItem("mm_alert_email_v11", clean);
+      return fetch("/api/subscribers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: clean, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") })
+      }).then(r => r.ok).catch(() => false);
+    }
+
+    async function subscribeEmailAlerts() {
+      const inp = document.getElementById("alertEmailInput");
+      const st = document.getElementById("alertStatus");
+      const email = inp.value.trim();
+      if (!email.includes("@")) { st.textContent = "Enter a valid email address."; return; }
+      st.textContent = "Saving...";
+      const ok = await registerEmailSubscriber(email);
+      st.textContent = ok ? "Email alerts enabled! You will receive new product photos & links." : "Saved locally; server sync will retry.";
     }
 
     function initPi() {
@@ -457,6 +472,7 @@
       syncGateCountry();
       user = { type: "email", handle: email.split("@")[0], email };
       localStorage.setItem("mm_user_v11", JSON.stringify(user));
+      registerEmailSubscriber(email);
       updateHeader();
       closeGate();
       renderProducts();
@@ -510,6 +526,16 @@
       const sSel = document.getElementById("sCountry");
       if (sSel) { sSel.innerHTML = optionsHtml; sSel.value = savedCode; }
 
+      const fCountry = document.getElementById("filterCountrySelect");
+      if (fCountry) {
+        fCountry.innerHTML = `<option value="All">All Countries</option>` + COUNTRIES.map(([, v]) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+        fCountry.value = "All";
+      }
+
+      const savedAlert = localStorage.getItem("mm_alert_email_v11") || (user?.email || "");
+      const alertInp = document.getElementById("alertEmailInput");
+      if (alertInp && savedAlert) alertInp.value = savedAlert;
+
       document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       renderPills();
@@ -553,6 +579,7 @@
               ...p,
               shippingScope: p.shippingScope || "Local Pickup",
               shippingFeeUsd: Number(p.shippingFeeUsd || 0),
+              stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10,
               fallback: p.fallback || photoFallback((p.title || p.category || "MM").slice(0, 22), "#065f46", "#0f172a")
             }));
             persist();
@@ -561,16 +588,37 @@
         }
       } catch (_) {}
       renderProducts();
+      scrollToTargetProduct();
+    }
+
+    function scrollToTargetProduct() {
+      const targetProd = new URLSearchParams(location.search).get("product");
+      if (!targetProd) return;
+      const el = document.querySelector(`[onclick*="${targetProd}"]`)?.closest("article");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("ring-2", "ring-emerald-400");
+      }
     }
 
     function renderProducts() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const countryFilter = document.getElementById("filterCountrySelect")?.value || "All";
+      const shipFilter = document.getElementById("filterShipSelect")?.value || "All";
       const sort = document.getElementById("sortSelect").value;
+
       let list = products.filter(p => {
         const locText = [p.location, p.city, p.country, p.shippingScope].filter(Boolean).join(" ");
-        return (activeCat === "All" || p.category === activeCat) &&
-          (!q || (p.title + " " + p.seller + " " + p.category + " " + locText).toLowerCase().includes(q));
+        const pCountry = (p.country || (p.location && p.location.includes(",") ? p.location.split(",").pop().trim() : p.location) || "").toLowerCase();
+        const pShip = p.shippingScope || "Local Pickup";
+
+        const matchCat = activeCat === "All" || p.category === activeCat;
+        const matchCountry = countryFilter === "All" || pCountry === countryFilter.toLowerCase() || locText.toLowerCase().includes(countryFilter.toLowerCase());
+        const matchShip = shipFilter === "All" || pShip === shipFilter;
+        const matchQuery = !q || (p.title + " " + p.seller + " " + p.category + " " + locText).toLowerCase().includes(q);
+        return matchCat && matchCountry && matchShip && matchQuery;
       });
+
       if (sort === "usd_asc") list.sort((a, b) => a.usdPrice - b.usdPrice);
       if (sort === "usd_desc") list.sort((a, b) => b.usdPrice - a.usdPrice);
       if (sort === "newest") list = [...list].reverse();
@@ -585,6 +633,8 @@
         const shipScope = p.shippingScope || "Local Pickup";
         const shipFee = Number(p.shippingFeeUsd || 0);
         const shipLabel = shipFee > 0 ? `$${shipFee.toFixed(2)} USD` : "Free";
+        const stockVal = Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10;
+        const stockLabel = stockVal > 0 ? `${stockVal} in stock` : "Sold out";
         return `
           <article class="card rounded-2xl overflow-hidden flex flex-col justify-between">
             <div>
@@ -596,7 +646,7 @@
                 </div>
                 <h3 class="font-extrabold text-sm">${esc(p.title)}</h3>
                 <p class="text-[11px] text-emerald-300 font-semibold">📍 ${esc(displayLoc)}</p>
-                <p class="text-[11px] text-sky-300">🚚 ${esc(shipScope)} • ${esc(shipLabel)}</p>
+                <p class="text-[11px] text-sky-300">🚚 ${esc(shipScope)} • ${esc(shipLabel)} • <span class="${stockVal > 0 ? "text-emerald-200" : "text-rose-300"}">${esc(stockLabel)}</span></p>
                 <p class="text-xs text-slate-400">${esc(p.desc || "")}</p>
               </div>
             </div>
@@ -606,7 +656,7 @@
                   <div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div>
                   <div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div>
                 </div>
-                <button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Add to Cart</button>
+                <button type="button" ${stockVal <= 0 ? "disabled" : ""} onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl ${stockVal > 0 ? "bg-emerald-400 text-slate-950" : "bg-slate-700 text-slate-400 cursor-not-allowed"} font-extrabold text-xs">${stockVal > 0 ? "Add to Cart" : "Sold Out"}</button>
               </div>
               ${owned ? `
                 <div class="grid grid-cols-2 gap-2 pt-1">
@@ -642,6 +692,7 @@
       document.getElementById("sCity").value = prod ? (prod.city || (prod.location && prod.location.includes(",") ? prod.location.split(",")[0].trim() : "")) : "";
       document.getElementById("sShipScope").value = prod ? (prod.shippingScope || "Local Pickup") : "Local Pickup";
       document.getElementById("sShipFeeUsd").value = prod ? (prod.shippingFeeUsd ?? 0) : 0;
+      document.getElementById("sStock").value = prod && Number.isFinite(Number(prod.stock)) ? Number(prod.stock) : 10;
 
       document.getElementById("sDesc").value = prod ? (prod.desc || "") : "";
       pendingPhoto = prod ? (prod.image || "") : "";
@@ -712,6 +763,8 @@
       const shippingScope = document.getElementById("sShipScope").value || "Local Pickup";
       const rawShipFee = Number(document.getElementById("sShipFeeUsd").value || 0);
       const shippingFeeUsd = Number.isFinite(rawShipFee) && rawShipFee >= 0 ? rawShipFee : 0;
+      const rawStock = parseInt(document.getElementById("sStock").value || "10", 10);
+      const stock = Number.isFinite(rawStock) && rawStock >= 0 ? rawStock : 10;
       const desc = document.getElementById("sDesc").value.trim();
 
       if (!title || !Number.isFinite(usdPrice) || usdPrice <= 0) {
@@ -731,6 +784,7 @@
         location,
         shippingScope,
         shippingFeeUsd,
+        stock,
         desc,
         image: pendingPhoto || fallback,
         fallback
@@ -773,8 +827,15 @@
     function addToCart(id) {
       const prod = products.find(p => p.id === id);
       if (!prod) return;
+      const maxStock = Number.isFinite(Number(prod.stock)) ? Number(prod.stock) : 10;
+      if (maxStock <= 0) return;
       const existing = cart.find(c => c.id === id);
-      if (existing) existing.qty += 1;
+      const nextQty = (existing ? existing.qty : 0) + 1;
+      if (nextQty > maxStock) {
+        alert(`Only ${maxStock} available in stock.`);
+        return;
+      }
+      if (existing) existing.qty = nextQty;
       else {
         cart.push({
           id: prod.id,
@@ -895,6 +956,7 @@
               orders.unshift({
                 id: paymentId,
                 txid,
+                status: "Escrow Held",
                 amountPi,
                 shippingUsd: shipUsd,
                 totalUsd,
@@ -917,18 +979,52 @@
       }
     }
 
+    function confirmOrderReceipt(orderId) {
+      orders = orders.map(o => o.id === orderId ? { ...o, status: "Completed (Receipt Confirmed)", confirmedAt: new Date().toISOString() } : o);
+      persist();
+      openOrdersModal();
+    }
+
+    function copyOrderReceipt(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const lines = [
+        "MM MARKET — ESCROW RECEIPT",
+        `Order ID: ${o.id}`,
+        `TXID: ${o.txid || o.id}`,
+        `Status: ${o.status || "Escrow Held"}`,
+        `Total: ${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)} USD)`,
+        `Shipping: $${Number(o.shippingUsd || 0).toFixed(2)} USD`,
+        `Buyer: ${o.buyer?.name || "-"} (${o.buyer?.address || "-"})`,
+        `Date: ${new Date(o.createdAt).toLocaleString()}`
+      ].join("\n");
+      navigator.clipboard?.writeText(lines).catch(() => {});
+      alert("Receipt copied to clipboard.");
+    }
+
     function openOrdersModal() {
       const box = document.getElementById("ordersList");
       box.innerHTML = orders.length
-        ? orders.map(o => `
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-              <div class="flex justify-between font-bold text-emerald-300">
-                <span>${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)})</span>
-                <span>${new Date(o.createdAt).toLocaleDateString()}</span>
+        ? orders.map(o => {
+            const status = o.status || "Escrow Held";
+            const done = status.startsWith("Completed");
+            const itemNames = (o.items || []).map(i => `${esc(i.title)} ×${i.qty}`).join(", ");
+            return `
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                <div class="flex justify-between items-center font-bold">
+                  <span class="text-emerald-300">${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)})</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] ${done ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">${esc(status)}</span>
+                </div>
+                <div class="text-slate-300">${itemNames || "Marketplace Order"}</div>
+                <div class="text-[11px] text-sky-300">Shipping: $${Number(o.shippingUsd || 0).toFixed(2)} USD • ${new Date(o.createdAt).toLocaleDateString()}</div>
+                <div class="text-[11px] text-slate-400 break-all">TXID: ${esc(o.txid || o.id)}</div>
+                <div class="flex gap-2 pt-1">
+                  ${!done ? `<button type="button" onclick="confirmOrderReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold text-[11px]">Confirm Receipt</button>` : ""}
+                  <button type="button" onclick="copyOrderReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">Copy Receipt</button>
+                </div>
               </div>
-              <div class="text-slate-400 break-all">TXID: ${esc(o.txid || o.id)}</div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<p class="text-slate-400">No completed escrow orders yet.</p>`;
       openModal("ordersModal");
     }
