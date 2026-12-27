@@ -251,7 +251,7 @@ export default {
         const parsed = parseDataUrlImage(prod.image);
         if (parsed) {
           return new Response(parsed.bytes, {
-            headers: { "Content-Type": parsed.mime, "Cache-Control": "public, max-age=86400" }
+            headers: { "Content-Type": parsed.mime, "Cache-Control": "public, max-age=86400", ...CORS_HEADERS }
           });
         }
         if (prod.image.startsWith("http")) {
