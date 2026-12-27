@@ -1,204 +1,217 @@
- const DEFAULT_PRODUCTS = [
-  {
-    id: "p1",
-    title: "Organic Solwezi Potatoes (25kg)",
-    usdPrice: 14.50,
-    category: "Agriculture",
-    seller: "@omer25091",
-    country: "Zambia",
-    city: "Solwezi",
-    location: "Solwezi, Zambia",
-    desc: "Freshly harvested irrigated potatoes, farm-gate graded.",
-    image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=75"
-  },
-  {
-    id: "p2",
-    title: "Solar LED Lantern & Powerbank",
-    usdPrice: 22.00,
-    category: "Electronics",
-    seller: "@omer25091",
-    country: "Zambia",
-    city: "Solwezi",
-    location: "Solwezi, Zambia",
-    desc: "Rechargeable solar lamp with USB output for phones.",
-    image: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=75"
-  },
-  {
-    id: "p3",
-    title: "Refined Cooking Oil (5L)",
-    usdPrice: 10.80,
-    category: "Groceries",
-    seller: "@omer25091",
-    country: "Zambia",
-    city: "Solwezi",
-    location: "Solwezi, Zambia",
-    desc: "Factory-sealed 5-liter cooking oil for households & retail.",
-    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=75"
-  }
-];
+ const PI_API = "https://api.minepi.com";
 
-function enrichLocation(item) {
-  const country = String(item.country || "").trim();
-  const city = String(item.city || "").trim();
-  let location = String(item.location || "").trim();
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
 
-  if (city && country) {
-    location = `${city}, ${country}`;
-  } else if (country) {
-    location = country;
-  } else if (!location) {
-    location = "Global";
-  }
+const escHtml = s =>
+  String(s ?? "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
 
-  return {
-    ...item,
-    country: country || (location.includes(",") ? location.split(",").pop().trim() : "Zambia"),
-    city: city || (location.includes(",") ? location.split(",")[0].trim() : ""),
-    location
-  };
+function parseDataUrlImage(dataUrl) {
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return null;
+  const comma = dataUrl.indexOf(",");
+  if (comma === -1) return null;
+  const meta = dataUrl.slice(5, comma);
+  const isBase64 = meta.includes(";base64");
+  const mime = meta.split(";")[0] || "image/jpeg";
+  const payload = dataUrl.slice(comma + 1);
+  if (!isBase64) return null;
+  const bin = atob(payload);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { mime, bytes };
 }
 
-async function getProducts(env) {
-  if (!env.MARKET_KV) return DEFAULT_PRODUCTS;
-  const raw = await env.MARKET_KV.get("products_list");
-  if (!raw) {
-    await env.MARKET_KV.put("products_list", JSON.stringify(DEFAULT_PRODUCTS));
-    return DEFAULT_PRODUCTS;
-  }
+async function getSubscribers(env) {
+  const raw = await env.MARKET_KV.get("subscribers_v1");
+  if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map(enrichLocation) : DEFAULT_PRODUCTS;
-  } catch {
-    return DEFAULT_PRODUCTS;
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
   }
+}
+
+async function saveSubscriber(env, email, country = "Zambia") {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean.includes("@") || clean.length > 180) return false;
+  const list = await getSubscribers(env);
+  if (!list.some(x => x.email === clean)) {
+    list.unshift({ email: clean, country, createdAt: new Date().toISOString() });
+    await env.MARKET_KV.put("subscribers_v1", JSON.stringify(list.slice(0, 5000)));
+  }
+  return true;
+}
+
+async function sendNewProductEmails(env, origin, product) {
+  const apiKey = env.RESEND_API_KEY;
+  if (!apiKey) return { sent: 0, reason: "missing_resend_api_key" };
+
+  const subs = await getSubscribers(env);
+  const emails = subs.map(s => s.email).filter(Boolean);
+  if (!emails.length) return { sent: 0, reason: "no_subscribers" };
+
+  const productUrl = `${origin}/?product=${encodeURIComponent(product.id || "")}`;
+  const imageUrl =
+    typeof product.image === "string" && product.image.startsWith("data:image/")
+      ? `${origin}/api/product-image?id=${encodeURIComponent(product.id || "")}`
+      : (product.image || `${origin}/`);
+
+  const title = escHtml(product.title || "New Product");
+  const cat = escHtml(product.category || "Marketplace");
+  const seller = escHtml(product.seller || "@omer25091");
+  const loc = escHtml(product.location || [product.city, product.country].filter(Boolean).join(", ") || "Global");
+  const usd = Number(product.usdPrice || 0).toFixed(2);
+  const ship = escHtml(`${product.shippingScope || "Local Pickup"} • ${Number(product.shippingFeeUsd || 0) > 0 ? "$" + Number(product.shippingFeeUsd).toFixed(2) + " USD" : "Free"}`);
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0f172a;color:#f8fafc;border-radius:16px;overflow:hidden;border:1px solid #1e293b">
+      <div style="padding:16px 20px;background:#064e3b;color:#ecfdf5;font-weight:800;font-size:16px">
+        MM MARKET — New Product Alert
+      </div>
+      <img src="${escHtml(imageUrl)}" alt="${title}" style="width:100%;max-height:280px;object-fit:cover;display:block;background:#020617" />
+      <div style="padding:20px">
+        <div style="font-size:12px;color:#34d399;font-weight:700">${cat} • ${loc}</div>
+        <h2 style="margin:6px 0 8px;font-size:20px;color:#ffffff">${title}</h2>
+        <p style="margin:0 0 10px;font-size:15px;color:#fbbf24;font-weight:800">$${usd} USD • 🚚 ${ship}</p>
+        <p style="margin:0 0 16px;font-size:13px;color:#cbd5e1">${escHtml(product.desc || "")}</p>
+        <p style="margin:0 0 18px;font-size:12px;color:#94a3b8">Seller: ${seller}</p>
+        <a href="${escHtml(productUrl)}" style="display:inline-block;padding:12px 20px;background:#34d399;color:#020617;text-decoration:none;border-radius:10px;font-weight:800;font-size:14px">
+          Open in MM MARKET
+        </a>
+      </div>
+    </div>
+  `;
+
+  let sent = 0;
+  for (const to of emails.slice(0, 100)) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: env.RESEND_FROM || "MM MARKET <onboarding@resend.dev>",
+        to: [to],
+        subject: `New in MM MARKET: ${product.title || "Item"} ($${usd} USD)`,
+        html
+      })
+    });
+    if (res.ok) sent++;
+  }
+  return { sent };
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    };
+    const path = url.pathname;
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors });
-    }
+    if (path === "/api/products") {
+      const raw = await env.MARKET_KV.get("products_v1");
+      let list = [];
+      try { list = raw ? JSON.parse(raw) : []; } catch (_) { list = []; }
+      if (!Array.isArray(list)) list = [];
 
-    if (url.pathname === "/api/products") {
       if (request.method === "GET") {
-        const list = await getProducts(env);
-        return new Response(JSON.stringify(list), {
-          status: 200,
-          headers: { "Content-Type": "application/json", ...cors },
-        });
+        return json(list);
       }
 
       if (request.method === "POST") {
-        if (!env.MARKET_KV) {
-          return new Response(JSON.stringify({ error: "MARKET_KV binding missing in Cloudflare" }), {
-            status: 500,
-            headers: { "Content-Type": "application/json", ...cors },
-          });
+        const item = await request.json();
+        if (!item?.id) item.id = "p_" + Date.now();
+        list = [item, ...list.filter(p => p.id !== item.id)];
+        await env.MARKET_KV.put("products_v1", JSON.stringify(list));
+        let mail = { sent: 0 };
+        try {
+          mail = await sendNewProductEmails(env, url.origin, item);
+        } catch (e) {
+          mail = { sent: 0, error: e?.message || "email_error" };
         }
-        const rawItem = await request.json();
-        const item = enrichLocation(rawItem);
-        const list = await getProducts(env);
-        list.unshift(item);
-        await env.MARKET_KV.put("products_list", JSON.stringify(list));
-        return new Response(JSON.stringify({ ok: true, item }), {
-          status: 201,
-          headers: { "Content-Type": "application/json", ...cors },
-        });
+        return json({ ok: true, item, mail });
       }
 
       if (request.method === "PUT") {
-        if (!env.MARKET_KV) {
-          return new Response(JSON.stringify({ error: "MARKET_KV binding missing" }), {
-            status: 500,
-            headers: { "Content-Type": "application/json", ...cors },
-          });
-        }
-        const updated = await request.json();
-        let list = await getProducts(env);
-        list = list.map(p => (p.id === updated.id ? enrichLocation({ ...p, ...updated }) : p));
-        await env.MARKET_KV.put("products_list", JSON.stringify(list));
-        return new Response(JSON.stringify({ ok: true }), {
-          status: 200,
-          headers: { "Content-Type": "application/json", ...cors },
-        });
+        const item = await request.json();
+        list = list.map(p => (p.id === item.id ? item : p));
+        await env.MARKET_KV.put("products_v1", JSON.stringify(list));
+        return json({ ok: true, item });
       }
 
       if (request.method === "DELETE") {
-        if (!env.MARKET_KV) {
-          return new Response(JSON.stringify({ error: "MARKET_KV binding missing" }), {
-            status: 500,
-            headers: { "Content-Type": "application/json", ...cors },
-          });
-        }
         const id = url.searchParams.get("id");
-        let list = await getProducts(env);
         list = list.filter(p => p.id !== id);
-        await env.MARKET_KV.put("products_list", JSON.stringify(list));
-        return new Response(JSON.stringify({ ok: true }), {
-          status: 200,
-          headers: { "Content-Type": "application/json", ...cors },
-        });
+        await env.MARKET_KV.put("products_v1", JSON.stringify(list));
+        return json({ ok: true, deleted: id });
       }
     }
 
-    if (request.method === "POST" && (
-      url.pathname === "/api/pi/approve" ||
-      url.pathname === "/api/pi/complete" ||
-      url.pathname === "/api/pi/incomplete"
-    )) {
-      try {
-        const apiKey = env.PI_API_KEY;
-        if (!apiKey) {
-          return new Response(JSON.stringify({ error: "Missing PI_API_KEY secret" }), {
-            status: 500,
-            headers: { "Content-Type": "application/json", ...cors },
+    if (path === "/api/product-image") {
+      const id = url.searchParams.get("id") || "";
+      const raw = await env.MARKET_KV.get("products_v1");
+      let list = [];
+      try { list = raw ? JSON.parse(raw) : []; } catch (_) { list = []; }
+      const prod = list.find(p => p.id === id);
+      if (prod?.image) {
+        const parsed = parseDataUrlImage(prod.image);
+        if (parsed) {
+          return new Response(parsed.bytes, {
+            headers: { "Content-Type": parsed.mime, "Cache-Control": "public, max-age=86400" }
           });
         }
-        const body = await request.json().catch(() => ({}));
-        const paymentId = body.paymentId;
-        const txid = body.txid;
-        if (!paymentId) {
-          return new Response(JSON.stringify({ error: "Missing paymentId" }), {
-            status: 400,
-            headers: { "Content-Type": "application/json", ...cors },
-          });
+        if (prod.image.startsWith("http")) {
+          return Response.redirect(prod.image, 302);
         }
-        if (url.pathname === "/api/pi/incomplete") {
-          return new Response(JSON.stringify({ ok: true, received: paymentId }), {
-            status: 200,
-            headers: { "Content-Type": "application/json", ...cors },
-          });
-        }
-        const action = url.pathname.endsWith("/approve") ? "approve" : "complete";
-        const piRes = await fetch(`https://api.minepi.com/v2/payments/${encodeURIComponent(paymentId)}/${action}`, {
+      }
+      return Response.redirect(`${url.origin}/`, 302);
+    }
+
+    if (path === "/api/subscribers" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const ok = await saveSubscriber(env, body.email, body.country);
+      return json({ ok });
+    }
+
+    if (path.startsWith("/api/pi/")) {
+      const apiKey = env.PI_API_KEY;
+      if (!apiKey) return json({ error: "PI_API_KEY not configured" }, 500);
+      const body = await request.json().catch(() => ({}));
+      const headers = {
+        Authorization: `Key ${apiKey}`,
+        "Content-Type": "application/json"
+      };
+
+      if (path === "/api/pi/approve") {
+        const r = await fetch(`${PI_API}/v2/payments/${body.paymentId}/approve`, { method: "POST", headers });
+        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+      }
+      if (path === "/api/pi/complete") {
+        const r = await fetch(`${PI_API}/v2/payments/${body.paymentId}/complete`, {
           method: "POST",
-          headers: {
-            "Authorization": `Key ${apiKey}`,
-            "Content-Type": "application/json",
-          },
-          body: action === "complete" ? JSON.stringify({ txid }) : undefined,
+          headers,
+          body: JSON.stringify({ txid: body.txid })
         });
-        const text = await piRes.text();
-        return new Response(text || JSON.stringify({ ok: piRes.ok }), {
-          status: piRes.status,
-          headers: { "Content-Type": "application/json", ...cors },
+        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+      }
+      if (path === "/api/pi/incomplete") {
+        const r = await fetch(`${PI_API}/v2/payments/${body.paymentId}/complete`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ txid: body.txid })
         });
-      } catch (err) {
-        return new Response(JSON.stringify({ error: err?.message || "Worker error" }), {
-          status: 500,
-          headers: { "Content-Type": "application/json", ...cors },
-        });
+        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
       }
     }
 
-    if (env.ASSETS) return env.ASSETS.fetch(request);
-    return new Response("Not found", { status: 404, headers: cors });
-  },
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response("Not found", { status: 404 });
+  }
 };
