@@ -24,7 +24,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20 md:pb-6">
+<body class="min-h-screen flex flex-col pb-24 md:pb-8">
 
   <!-- Entry Sign-In Gate -->
   <div id="gateScreen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
@@ -71,38 +71,45 @@
     </div>
   </div>
 
-  <!-- Header -->
+  <!-- Compact Header -->
   <header class="sticky top-0 z-40 panel border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-sm">MM</div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base leading-none">MM MARKET</h1>
-            <span data-i18n="mainnetEscrow" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">MAINNET ESCROW</span>
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-amber-300 text-slate-950 font-black flex items-center justify-center text-sm shrink-0">MM</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-sm sm:text-base leading-none truncate">MM MARKET</h1>
+            <span data-i18n="mainnetEscrow" class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">MAINNET ESCROW</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">@omer25091 • 0.0000001 π</p>
+          <p class="text-[11px] text-slate-400 truncate"><span id="userBadge" class="text-emerald-300 font-semibold">Guest</span> • @omer25091</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap text-xs">
-        <span id="userBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-semibold">Guest</span>
-        <select id="headerLangSelect" onchange="setAppLanguage(this.value, true)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-sky-500/40 text-sky-200 font-semibold"></select>
-        <button type="button" onclick="openAiModal()" data-i18n="aiBtn" class="px-3 py-1.5 rounded-lg bg-violet-500/20 text-violet-200 border border-violet-400/40 font-semibold">✨ MM AI</button>
-        <button type="button" onclick="openModal('alertsModal')" data-i18n="alertsBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🔔 Email Alerts</button>
-        <button type="button" onclick="openModal('deliveryModal')" data-i18n="deliveryZonesBtn" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Delivery Zones</button>
-        <button type="button" onclick="openSellerModal(null)" data-i18n="sellerStudioBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">+ Seller Studio</button>
-        <button type="button" onclick="openOrdersModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700"><span data-i18n="ordersBtn">Orders</span> (<span id="ordersCount">0</span>)</button>
-        <button type="button" onclick="openCartModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold"><span data-i18n="cartBtn">Cart</span> (<span id="cartCount">0</span>)</button>
-        <button type="button" onclick="signOut()" data-i18n="signOutBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">Sign Out</button>
+      <div class="flex items-center gap-1.5 text-xs shrink-0">
+        <select id="headerLangSelect" onchange="setAppLanguage(this.value, true)" class="px-2 py-1.5 rounded-lg bg-slate-900 border border-sky-500/40 text-sky-200 font-semibold text-[11px] max-w-[86px]"></select>
+        <button type="button" onclick="openAiModal()" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 text-violet-200 border border-violet-400/40 font-semibold">✨ AI</button>
+        <button type="button" onclick="openOrdersModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700"><span data-i18n="ordersBtn">Orders</span> (<span id="ordersCount">0</span>)</button>
+        <button type="button" onclick="openCartModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold"><span data-i18n="cartBtn">Cart</span> (<span id="cartCount">0</span>)</button>
+        <button type="button" onclick="toggleMoreMenu()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 font-bold">☰</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Secondary Actions -->
+    <div id="moreHeaderMenu" class="hidden border-t border-slate-800/90 bg-slate-950/95">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="openSellerModal(null); toggleMoreMenu(false)" data-i18n="sellerStudioBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">+ Seller Studio</button>
+        <button type="button" onclick="openModal('alertsModal'); toggleMoreMenu(false)" data-i18n="alertsBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🔔 Email Alerts</button>
+        <button type="button" onclick="openModal('deliveryModal'); toggleMoreMenu(false)" data-i18n="deliveryZonesBtn" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Delivery Zones</button>
+        <button type="button" onclick="openGate(); toggleMoreMenu(false)" data-i18n="switchAccount" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200">Switch Account</button>
+        <button type="button" onclick="signOut(); toggleMoreMenu(false)" data-i18n="signOutBtn" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30">Sign Out</button>
       </div>
     </div>
   </header>
 
   <!-- Rate & Region Strip -->
   <nav class="bg-slate-950/85 border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex items-center gap-2.5 flex-wrap">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
         <span data-i18n="escrowActive" class="text-emerald-300 font-semibold">● Escrow Active</span>
         <span id="rateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">1 π = $314159 USD</span>
         <select id="countrySelect" onchange="saveCountry()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-amber-300"></select>
@@ -118,20 +125,20 @@
   </nav>
 
   <!-- Main -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 space-y-5">
 
     <!-- Dashboard Quick Sections -->
-    <section class="panel rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-1.5 text-xs">
-        <button id="tab-home" type="button" onclick="switchDashboardTab('home')" data-i18n="tabHome" class="dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">🏠 Home</button>
-        <button id="tab-feed" type="button" onclick="switchDashboardTab('feed')" data-i18n="tabFeed" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">🌐 Feed</button>
-        <button id="tab-wallet" type="button" onclick="switchDashboardTab('wallet')" data-i18n="tabWallet" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👛 Wallet</button>
-        <button id="tab-utilities" type="button" onclick="switchDashboardTab('utilities')" data-i18n="tabUtilities" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">⚡ Utilities</button>
-        <button id="tab-orders" type="button" onclick="switchDashboardTab('orders')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">📦 <span data-i18n="tabOrders">Orders</span> (<span id="dashOrdersCount">0</span>)</button>
-        <button id="tab-seller" type="button" onclick="switchDashboardTab('seller')" data-i18n="tabSeller" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">🏷️ Seller</button>
-        <button id="tab-profile" type="button" onclick="switchDashboardTab('profile')" data-i18n="tabProfile" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👤 Buyer Profile</button>
+    <section class="panel rounded-2xl p-2 flex items-center justify-between gap-2 overflow-x-auto">
+      <div class="flex items-center gap-1.5 text-xs shrink-0">
+        <button id="tab-home" type="button" onclick="switchDashboardTab('home')" data-i18n="tabHome" class="dash-tab px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold whitespace-nowrap">🏠 Home</button>
+        <button id="tab-feed" type="button" onclick="switchDashboardTab('feed')" data-i18n="tabFeed" class="dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap">🌐 Feed</button>
+        <button id="tab-wallet" type="button" onclick="switchDashboardTab('wallet')" data-i18n="tabWallet" class="dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap">👛 Wallet</button>
+        <button id="tab-utilities" type="button" onclick="switchDashboardTab('utilities')" data-i18n="tabUtilities" class="dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap">⚡ Utilities</button>
+        <button id="tab-orders" type="button" onclick="switchDashboardTab('orders')" class="dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap">📦 <span data-i18n="tabOrders">Orders</span> (<span id="dashOrdersCount">0</span>)</button>
+        <button id="tab-seller" type="button" onclick="switchDashboardTab('seller')" data-i18n="tabSeller" class="dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap">🏷️ Seller</button>
+        <button id="tab-profile" type="button" onclick="switchDashboardTab('profile')" data-i18n="tabProfile" class="dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap">👤 Buyer Profile</button>
       </div>
-      <span id="dashActiveLabel" class="text-[11px] text-emerald-300 font-semibold px-2">Active: Home</span>
+      <span id="dashActiveLabel" class="hidden sm:inline text-[11px] text-emerald-300 font-semibold px-2 shrink-0">Active: Home</span>
     </section>
 
     <!-- Community Social Feed Panel -->
@@ -317,32 +324,32 @@
     <!-- Sync Notice -->
     <div id="syncNotice" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200"></div>
 
-    <!-- Welcome Banner -->
-    <section id="welcomeBanner" class="home-section panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
-        <h2 data-i18n="welcomeTitle" class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p data-i18n="welcomeDesc" class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, community stories &amp; feed, GCV &amp; market pricing, seller Edit/Delete ownership, shareable WhatsApp product links, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
+    <!-- Compact Welcome Banner -->
+    <section id="welcomeBanner" class="home-section panel rounded-2xl p-3.5 sm:p-4 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <p class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
+        <h2 data-i18n="welcomeTitle" class="text-sm sm:text-base font-extrabold">Welcome to MM MARKET</h2>
+        <p data-i18n="welcomeDesc" class="text-xs text-slate-300 line-clamp-2">Global shared listings synced to Cloudflare KV, community stories &amp; feed, GCV &amp; market pricing, seller Edit/Delete ownership, shareable WhatsApp product links, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openSellerModal(null)" data-i18n="listItemBtn" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
-        <button type="button" onclick="dismissWelcome()" data-i18n="dismissBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Dismiss</button>
+        <button type="button" onclick="openSellerModal(null)" data-i18n="listItemBtn" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
+        <button type="button" onclick="dismissWelcome()" data-i18n="dismissBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs">Dismiss</button>
       </div>
     </section>
 
     <!-- Search & Filters -->
-    <section class="home-section panel rounded-2xl p-4 space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, cities..." class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
-        <select id="categorySelect" onchange="syncCategory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
-        <select id="filterCountrySelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-emerald-300"></select>
-        <select id="filterShipSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-sky-300">
+    <section class="home-section panel rounded-2xl p-3.5 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, cities..." class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-emerald-400" />
+        <select id="categorySelect" onchange="syncCategory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+        <select id="filterCountrySelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-300"></select>
+        <select id="filterShipSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-sky-300">
           <option value="All" data-i18n="shipAll">All Shipping</option>
           <option value="Local Pickup" data-i18n="shipPickup">Local Pickup</option>
           <option value="Local Delivery" data-i18n="shipDelivery">Local Delivery</option>
           <option value="Worldwide" data-i18n="shipWorld">Worldwide</option>
         </select>
-        <select id="sortSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+        <select id="sortSelect" onchange="renderProducts()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
           <option value="featured" data-i18n="sortFeatured">Sort: Featured</option>
           <option value="usd_asc" data-i18n="sortAsc">Price: Low to High (USD)</option>
           <option value="usd_desc" data-i18n="sortDesc">Price: High to Low (USD)</option>
@@ -355,7 +362,7 @@
     <!-- Listings -->
     <section class="home-section">
       <div class="flex items-center justify-between mb-3">
-        <h2 data-i18n="listingsTitle" class="text-lg font-extrabold">Marketplace Listings</h2>
+        <h2 data-i18n="listingsTitle" class="text-base sm:text-lg font-extrabold">Marketplace Listings</h2>
         <span id="countBadge" class="text-xs text-slate-400"></span>
       </div>
       <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
@@ -363,7 +370,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="panel border-t border-slate-800 mt-10">
+  <footer class="panel border-t border-slate-800 mt-8">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
       <span>MM MARKET • <span data-i18n="operatorLbl">Operator</span>: <strong class="text-emerald-300">@omer25091</strong></span>
       <div class="flex items-center gap-4 flex-wrap">
@@ -376,9 +383,9 @@
     </div>
   </footer>
 
-  <!-- Legal Sticky Bottom Bar -->
-  <nav id="legalBottomBar" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 panel border-t border-emerald-500/30 bg-slate-950/95">
-    <div class="max-w-7xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-[11px]">
+  <!-- Legal Sticky Bottom Bar (safe spacing above mobile OS nav) -->
+  <nav id="legalBottomBar" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 panel border-t border-emerald-500/30 bg-slate-950/95 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div class="max-w-7xl mx-auto px-2 pt-2 grid grid-cols-5 gap-1 text-[10px]">
       <button type="button" onclick="openLegal('privacy')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-300 font-semibold"><span>🛡️</span><span data-i18n="legalShortPrivacy">Privacy</span></button>
       <button type="button" onclick="openLegal('terms')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-semibold"><span>📜</span><span data-i18n="legalShortTerms">Terms</span></button>
       <button type="button" onclick="openLegal('escrow')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 font-semibold"><span>🔒</span><span data-i18n="legalShortEscrow">Escrow</span></button>
@@ -787,6 +794,13 @@
     const fmtPi = v => toPi7(v).toFixed(7) + " π";
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
+    function toggleMoreMenu(forceState) {
+      const menu = document.getElementById("moreHeaderMenu");
+      if (!menu) return;
+      if (typeof forceState === "boolean") menu.classList.toggle("hidden", !forceState);
+      else menu.classList.toggle("hidden");
+    }
+
     function getCountryNameByCode(code) { const found = COUNTRIES.find(([k]) => k === code); return found ? found[1] : "Zambia"; }
     function getProvidersForCountryAndType(countryCode, type) {
       const code = String(countryCode || "").toUpperCase();
@@ -810,7 +824,7 @@
       const savedLang = localStorage.getItem("mm_lang_v1") || "en";
       const gateSel = document.getElementById("gateLang"), hdrSel = document.getElementById("headerLangSelect");
       if (gateSel) { gateSel.innerHTML = ALL_LANGUAGES.map(([code, label]) => `<option value="${esc(code)}">${esc(label)}</option>`).join(""); gateSel.value = ALL_LANGUAGES.some(([c]) => c === savedLang) ? savedLang : "en"; }
-      if (hdrSel) { hdrSel.innerHTML = ALL_LANGUAGES.map(([code, label]) => `<option value="${esc(code)}">${esc(code.toUpperCase())} — ${esc(label.split(" ")[0])}</option>`).join(""); hdrSel.value = ALL_LANGUAGES.some(([c]) => c === savedLang) ? savedLang : "en"; }
+      if (hdrSel) { hdrSel.innerHTML = ALL_LANGUAGES.map(([code, label]) => `<option value="${esc(code)}">${esc(code.toUpperCase())}</option>`).join(""); hdrSel.value = ALL_LANGUAGES.some(([c]) => c === savedLang) ? savedLang : "en"; }
     }
     function getDefaultLangForCountry(code) { return COUNTRY_DEFAULT_LANG[String(code || "").toUpperCase()] || "en"; }
     function applyLanguageTexts() {
@@ -1034,8 +1048,8 @@
       currentDashTab = tab;
       const homeSections = document.querySelectorAll(".home-section");
       ["dashFeedPanel", "dashWalletPanel", "dashUtilitiesPanel", "dashSellerPanel", "dashProfilePanel"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
-      document.querySelectorAll(".dash-tab").forEach(btn => btn.className = "dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold");
-      const activeBtn = document.getElementById("tab-" + tab); if (activeBtn) activeBtn.className = "dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold";
+      document.querySelectorAll(".dash-tab").forEach(btn => btn.className = "dash-tab px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-semibold whitespace-nowrap");
+      const activeBtn = document.getElementById("tab-" + tab); if (activeBtn) activeBtn.className = "dash-tab px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold whitespace-nowrap";
       document.getElementById("dashActiveLabel").textContent = "Active: " + tab.charAt(0).toUpperCase() + tab.slice(1);
       if (tab === "orders") { homeSections.forEach(s => s.classList.remove("hidden")); openOrdersModal(); return; }
       homeSections.forEach(s => s.classList.toggle("hidden", tab !== "home"));
