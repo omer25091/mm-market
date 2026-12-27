@@ -349,6 +349,58 @@
       return found ? found[0] : (localStorage.getItem("mm_country_v11") || "ZM");
     }
 
+    function getBuyerLocaleConfig() {
+      const code = localStorage.getItem("mm_country_v11") || "ZM";
+      const countryName = getCountryNameByCode(code);
+      const lang = (navigator.language || "en").toLowerCase();
+      const regionMap = {
+        ZM: "Zambia (Southern Africa)",
+        RW: "Rwanda (East Africa)",
+        CD: "DR Congo (Central Africa)",
+        KE: "Kenya (East Africa)",
+        NG: "Nigeria (West Africa)",
+        ZA: "South Africa (Southern Africa)",
+        US: "United States (North America)",
+        GB: "United Kingdom (Europe)"
+      };
+      return {
+        code,
+        countryName,
+        lang,
+        regionLabel: regionMap[code] || `${countryName} (${lang.toUpperCase()})`
+      };
+    }
+
+    function buildLocalizedEnglishShareText(prod) {
+      const cfg = getBuyerLocaleConfig();
+      const loc = prod.location || [prod.city, prod.country].filter(Boolean).join(", ") || cfg.countryName;
+      const shipFee = Number(prod.shippingFeeUsd || 0);
+      const shipText = shipFee > 0 ? `${prod.shippingScope || "Shipping"} ($${shipFee.toFixed(2)} USD)` : (prod.shippingScope || "Local Pickup");
+      const stockText = Number.isFinite(Number(prod.stock)) ? `${prod.stock} in stock` : "Available";
+      const link = `${location.origin}/?product=${encodeURIComponent(prod.id)}`;
+
+      return [
+        `MM MARKET (@omer25091) — ${prod.title}`,
+        `Buyer Region: ${cfg.regionLabel} | Listing Origin: ${loc}`,
+        `Price: $${Number(prod.usdPrice || 0).toFixed(2)} USD (${fmtPi(toPiFromUsd(prod.usdPrice))})`,
+        `Delivery: ${shipText} | ${stockText}`,
+        `Open directly: ${link}`
+      ].join("\n");
+    }
+
+    function shareProductEnglish(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const text = buildLocalizedEnglishShareText(p);
+      const url = `${location.origin}/?product=${encodeURIComponent(p.id)}`;
+      if (navigator.share) {
+        navigator.share({ title: p.title, text, url }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(text).catch(() => {});
+        alert("English share message copied.");
+      }
+    }
+
     function photoFallback(label, c1, c2) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.06)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
@@ -413,10 +465,11 @@
       const clean = String(email || "").trim().toLowerCase();
       if (!clean.includes("@")) return Promise.resolve(false);
       localStorage.setItem("mm_alert_email_v11", clean);
+      const cfg = getBuyerLocaleConfig();
       return fetch("/api/subscribers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: clean, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") })
+        body: JSON.stringify({ email: clean, country: cfg.countryName, lang: cfg.lang })
       }).then(r => r.ok).catch(() => false);
     }
 
@@ -651,12 +704,15 @@
               </div>
             </div>
             <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80 space-y-2">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <div>
                   <div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div>
                   <div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div>
                 </div>
-                <button type="button" ${stockVal <= 0 ? "disabled" : ""} onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl ${stockVal > 0 ? "bg-emerald-400 text-slate-950" : "bg-slate-700 text-slate-400 cursor-not-allowed"} font-extrabold text-xs">${stockVal > 0 ? "Add to Cart" : "Sold Out"}</button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="shareProductEnglish('${esc(p.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">Share (EN)</button>
+                  <button type="button" ${stockVal <= 0 ? "disabled" : ""} onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl ${stockVal > 0 ? "bg-emerald-400 text-slate-950" : "bg-slate-700 text-slate-400 cursor-not-allowed"} font-extrabold text-xs">${stockVal > 0 ? "Add to Cart" : "Sold Out"}</button>
+                </div>
               </div>
               ${owned ? `
                 <div class="grid grid-cols-2 gap-2 pt-1">
