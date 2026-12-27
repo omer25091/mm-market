@@ -119,7 +119,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, multilingual MM AI, printable escrow receipts, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -172,13 +172,13 @@
     </div>
   </footer>
 
-  <!-- Multilingual MM AI Modal -->
+  <!-- Conversational Multilingual MM AI Modal -->
   <div id="aiModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
         <div>
           <h3 class="font-extrabold text-base text-violet-200">✨ MM AI Assistant</h3>
-          <p class="text-[11px] text-slate-400">Replies automatically in your prompt language • Zero cost hybrid mode</p>
+          <p class="text-[11px] text-slate-400">Remembers context • Replies in your language • Zero cost hybrid mode</p>
         </div>
         <button type="button" onclick="closeModal('aiModal')" class="text-slate-400">✕</button>
       </div>
@@ -186,7 +186,7 @@
       <div id="aiChatBox" class="flex-1 overflow-y-auto space-y-2.5 text-xs pr-1 min-h-[180px]"></div>
 
       <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="quickAiPrompt('Muraho, nshaka kumenya uko kwishyura kuri Pi Escrow bikora')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300">RW: Escrow</button>
+        <button type="button" onclick="quickAiPrompt('Mwaramutse, nshaka kumenya uko kwishyura kuri Pi Escrow bikora')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300">RW: Escrow</button>
         <button type="button" onclick="quickAiPrompt('How do I price livestock and shipping on MM MARKET?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300">EN: Pricing</button>
         <button type="button" onclick="quickAiPrompt('Bonjour, comment imprimer mon reçu PDF?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300">FR: Reçu</button>
         <button type="button" onclick="quickAiPrompt('Habari, bei ya usafiri na stock zikoje?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-violet-300">SW: Stock</button>
@@ -455,32 +455,118 @@
       }
     }
 
+    let aiContext = { lastProductId: null, lastLang: null, lastIntent: null };
+
     function detectReplyLanguage(text) {
       const t = String(text || "").toLowerCase();
-      if (/\b(muraho|amakuru|nshaka|igiciro|inka|kwishyura|inyemezabwishyu|ubu|twongere)\b/.test(t)) return "rw";
-      if (/\b(bonjour|salut|prix|livraison|paiement|reçu|combien|merci)\b/.test(t)) return "fr";
-      if (/\b(habari|bei|usafiri|malipo|risiti|ng'ombe|nunua|asante)\b/.test(t)) return "sw";
-      if (/\b(hola|precio|envio|envío|pago|recibo|comprar|gracias)\b/.test(t)) return "es";
-      const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
-      return ["rw", "fr", "sw", "es", "en"].includes(nav) ? nav : "en";
+      if (/\b(mwaramutse|mwiriwe|muraho|amakuru|nshaka|igiciro|inka|kwishyura|inyemezabwishyu|ubu|twongere|bitwara|ingana|kuki|ryari|he)\b/.test(t)) return "rw";
+      if (/\b(bonjour|bonsoir|salut|prix|livraison|paiement|reçu|combien|merci|stock|pourquoi)\b/.test(t)) return "fr";
+      if (/\b(habari|jambo|bei|usafiri|malipo|risiti|ng'ombe|nunua|asante|mzigo|kwa nini)\b/.test(t)) return "sw";
+      if (/\b(hola|buenos|precio|envio|envío|pago|recibo|comprar|gracias|cuanto|cuánto)\b/.test(t)) return "es";
+      if (/\b(hi|hello|hey|price|cost|how much|shipping|delivery|stock|escrow|receipt|why|where)\b/.test(t)) return "en";
+      return aiContext.lastLang || "en";
+    }
+
+    function findReferencedProduct(text) {
+      const t = String(text || "").toLowerCase();
+      const direct = products.find(p => {
+        const words = (p.title || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+        return words.some(w => t.includes(w));
+      });
+      if (direct) {
+        aiContext.lastProductId = direct.id;
+        return direct;
+      }
+      const refersToPrevious = /\b(yo|icyo|cyo|iyo|yayo|byayo|it|that|this|same|celui|celle|hiyo|huyo)\b/.test(t);
+      if (refersToPrevious && aiContext.lastProductId) {
+        return products.find(p => p.id === aiContext.lastProductId) || null;
+      }
+      return null;
     }
 
     function buildMultilingualAiReply(promptText) {
-      const lang = detectReplyLanguage(promptText);
+      const raw = String(promptText || "").trim();
+      const t = raw.toLowerCase();
+      const lang = detectReplyLanguage(raw);
+      aiContext.lastLang = lang;
+
       const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
-      const count = products.length;
-      const replies = {
-        rw: `MM AI (${country}): Kuri MM MARKET hari ibicuruzwa ${count}. Ubwishyu bukora kuri Pi Mainnet Escrow, wandika Order Notes muri Cart, hanyuma ugakoresha Print / PDF muri Orders. Niba uri gushyira igicuruzwa, shyiramo igiciro cya USD, stock, na shipping.`,
-        fr: `MM AI (${country}) : MM MARKET affiche ${count} article(s). Les paiements utilisent Pi Mainnet Escrow, ajoutez des notes dans le panier et imprimez/enregistrez un reçu PDF dans Commandes.`,
-        sw: `MM AI (${country}): MM MARKET ina bidhaa ${count}. Malipo hutumia Pi Mainnet Escrow, ongeza maelezo ya agizo kwenye Cart, kisha tumia Print / PDF kwenye Orders.`,
-        es: `MM AI (${country}): MM MARKET tiene ${count} artículo(s). Los pagos usan Pi Mainnet Escrow, agrega notas en el carrito y usa Print / PDF en Pedidos.`,
-        en: `MM AI (${country}): MM MARKET currently lists ${count} item(s). Payments use Pi Mainnet Escrow; add Order Notes in Cart and use Print / PDF in Orders. For new listings, set USD price, stock, and shipping.`
-      };
-      return replies[lang] || replies.en;
+      const prod = findReferencedProduct(raw);
+
+      const asksPrice = /\b(igiciro|ingana|price|cost|how much|pi|usd|prix|combien|bei|precio)\b/.test(t);
+      const asksShipping = /\b(kohereza|gutwara|shipping|delivery|livraison|usafiri|envio|envío|fee)\b/.test(t);
+      const asksStock = /\b(stock|asigaye|available|disponible|zikoje|cantidad)\b/.test(t);
+      const asksEscrow = /\b(escrow|kwishyura|txid|receipt|inyemezabwishyu|pdf|print|confirm|paiement|malipo)\b/.test(t);
+
+      if (prod) {
+        const loc = prod.location || [prod.city, prod.country].filter(Boolean).join(", ") || country;
+        const stock = Number.isFinite(Number(prod.stock)) ? Number(prod.stock) : 0;
+        const shipFee = Number(prod.shippingFeeUsd || 0);
+        const ship = shipFee > 0 ? `${prod.shippingScope || "Shipping"} ($${shipFee.toFixed(2)} USD)` : (prod.shippingScope || "Local Pickup");
+        const pi = fmtPi(toPiFromUsd(prod.usdPrice));
+        const usd = `$${Number(prod.usdPrice || 0).toFixed(2)} USD`;
+
+        if (asksPrice && !asksShipping && !asksStock) {
+          aiContext.lastIntent = "price";
+          if (lang === "rw") return `Igiciro cya ${prod.title} ni ${usd} (${pi}).`;
+          if (lang === "fr") return `Le prix de ${prod.title} est ${usd} (${pi}).`;
+          if (lang === "sw") return `Bei ya ${prod.title} ni ${usd} (${pi}).`;
+          if (lang === "es") return `El precio de ${prod.title} es ${usd} (${pi}).`;
+          return `${prod.title} is priced at ${usd} (${pi}).`;
+        }
+        if (asksShipping) {
+          aiContext.lastIntent = "shipping";
+          if (lang === "rw") return `Kohereza ${prod.title} (${loc}): ${ship}.`;
+          if (lang === "fr") return `Livraison pour ${prod.title} (${loc}) : ${ship}.`;
+          if (lang === "sw") return `Usafiri wa ${prod.title} (${loc}): ${ship}.`;
+          if (lang === "es") return `Envío para ${prod.title} (${loc}): ${ship}.`;
+          return `Delivery for ${prod.title} (${loc}): ${ship}.`;
+        }
+        if (asksStock) {
+          aiContext.lastIntent = "stock";
+          if (lang === "rw") return `${prod.title} ifite ${stock} ziri muri stock.`;
+          if (lang === "fr") return `${prod.title} a ${stock} unité(s) en stock.`;
+          if (lang === "sw") return `${prod.title} ina ${stock} kwenye stock.`;
+          if (lang === "es") return `${prod.title} tiene ${stock} en stock.`;
+          return `${prod.title} has ${stock} in stock.`;
+        }
+        aiContext.lastIntent = "product";
+        if (lang === "rw") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Kohereza: ${ship}.`;
+        if (lang === "fr") return `${prod.title} (${loc}) : ${usd} (${pi}) • Stock : ${stock} • Livraison : ${ship}.`;
+        if (lang === "sw") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Usafiri: ${ship}.`;
+        if (lang === "es") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Envío: ${ship}.`;
+        return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Shipping: ${ship}.`;
+      }
+
+      if (asksEscrow) {
+        aiContext.lastIntent = "escrow";
+        if (lang === "rw") return "Kuri MM MARKET, amafaranga abanza gufatwa kuri Pi Mainnet Escrow. Wandika Order Notes muri Cart, ugakanda Confirm Receipt umaze kubona umuzigo, hanyuma ugakoresha Print / PDF.";
+        if (lang === "fr") return "Sur MM MARKET, les fonds passent par Pi Mainnet Escrow. Ajoutez des notes dans le panier, validez Confirm Receipt à la réception, puis utilisez Print / PDF.";
+        if (lang === "sw") return "Kwenye MM MARKET, malipo hupitia Pi Mainnet Escrow. Weka Order Notes kwenye Cart, bonyeza Confirm Receipt ukipokea mzigo, kisha tumia Print / PDF.";
+        if (lang === "es") return "En MM MARKET, los pagos usan Pi Mainnet Escrow. Añade Order Notes en el carrito, pulsa Confirm Receipt al recibir y usa Print / PDF.";
+        return "On MM MARKET, payments use Pi Mainnet Escrow. Add Order Notes in Cart, click Confirm Receipt on delivery, then use Print / PDF.";
+      }
+
+      const isGreeting = /^(mwaramutse|mwiriwe|muraho|hi|hello|hey|bonjour|bonsoir|habari|jambo|hola)\b/.test(t);
+      const sampleTitles = products.slice(0, 3).map(p => `${p.title} ($${Number(p.usdPrice).toFixed(2)})`).join(", ") || "no items yet";
+
+      if (isGreeting) {
+        if (lang === "rw") return `Mwaramutse! Turi ku isoko rya MM MARKET (${country}). Hari: ${sampleTitles}. Mbaza igicuruzwa, igiciro, kohereza, cyangwa escrow.`;
+        if (lang === "fr") return `Bonjour ! Sur MM MARKET (${country}), articles disponibles : ${sampleTitles}. Demandez un article, le prix, la livraison ou l'escrow.`;
+        if (lang === "sw") return `Habari! Kwenye MM MARKET (${country}) kuna: ${sampleTitles}. Uliza bidhaa, bei, usafiri au escrow.`;
+        if (lang === "es") return `¡Hola! En MM MARKET (${country}) hay: ${sampleTitles}. Pregunta por un producto, precio, envío o escrow.`;
+        return `Hi! On MM MARKET (${country}), listings include: ${sampleTitles}. Ask about a product, price, shipping, or escrow.`;
+      }
+
+      if (lang === "rw") return `Ntabwo numvise neza icyo ushaka kuri "${raw}". Vuga izina ry'igicuruzwa (urugero ALOHA cyangwa Cow) cyangwa ubaze ibya escrow, stock, na Print / PDF.`;
+      if (lang === "fr") return `Je n'ai pas bien saisi "${raw}". Mentionnez un article (ex. ALOHA ou Cow) ou demandez l'escrow, le stock ou Print / PDF.`;
+      if (lang === "sw") return `Sikupata vizuri "${raw}". Taja bidhaa (mf. ALOHA au Cow) au uliza kuhusu escrow, stock au Print / PDF.`;
+      if (lang === "es") return `No entendí bien "${raw}". Menciona un artículo (ej. ALOHA o Cow) o pregunta por escrow, stock o Print / PDF.`;
+      return `I didn't catch "${raw}". Mention a listing (e.g. ALOHA or Cow) or ask about escrow, stock, or Print / PDF.`;
     }
 
     let aiMessages = [
-      { role: "assistant", text: "MM AI ready. Ask in Kinyarwanda, English, French, Swahili, or Spanish — I reply in your language." }
+      { role: "assistant", text: "MM AI ready. Ask in Kinyarwanda, English, French, Swahili, or Spanish — I remember our conversation and reply in your language." }
     ];
 
     function renderAiChat() {
@@ -521,7 +607,13 @@
         const res = await fetch("/api/ai-assistant", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, lang, country })
+          body: JSON.stringify({
+            message: text,
+            lang,
+            country,
+            history: aiMessages.slice(-6),
+            context: aiContext
+          })
         });
         if (res.ok) {
           const data = await res.json();
