@@ -115,6 +115,7 @@
     <section class="panel rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <button id="tab-home" type="button" onclick="switchDashboardTab('home')" class="dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">🏠 Home</button>
+        <button id="tab-feed" type="button" onclick="switchDashboardTab('feed')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">🌐 Feed</button>
         <button id="tab-wallet" type="button" onclick="switchDashboardTab('wallet')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👛 Wallet</button>
         <button id="tab-utilities" type="button" onclick="switchDashboardTab('utilities')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">⚡ Utilities</button>
         <button id="tab-orders" type="button" onclick="switchDashboardTab('orders')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">📦 Orders (<span id="dashOrdersCount">0</span>)</button>
@@ -122,6 +123,40 @@
         <button id="tab-profile" type="button" onclick="switchDashboardTab('profile')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👤 Buyer Profile</button>
       </div>
       <span id="dashActiveLabel" class="text-[11px] text-emerald-300 font-semibold px-2">Active: Home</span>
+    </section>
+
+    <!-- Community Social Feed Panel -->
+    <section id="dashFeedPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-4 border-sky-400/30">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-extrabold text-base text-sky-300">🌐 Community Feed</h3>
+          <p class="text-xs text-slate-400">Share updates, photos, listings, react, comment, and repost across the community.</p>
+        </div>
+        <select id="feedListingRef" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-emerald-300"></select>
+      </div>
+
+      <!-- Create Post Box -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-start gap-3">
+          <div id="feedAvatar" class="w-10 h-10 rounded-full bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-xs shrink-0">MM</div>
+          <textarea id="feedPostText" rows="2" placeholder="What's happening on your farm or market today?" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('feedPhotoInput').click()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold">🖼️ Add Photo</button>
+            <input id="feedPhotoInput" type="file" accept="image/*" onchange="onFeedPhoto(event)" class="hidden" />
+            <button type="button" onclick="attachSelectedListingToFeed()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold">🏷️ Attach Listing</button>
+          </div>
+          <button type="button" onclick="publishFeedPost()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold">Post Update</button>
+        </div>
+        <div id="feedPhotoPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 max-w-sm">
+          <img id="feedPhotoPreview" src="" alt="Post preview" class="w-full h-40 object-cover" />
+          <button type="button" onclick="clearFeedPhoto()" class="absolute top-2 right-2 px-2 py-1 rounded bg-slate-950/85 text-rose-300 text-xs">Remove</button>
+        </div>
+      </div>
+
+      <!-- Feed Stream -->
+      <div id="feedStream" class="space-y-3"></div>
     </section>
 
     <!-- Dashboard Panels (Wallet, Utilities, Seller Hub, Buyer Profile) -->
@@ -164,7 +199,7 @@
             <option value="bundles">Data & Voice Bundles</option>
             <option value="electricity">Electricity Token (Meter)</option>
             <option value="water">Water Bill (Account)</option>
-            <option value="tv">TV Subscription (DStv / GOtv / StarTimes / Cable)</option>
+            <option value="tv">TV Subscription (Satellite / Cable)</option>
           </select>
           <select id="utilProvider" onchange="updateUtilCalc()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-300"></select>
           <div id="utilCountrySummary" class="text-[11px] text-sky-300"></div>
@@ -221,7 +256,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, community feed, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -266,6 +301,7 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
       <span>MM MARKET • Operator: <strong class="text-emerald-300">@omer25091</strong></span>
       <div class="flex items-center gap-4 flex-wrap">
+        <button type="button" onclick="switchDashboardTab('feed')" class="hover:text-sky-300">Community Feed</button>
         <button type="button" onclick="openAiModal()" class="hover:text-violet-300">MM AI Assistant</button>
         <button type="button" onclick="openGate()" class="hover:text-emerald-300">Switch Account</button>
         <button type="button" onclick="openLegal('privacy')" class="hover:text-emerald-300">Privacy Policy</button>
@@ -535,98 +571,56 @@
         bundles: ["MTN Zambia Data/Voice", "Airtel Zambia Bundles", "Zamtel Bundles"],
         electricity: ["ZESCO Prepaid", "Copperbelt Energy (CEC)"],
         water: ["Nkana Water", "North Western Water", "Lusaka Water"],
-        tv: ["DStv Zambia", "GOtv Zambia", "TopStar"]
+        tv: ["Satellite TV ZM", "Cable TV ZM"]
       },
       RW: {
         airtime: ["MTN Rwanda", "Airtel Rwanda"],
         bundles: ["MTN Rwanda Bundles", "Airtel Rwanda Bundles"],
         electricity: ["REG / EUCL Cash Power"],
         water: ["WASAC"],
-        tv: ["Canal+ Rwanda", "StarTimes Rwanda"]
+        tv: ["Cable TV RW", "Digital TV RW"]
       },
       CD: {
         airtime: ["Vodacom DRC", "Airtel DRC", "Orange DRC", "Africell DRC"],
         bundles: ["Vodacom DRC Bundles", "Airtel DRC Bundles", "Orange DRC Bundles"],
         electricity: ["SNEL Prepaid"],
         water: ["REGIDESO"],
-        tv: ["Canal+ DRC", "Startimes DRC"]
+        tv: ["Digital TV DRC"]
       },
       KE: {
         airtime: ["Safaricom", "Airtel Kenya", "Telkom Kenya"],
         bundles: ["Safaricom Bundles", "Airtel Kenya Bundles"],
         electricity: ["Kenya Power (KPLC)"],
         water: ["Nairobi Water"],
-        tv: ["DStv Kenya", "GOtv Kenya", "Zuku"]
+        tv: ["Satellite TV KE", "Zuku"]
       },
       UG: {
         airtime: ["MTN Uganda", "Airtel Uganda", "Lycamobile Uganda"],
         bundles: ["MTN Uganda Bundles", "Airtel Uganda Bundles"],
         electricity: ["UEDCL / Yaka"],
         water: ["NWSC"],
-        tv: ["DStv Uganda", "GOtv Uganda", "Startimes"]
+        tv: ["Digital TV UG"]
       },
       TZ: {
         airtime: ["Vodacom Tanzania", "Airtel Tanzania", "Yas (Tigo)", "Halotel"],
         bundles: ["Vodacom Bundles", "Airtel Bundles", "Yas Bundles"],
         electricity: ["TANESCO LUKU"],
         water: ["DAWASA"],
-        tv: ["Azam TV", "DStv Tanzania", "Startimes"]
+        tv: ["Azam TV", "Digital TV TZ"]
       },
       ZA: {
         airtime: ["MTN South Africa", "Vodacom", "Cell C", "Telkom Mobile"],
         bundles: ["MTN Bundles", "Vodacom Bundles", "Telkom Bundles"],
         electricity: ["Eskom Prepaid", "City Power"],
         water: ["Municipal Water Bills"],
-        tv: ["DStv South Africa", "GOtv"]
+        tv: ["Satellite TV ZA"]
       },
       NG: {
         airtime: ["MTN Nigeria", "Airtel Nigeria", "Glo", "9mobile"],
         bundles: ["MTN SME/Data", "Airtel Data", "Glo Data"],
         electricity: ["IKEDC", "EKEDC", "AEDC"],
         water: ["State Water Boards"],
-        tv: ["DStv Nigeria", "GOtv Nigeria", "StarTimes"]
-      },
-      GH: {
-        airtime: ["MTN Ghana", "Telecel Ghana", "AirtelTigo"],
-        bundles: ["MTN Ghana Data", "Telecel Bundles"],
-        electricity: ["ECG Prepaid"],
-        water: ["Ghana Water Company"],
-        tv: ["DStv Ghana", "GOtv Ghana"]
-      },
-      US: {
-        airtime: ["Verizon", "AT&T", "T-Mobile"],
-        bundles: ["Verizon Data", "AT&T Prepaid", "T-Mobile Connect"],
-        electricity: ["Regional Electric Utility"],
-        water: ["Municipal Water Utility"],
-        tv: ["Dish / Cable / Streaming"]
-      },
-      GB: {
-        airtime: ["EE", "O2", "Vodafone UK", "Three UK"],
-        bundles: ["EE Bundles", "O2 Bundles", "Vodafone UK Bundles"],
-        electricity: ["UK Energy Supplier"],
-        water: ["Regional Water Authority"],
-        tv: ["Sky / Virgin TV"]
-      },
-      FR: {
-        airtime: ["Orange France", "SFR", "Bouygues Telecom", "Free Mobile"],
-        bundles: ["Orange Forfait", "Free Bundles"],
-        electricity: ["EDF"],
-        water: ["Eau Publique"],
-        tv: ["Canal+ France"]
-      },
-      IN: {
-        airtime: ["Jio", "Airtel India", "Vi"],
-        bundles: ["Jio Data Packs", "Airtel India Packs"],
-        electricity: ["State Electricity Board"],
-        water: ["Municipal Water"],
-        tv: ["Tata Play", "Dish TV"]
-      },
-      BR: {
-        airtime: ["Vivo", "Claro Brasil", "TIM Brasil"],
-        bundles: ["Vivo Pré", "Claro Controle"],
-        electricity: ["Regional Power Utility"],
-        water: ["Sabesp / Local Water"],
-        tv: ["Sky Brasil", "Claro TV+"]
+        tv: ["Digital TV NG"]
       }
     };
 
@@ -730,6 +724,200 @@
       }
     }
 
+    // Community Feed (Social Stream)
+    const DEFAULT_FEED = [
+      {
+        id: "post_1",
+        author: "@omer25091",
+        location: "Solwezi, Zambia",
+        text: "Fresh farm updates and Pi Mainnet escrow listings are live. Feel free to ask about livestock movement permits or utility top-ups.",
+        attachedProductId: null,
+        image: "",
+        likes: 2,
+        likedByMe: false,
+        reposts: 1,
+        comments: [{ author: "nkuruzizaomer4", text: "Clean layout, easy to check stock and receipts." }],
+        createdAt: new Date(Date.now() - 3600000).toISOString()
+      }
+    ];
+    let feedPosts = JSON.parse(localStorage.getItem("mm_feed_v11") || "null") || DEFAULT_FEED;
+    let feedPhotoData = "";
+
+    function saveFeed() {
+      try { localStorage.setItem("mm_feed_v11", JSON.stringify(feedPosts)); } catch (_) {}
+    }
+
+    function onFeedPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          feedPhotoData = canvas.toDataURL("image/jpeg", 0.75);
+          document.getElementById("feedPhotoPreview").src = feedPhotoData;
+          document.getElementById("feedPhotoPreviewWrap").classList.remove("hidden");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearFeedPhoto() {
+      feedPhotoData = "";
+      document.getElementById("feedPhotoPreview").src = "";
+      document.getElementById("feedPhotoPreviewWrap").classList.add("hidden");
+      document.getElementById("feedPhotoInput").value = "";
+    }
+
+    function attachSelectedListingToFeed() {
+      const sel = document.getElementById("feedListingRef");
+      const box = document.getElementById("feedPostText");
+      if (!sel || !box || !sel.value) return;
+      const p = products.find(x => x.id === sel.value);
+      if (!p) return;
+      const line = `Listing: ${p.title} ($${Number(p.usdPrice || 0).toFixed(2)} USD)`;
+      if (!box.value.includes(line)) {
+        box.value = (box.value ? box.value + "\n" : "") + line;
+      }
+    }
+
+    function publishFeedPost() {
+      const box = document.getElementById("feedPostText");
+      const text = (box?.value || "").trim();
+      if (!text && !feedPhotoData) return;
+      const selId = document.getElementById("feedListingRef")?.value || null;
+      const author = user?.handle || "Guest";
+      const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
+
+      feedPosts.unshift({
+        id: "post_" + Date.now(),
+        author,
+        location: country,
+        text,
+        attachedProductId: selId,
+        image: feedPhotoData,
+        likes: 0,
+        likedByMe: false,
+        reposts: 0,
+        comments: [],
+        createdAt: new Date().toISOString()
+      });
+      saveFeed();
+      box.value = "";
+      clearFeedPhoto();
+      renderFeed();
+    }
+
+    function toggleFeedLike(id) {
+      feedPosts = feedPosts.map(p => {
+        if (p.id !== id) return p;
+        const liked = !p.likedByMe;
+        return { ...p, likedByMe: liked, likes: Math.max(0, (p.likes || 0) + (liked ? 1 : -1)) };
+      });
+      saveFeed();
+      renderFeed();
+    }
+
+    function repostFeedItem(id) {
+      const src = feedPosts.find(p => p.id === id);
+      if (!src) return;
+      src.reposts = (src.reposts || 0) + 1;
+      feedPosts.unshift({
+        id: "post_" + Date.now(),
+        author: user?.handle || "Guest",
+        location: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM"),
+        text: `Reposted from ${src.author}: ${src.text}`,
+        attachedProductId: src.attachedProductId || null,
+        image: src.image || "",
+        likes: 0,
+        likedByMe: false,
+        reposts: 0,
+        comments: [],
+        createdAt: new Date().toISOString()
+      });
+      saveFeed();
+      renderFeed();
+    }
+
+    function addFeedComment(id) {
+      const inp = document.getElementById("cinput_" + id);
+      const txt = (inp?.value || "").trim();
+      if (!txt) return;
+      const post = feedPosts.find(p => p.id === id);
+      if (!post) return;
+      post.comments = post.comments || [];
+      post.comments.push({ author: user?.handle || "Guest", text: txt });
+      saveFeed();
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const av = document.getElementById("feedAvatar");
+      if (av) av.textContent = (user?.handle || "MM").replace(/^@/, "").slice(0, 2).toUpperCase();
+
+      const sel = document.getElementById("feedListingRef");
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = `<option value="">Attach listing (optional)</option>` +
+          products.map(p => `<option value="${esc(p.id)}">${esc(p.title)} ($${Number(p.usdPrice || 0).toFixed(2)})</option>`).join("");
+        if (cur) sel.value = cur;
+      }
+
+      const stream = document.getElementById("feedStream");
+      if (!stream) return;
+
+      stream.innerHTML = feedPosts.map(p => {
+        const prod = p.attachedProductId ? products.find(x => x.id === p.attachedProductId) : null;
+        const commentsHtml = (p.comments || []).map(c =>
+          `<div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-emerald-300">${esc(c.author)}:</strong> <span class="text-slate-200">${esc(c.text)}</span></div>`
+        ).join("");
+
+        return `
+          <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-emerald-300 font-bold flex items-center justify-center text-xs">${esc((p.author || "MM").replace(/^@/, "").slice(0, 2).toUpperCase())}</div>
+                <div>
+                  <div class="font-bold text-xs text-white">${esc(p.author)}</div>
+                  <div class="text-[10px] text-slate-400">${esc(p.location || "Global")} • ${esc(new Date(p.createdAt).toLocaleString())}</div>
+                </div>
+              </div>
+            </div>
+            ${p.text ? `<p class="text-sm text-slate-200 whitespace-pre-line">${esc(p.text)}</p>` : ""}
+            ${p.image ? `<img src="${esc(p.image)}" alt="Feed photo" class="w-full max-h-80 object-cover rounded-xl border border-slate-800" />` : ""}
+            ${prod ? `
+              <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3 text-xs">
+                <div>
+                  <div class="font-bold text-emerald-300">${esc(prod.title)}</div>
+                  <div class="text-slate-400">$${Number(prod.usdPrice || 0).toFixed(2)} USD • ${fmtPi(toPiFromUsd(prod.usdPrice))}</div>
+                </div>
+                <button type="button" onclick="addToCart('${esc(prod.id)}'); openCartModal();" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Buy in Escrow</button>
+              </div>
+            ` : ""}
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-800/80 text-xs">
+              <button type="button" onclick="toggleFeedLike('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl ${p.likedByMe ? "bg-rose-500/20 text-rose-300 border border-rose-500/40" : "bg-slate-900 text-slate-300 border border-slate-800"} font-semibold">👍 Like (${p.likes || 0})</button>
+              <button type="button" onclick="repostFeedItem('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-800 font-semibold">🔁 Repost (${p.reposts || 0})</button>
+            </div>
+            <div class="space-y-1.5">
+              ${commentsHtml}
+              <div class="flex gap-2 pt-1">
+                <input id="cinput_${esc(p.id)}" type="text" onkeydown="if(event.key==='Enter')addFeedComment('${esc(p.id)}')" placeholder="Write a comment..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs" />
+                <button type="button" onclick="addFeedComment('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Reply</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Conversational Multilingual MM AI
     let aiContext = { lastProductId: null, lastLang: null, lastIntent: null };
 
     function detectReplyLanguage(text) {
@@ -914,11 +1102,13 @@
 
     function switchDashboardTab(tab) {
       const homeSections = document.querySelectorAll(".home-section");
+      const feedPanel = document.getElementById("dashFeedPanel");
       const walletPanel = document.getElementById("dashWalletPanel");
       const utilPanel = document.getElementById("dashUtilitiesPanel");
       const sellerPanel = document.getElementById("dashSellerPanel");
       const profilePanel = document.getElementById("dashProfilePanel");
 
+      feedPanel?.classList.add("hidden");
       walletPanel?.classList.add("hidden");
       utilPanel?.classList.add("hidden");
       sellerPanel?.classList.add("hidden");
@@ -932,6 +1122,7 @@
 
       const labelMap = {
         home: "Active: Home",
+        feed: "Active: Feed",
         wallet: "Active: Wallet",
         utilities: "Active: Utilities",
         orders: "Active: Orders",
@@ -949,7 +1140,10 @@
 
       homeSections.forEach(s => s.classList.toggle("hidden", tab !== "home"));
 
-      if (tab === "wallet") {
+      if (tab === "feed") {
+        feedPanel?.classList.remove("hidden");
+        renderFeed();
+      } else if (tab === "wallet") {
         walletPanel?.classList.remove("hidden");
         const { totalUsd } = calcCartTotals();
         document.getElementById("walletRateText").textContent = `1 π = $${rateUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })} USD`;
@@ -1864,7 +2058,7 @@
           <ul class="list-disc pl-5 space-y-1">
             <li><strong>Account &amp; Identity:</strong> Pi username/handle (via Pi SDK), email address (for Email Alerts), and selected country/region.</li>
             <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, utility request metadata, totals, and TXID references.</li>
-            <li><strong>Seller Listings &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
+            <li><strong>Seller Listings, Feed &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, community posts/comments, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
           </ul>
           <h4 class="font-bold text-emerald-300">2. Wallet Safety &amp; Cloudflare KV</h4>
           <p>MM MARKET <strong>never requests, collects, or stores</strong> Pi Wallet passphrases or private keys. Listings sync via Cloudflare KV and Worker APIs; third-party embeds (such as Google Maps) follow their own privacy policies.</p>
