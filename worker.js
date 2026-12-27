@@ -1,9 +1,15 @@
  const PI_API = "https://api.minepi.com";
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization"
+};
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json; charset=utf-8" }
+    headers: { "Content-Type": "application/json; charset=utf-8", ...CORS_HEADERS }
   });
 
 const escHtml = s =>
@@ -113,6 +119,89 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    if (path === "/api/social") {
+      const kv = env.MM_KV || env.MARKET_KV;
+      if (!kv) return json({ error: "KV binding missing" }, 500);
+
+      const key = "mm_social_state_v1";
+      const raw = await kv.get(key);
+      let state = { users: [], stories: [], posts: [], messages: [] };
+      try {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            users: Array.isArray(parsed.users) ? parsed.users : [],
+            stories: Array.isArray(parsed.stories) ? parsed.stories : [],
+            posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+            messages: Array.isArray(parsed.messages) ? parsed.messages : []
+          };
+        }
+      } catch (_) {}
+
+      if (request.method === "GET") {
+        return json(state);
+      }
+
+      if (request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const { action, payload } = body || {};
+
+        if (action === "register_user" && payload?.handle) {
+          const entry = {
+            handle: String(payload.handle).trim(),
+            country: String(payload.country || "Global").trim(),
+            lastSeen: new Date().toISOString()
+          };
+          const idx = state.users.findIndex(u => u.handle.toLowerCase() === entry.handle.toLowerCase());
+          if (idx >= 0) state.users[idx] = entry;
+          else state.users.unshift(entry);
+          state.users = state.users.slice(0, 200);
+        }
+
+        if (action === "add_story" && payload) {
+          state.stories.unshift(payload);
+          state.stories = state.stories.slice(0, 30);
+        }
+
+        if (action === "add_post" && payload) {
+          state.posts.unshift(payload);
+          state.posts = state.posts.slice(0, 60);
+        }
+
+        if (action === "like_post" && payload?.id) {
+          state.posts = state.posts.map(p =>
+            p.id === payload.id ? { ...p, likes: (Number(p.likes) || 0) + 1 } : p
+          );
+        }
+
+        if (action === "comment_post" && payload?.id && payload?.comment) {
+          state.posts = state.posts.map(p =>
+            p.id === payload.id
+              ? { ...p, comments: [...(Array.isArray(p.comments) ? p.comments : []), payload.comment] }
+              : p
+          );
+        }
+
+        if (action === "delete_post" && payload?.id) {
+          state.posts = state.posts.filter(p => p.id !== payload.id);
+        }
+
+        if (action === "send_dm" && payload) {
+          state.messages.push(payload);
+          state.messages = state.messages.slice(-200);
+        }
+
+        await kv.put(key, JSON.stringify(state));
+        return json(state);
+      }
+
+      return json({ error: "Method not allowed" }, 405);
+    }
+
     if (path === "/api/products") {
       const raw = await env.MARKET_KV.get("products_v1");
       let list = [];
@@ -189,7 +278,7 @@ export default {
 
       if (path === "/api/pi/approve") {
         const r = await fetch(`${PI_API}/v2/payments/${body.paymentId}/approve`, { method: "POST", headers });
-        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
       }
       if (path === "/api/pi/complete") {
         const r = await fetch(`${PI_API}/v2/payments/${body.paymentId}/complete`, {
@@ -197,7 +286,7 @@ export default {
           headers,
           body: JSON.stringify({ txid: body.txid })
         });
-        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
       }
       if (path === "/api/pi/incomplete") {
         const r = await fetch(`${PI_API}/v2/payments/${body.paymentId}/complete`, {
@@ -205,13 +294,13 @@ export default {
           headers,
           body: JSON.stringify({ txid: body.txid })
         });
-        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+        return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
       }
     }
 
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
-    return new Response("Not found", { status: 404 });
+    return new Response("Not found", { status: 404, headers: CORS_HEADERS });
   }
 };
