@@ -104,13 +104,13 @@
     <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5 flex-wrap">
         <span data-i18n="escrowActive" class="text-emerald-300 font-semibold">● Escrow Active</span>
-        <span id="rateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">1 π = $0.0569 USD</span>
+        <span id="rateBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-mono font-bold">1 π = $314159 USD</span>
         <select id="countrySelect" onchange="saveCountry()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-amber-300"></select>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
         <select id="rateMode" onchange="handleRateMode()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-amber-300">
-          <option value="gcv" data-i18n="rateGcv">GCV Consensus ($314,159)</option>
-          <option value="market" data-i18n="rateMarket" selected>Market / Realistic Override</option>
+          <option value="gcv" data-i18n="rateGcv" selected>GCV Consensus ($314,159)</option>
+          <option value="market" data-i18n="rateMarket">Market / Realistic Override</option>
         </select>
         <input id="customRateInput" type="number" step="0.0001" min="0.0001" placeholder="USD per 1 π" onchange="applyCustomRate()" class="w-28 bg-slate-900 border border-amber-400/50 rounded-lg px-2 py-0.5 text-[11px]" />
       </div>
@@ -231,7 +231,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <div data-i18n="activeRateLbl" class="text-slate-400">Active Rate</div>
-          <div id="walletRateText" class="font-mono font-extrabold text-emerald-300 mt-1">1 π = $0.0569 USD</div>
+          <div id="walletRateText" class="font-mono font-extrabold text-emerald-300 mt-1">1 π = $314159 USD</div>
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <div data-i18n="cartValLbl" class="text-slate-400">Escrow Cart Value</div>
@@ -322,7 +322,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 data-i18n="welcomeTitle" class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p data-i18n="welcomeDesc" class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, community stories &amp; feed, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
+        <p data-i18n="welcomeDesc" class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, community stories &amp; feed, GCV &amp; market pricing, seller Edit/Delete ownership, shareable WhatsApp product links, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" data-i18n="listItemBtn" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -720,7 +720,7 @@
         buyerProfileTitle: "Buyer Profile & Default Delivery Details",
         saveProfileBtn: "Save Profile",
         welcomeTitle: "Welcome to MM MARKET",
-        welcomeDesc: "Global shared listings synced to Cloudflare KV, community stories & feed, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.",
+        welcomeDesc: "Global shared listings synced to Cloudflare KV, community stories & feed, GCV & market pricing, seller Edit/Delete ownership, shareable WhatsApp product links, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.",
         listItemBtn: "List Item",
         dismissBtn: "Dismiss",
         shipAll: "All Shipping",
@@ -830,7 +830,7 @@
         buyerProfileTitle: "Umwirondoro w'Umuguzi & Aho Byoherezwa",
         saveProfileBtn: "Bika Umwirondoro",
         welcomeTitle: "Murakaza neza kuri MM MARKET",
-        welcomeDesc: "Ibicuruzwa bihuriweho kuri Cloudflare KV, Stories n'Amakuru, ibiciro by'ukuri, MM AI, inyemezabwishyu na Pi Escrow.",
+        welcomeDesc: "Ibicuruzwa bihuriweho kuri Cloudflare KV, Stories n'Amakuru, GCV n'Isoko, gusangiza link kuri WhatsApp, MM AI, inyemezabwishyu na Pi Escrow.",
         listItemBtn: "Shyiraho Icuruzwa",
         dismissBtn: "Funga",
         shipAll: "Ubwikorezi Bwose",
@@ -940,7 +940,7 @@
         buyerProfileTitle: "Profil Acheteur & Livraison",
         saveProfileBtn: "Enregistrer",
         welcomeTitle: "Bienvenue sur MM MARKET",
-        welcomeDesc: "Annonces partagées sur Cloudflare KV, fil social, MM AI, reçus imprimables et Pi Escrow.",
+        welcomeDesc: "Annonces partagées sur Cloudflare KV, fil social, partage WhatsApp, MM AI, reçus imprimables et Pi Escrow.",
         listItemBtn: "Publier",
         dismissBtn: "Fermer",
         shipAll: "Toutes livraisons",
@@ -1050,7 +1050,7 @@
         buyerProfileTitle: "Wasifu wa Mnunuzi & Anwani",
         saveProfileBtn: "Hifadhi Wasifu",
         welcomeTitle: "Karibu MM MARKET",
-        welcomeDesc: "Bidhaa zilizosawazishwa Cloudflare KV, habari, MM AI, risiti na Pi Escrow.",
+        welcomeDesc: "Bidhaa zilizosawazishwa Cloudflare KV, habari, kushiriki WhatsApp, MM AI, risiti na Pi Escrow.",
         listItemBtn: "Weka Bidhaa",
         dismissBtn: "Funga",
         shipAll: "Usafiri Wote",
@@ -1160,7 +1160,7 @@
         buyerProfileTitle: "Perfil de Comprador y Entrega",
         saveProfileBtn: "Guardar perfil",
         welcomeTitle: "Bienvenido a MM MARKET",
-        welcomeDesc: "Productos sincronizados en Cloudflare KV, feed social, MM AI, recibos y Pi Escrow.",
+        welcomeDesc: "Productos sincronizados en Cloudflare KV, feed social, enlaces para WhatsApp, MM AI, recibos y Pi Escrow.",
         listItemBtn: "Publicar artículo",
         dismissBtn: "Cerrar",
         shipAll: "Todo envío",
@@ -1270,7 +1270,7 @@
         buyerProfileTitle: "Perfil do Comprador e Entrega",
         saveProfileBtn: "Salvar perfil",
         welcomeTitle: "Bem-vindo ao MM MARKET",
-        welcomeDesc: "Anúncios sincronizados no Cloudflare KV, feed social, MM AI, recibos e Pi Escrow.",
+        welcomeDesc: "Anúncios sincronizados no Cloudflare KV, feed social, links para WhatsApp, MM AI, recibos e Pi Escrow.",
         listItemBtn: "Publicar item",
         dismissBtn: "Fechar",
         shipAll: "Todo envio",
@@ -2040,7 +2040,7 @@
       const box = document.getElementById("sellerMyListings");
       if (!box) return;
       const mine = products.filter(p => canManage(p));
-      box.innerHTML = mine.length ? mine.map(p => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2"><div><div class="font-bold text-white">${esc(p.title)}</div><div class="text-slate-400">$${Number(p.usdPrice).toFixed(2)} • ${p.stock}</div></div><div class="flex gap-1.5"><button type="button" onclick="editById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">✕</button></div></div>`).join("") : `<p class="text-slate-400">—</p>`;
+      box.innerHTML = mine.length ? mine.map(p => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2"><div><div class="font-bold text-white">${esc(p.title)}</div><div class="text-slate-400">$${Number(p.usdPrice).toFixed(2)} • ${p.stock}</div></div><div class="flex gap-1.5"><button type="button" onclick="editById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Delete</button></div></div>`).join("") : `<p class="text-slate-400">—</p>`;
     }
 
     function loadBuyerProfileInputs() {
@@ -2069,9 +2069,9 @@
     let cart = JSON.parse(localStorage.getItem("mm_cart_v11") || "[]");
     let orders = JSON.parse(localStorage.getItem("mm_ord_v11") || "[]");
     let user = JSON.parse(localStorage.getItem("mm_user_v11") || "null");
-    let rateMode = localStorage.getItem("mm_rate_mode_v11") || "market";
-    let rateUsd = Number(localStorage.getItem("mm_rate_v11") || String(DEFAULT_MARKET_RATE));
-    if (!Number.isFinite(rateUsd) || rateUsd <= 0) rateUsd = DEFAULT_MARKET_RATE;
+    let rateMode = localStorage.getItem("mm_rate_mode_v11") || "gcv";
+    let rateUsd = Number(localStorage.getItem("mm_rate_v11") || String(GCV_RATE));
+    if (!Number.isFinite(rateUsd) || rateUsd <= 0) rateUsd = GCV_RATE;
     let activeCat = "All", editingId = null, pendingPhoto = "", piUser = null, piReady = false;
     const toPiFromUsd = usd => toPi7(Number(usd || 0) / rateUsd);
 
@@ -2110,6 +2110,15 @@
       localStorage.setItem("mm_user_v11", JSON.stringify(user));
       fetch("/api/subscribers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) }).catch(() => {});
       updateHeader(); closeGate(); renderProducts(); registerCurrentUserSocial();
+    }
+
+    function subscribeEmailAlerts() {
+      const email = document.getElementById("alertEmailInput").value.trim();
+      const st = document.getElementById("alertStatus");
+      if (!email.includes("@")) { st.textContent = "Invalid email"; return; }
+      fetch("/api/subscribers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) })
+        .then(() => { st.textContent = "✓ Subscribed: " + email; })
+        .catch(() => { st.textContent = "✓ Saved"; });
     }
 
     function enterGuest() { syncGateCountry(); user = { type: "guest", handle: "Guest" }; localStorage.setItem("mm_user_v11", JSON.stringify(user)); updateHeader(); closeGate(); renderProducts(); }
@@ -2154,9 +2163,52 @@
     function setCat(c) { activeCat = c; document.getElementById("categorySelect").value = c; renderPills(); renderProducts(); }
     function syncCategory() { activeCat = document.getElementById("categorySelect").value; renderPills(); renderProducts(); }
 
+    function getProductShareUrl(id) {
+      const u = new URL(window.location.href);
+      u.search = "";
+      u.hash = "";
+      u.searchParams.set("product", id);
+      return u.toString();
+    }
+
+    async function shareProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const url = getProductShareUrl(p.id);
+      const pi = fmtPi(toPiFromUsd(p.usdPrice));
+      const text = `${p.title} — $${Number(p.usdPrice || 0).toFixed(2)} USD (${pi}) • ${p.location || p.country || "Global"} on MM MARKET`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: p.title, text, url });
+          return;
+        } catch (_) {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+      } catch (_) {}
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text + "\n" + url)}`;
+      window.open(waUrl, "_blank", "noopener");
+    }
+
+    function checkSharedProductLink() {
+      const id = new URLSearchParams(window.location.search).get("product");
+      if (!id) return;
+      const found = products.find(p => p.id === id);
+      if (!found) return;
+      const inp = document.getElementById("searchInput");
+      if (inp) inp.value = found.title;
+      activeCat = "All";
+      renderPills();
+      renderProducts();
+    }
+
     async function loadServerProducts() {
       try { const res = await fetch("/api/products"); if (res.ok) { const data = await res.json(); if (Array.isArray(data) && data.length) { products = data; persist(); } } } catch (_) {}
       renderProducts();
+      checkSharedProductLink();
     }
 
     function renderProducts() {
@@ -2169,20 +2221,28 @@
         return (activeCat === "All" || p.category === activeCat) &&
           (countryFilter === "All" || locText.toLowerCase().includes(countryFilter.toLowerCase())) &&
           (shipFilter === "All" || (p.shippingScope || "Local Pickup") === shipFilter) &&
-          (!q || (p.title + " " + p.seller + " " + p.category + " " + locText).toLowerCase().includes(q));
+          (!q || (p.title + " " + p.seller + " " + p.category + " " + locText + " " + (p.desc || "")).toLowerCase().includes(q));
       });
       if (sort === "usd_asc") list.sort((a, b) => a.usdPrice - b.usdPrice);
       if (sort === "usd_desc") list.sort((a, b) => b.usdPrice - a.usdPrice);
       if (sort === "newest") list = [...list].reverse();
-      document.getElementById("countBadge").textContent = `${list.length}`;
+      document.getElementById("countBadge").textContent = `${list.length} items`;
       document.getElementById("productsGrid").innerHTML = list.map(p => {
         const pi = toPiFromUsd(p.usdPrice);
         const owned = canManage(p);
         const fb = esc(p.fallback || photoFallback(p.category, "#1e293b", "#020617"));
+        const shipScope = esc(p.shippingScope || "Local Pickup");
+        const shipFee = Number(p.shippingFeeUsd || 0);
+        const shipText = shipFee > 0 ? `${shipScope} • $${shipFee.toFixed(2)}` : `${shipScope} • Free`;
+        const stockText = p.stock !== undefined ? `Stock: ${esc(p.stock)}` : "";
         return `
           <article class="card rounded-2xl overflow-hidden flex flex-col justify-between">
             <div>
-              <img src="${esc(p.image)}" onerror="this.onerror=null;this.src='${fb}';" alt="${esc(p.title)}" class="w-full h-44 object-cover bg-slate-950" />
+              <div class="relative">
+                <img src="${esc(p.image)}" onerror="this.onerror=null;this.src='${fb}';" alt="${esc(p.title)}" class="w-full h-44 object-cover bg-slate-950" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-950/85 border border-sky-400/40 text-[10px] font-bold text-sky-300">🚚 ${shipText}</span>
+                ${stockText ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/85 border border-emerald-400/40 text-[10px] font-bold text-emerald-300">${stockText}</span>` : ""}
+              </div>
               <div class="p-3.5 space-y-1">
                 <div class="flex justify-between text-[11px] text-slate-400"><span>${esc(p.category)}</span><span>${esc(p.seller)}</span></div>
                 <h3 class="font-extrabold text-sm">${esc(p.title)}</h3>
@@ -2192,10 +2252,16 @@
             </div>
             <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <div><div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div><div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div></div>
-                <button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">+</button>
+                <div>
+                  <div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div>
+                  <div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="shareProduct('${esc(p.id)}')" title="Share link" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs">🔗 Share</button>
+                  <button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">+ Cart</button>
+                </div>
               </div>
-              ${owned ? `<div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 text-xs">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs">✕</button></div>` : ""}
+              ${owned ? `<div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold">Delete</button></div>` : ""}
             </div>
           </article>`;
       }).join("");
