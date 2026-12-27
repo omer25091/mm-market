@@ -5,7 +5,8 @@ compatibility_date = "2026-12-17"
 [assets]
 directory = "."
 binding = "ASSETS"
+include = ["index.html", "validation-key.txt"]
 
 [[kv_namespaces]]
 binding = "MARKET_KV"
-id = "29792d383bfa4bc08fd387520634ee2"
+id = "29792d383bfa4bc08fd3837520634ee2"
