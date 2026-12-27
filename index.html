@@ -143,10 +143,8 @@
         </div>
       </div>
 
-      <!-- Subview: Main Stream (Composer + Stories + Posts) -->
+      <!-- Subview: Main Stream -->
       <div id="feedViewStream" class="space-y-4">
-
-        <!-- Composer ("What's on your mind?" + Photo + Location + Listing) -->
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center gap-3">
             <div class="relative shrink-0">
@@ -172,7 +170,6 @@
           </div>
         </div>
 
-        <!-- Stories Carousel (Create Story + Community Stories) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-slate-300">Stories (24h Highlights)</span>
@@ -182,11 +179,10 @@
           <input id="storyPhotoInput" type="file" accept="image/*" onchange="onCreateStoryPhoto(event)" class="hidden" />
         </div>
 
-        <!-- Feed Posts Stream -->
         <div id="feedStream" class="space-y-3"></div>
       </div>
 
-      <!-- Subview: People / Network -->
+      <!-- Subview: People -->
       <div id="feedViewPeople" class="hidden space-y-3">
         <div class="text-xs text-slate-300 font-bold">Community Members &amp; Verified Sellers</div>
         <div id="peopleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
@@ -194,22 +190,27 @@
 
       <!-- Subview: Direct Messages -->
       <div id="feedViewMessages" class="hidden space-y-3">
-        <div class="text-xs text-slate-300 font-bold">Direct Messages</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-300 font-bold">Direct Messages (Real-Time Sync)</span>
+          <button type="button" onclick="syncSocialFromServer()" class="text-[11px] text-sky-300 underline">↻ Refresh Inbox</button>
+        </div>
         <div id="dmList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
         <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
-          <input id="dmRecipient" type="text" placeholder="@username (e.g. @omer25091)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs w-44" />
-          <input id="dmText" type="text" onkeydown="if(event.key==='Enter')sendDirectMessage()" placeholder="Write a direct message..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
-          <button type="button" onclick="sendDirectMessage()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">Send</button>
+          <select id="dmRecipientSelect" class="bg-slate-950 border border-sky-500/40 rounded-xl px-3 py-2 text-xs text-sky-200 min-w-[180px]">
+            <option value="">-- Hitamo uwo wandikira --</option>
+          </select>
+          <input id="dmText" type="text" onkeydown="if(event.key==='Enter')sendDirectMessage()" placeholder="Andika ubutumwa bwawe hano..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+          <button type="button" onclick="sendDirectMessage()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">Ohereza</button>
         </div>
       </div>
 
-      <!-- Subview: Media / Photo Gallery -->
+      <!-- Subview: Media -->
       <div id="feedViewMedia" class="hidden space-y-3">
         <div class="text-xs text-slate-300 font-bold">Community Photos &amp; Media</div>
         <div id="mediaGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
       </div>
 
-      <!-- Subview: Activity Notifications -->
+      <!-- Subview: Alerts -->
       <div id="feedViewNotifs" class="hidden space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs text-slate-300 font-bold">Activity &amp; Alerts</span>
@@ -219,7 +220,7 @@
       </div>
     </section>
 
-    <!-- Dashboard Panels (Wallet, Utilities, Seller Hub, Buyer Profile) -->
+    <!-- Wallet Panel -->
     <section id="dashWalletPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-amber-400/30">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-extrabold text-base text-amber-300">Pi Wallet & Escrow Overview</h3>
@@ -241,6 +242,7 @@
       </div>
     </section>
 
+    <!-- Utilities Panel -->
     <section id="dashUtilitiesPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-4 border-cyan-400/30">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -283,6 +285,7 @@
       </div>
     </section>
 
+    <!-- Seller Hub Panel -->
     <section id="dashSellerPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-emerald-400/30">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -294,6 +297,7 @@
       <div id="sellerMyListings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
     </section>
 
+    <!-- Buyer Profile Panel -->
     <section id="dashProfilePanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-sky-400/30">
       <h3 class="font-extrabold text-base text-sky-300">Buyer Profile & Default Delivery Details</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -370,33 +374,18 @@
     </div>
   </footer>
 
-  <!-- Legal Sticky Bottom Bar (Mobile / Pi Browser) -->
+  <!-- Legal Sticky Bottom Bar -->
   <nav id="legalBottomBar" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 panel border-t border-emerald-500/30 bg-slate-950/95">
     <div class="max-w-7xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-[11px]">
-      <button type="button" onclick="openLegal('privacy')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-300 font-semibold">
-        <span>🛡️</span>
-        <span>Privacy</span>
-      </button>
-      <button type="button" onclick="openLegal('terms')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-semibold">
-        <span>📜</span>
-        <span>Terms</span>
-      </button>
-      <button type="button" onclick="openLegal('escrow')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 font-semibold">
-        <span>🔒</span>
-        <span>Escrow</span>
-      </button>
-      <button type="button" onclick="openLegal('livestock')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-violet-300 font-semibold">
-        <span>🐄</span>
-        <span>Livestock Law</span>
-      </button>
-      <button type="button" onclick="openLegal('disputes')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-rose-300 font-semibold">
-        <span>⚖️</span>
-        <span>Disputes</span>
-      </button>
+      <button type="button" onclick="openLegal('privacy')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-300 font-semibold"><span>🛡️</span><span>Privacy</span></button>
+      <button type="button" onclick="openLegal('terms')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-semibold"><span>📜</span><span>Terms</span></button>
+      <button type="button" onclick="openLegal('escrow')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 font-semibold"><span>🔒</span><span>Escrow</span></button>
+      <button type="button" onclick="openLegal('livestock')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-violet-300 font-semibold"><span>🐄</span><span>Livestock Law</span></button>
+      <button type="button" onclick="openLegal('disputes')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-rose-300 font-semibold"><span>⚖️</span><span>Disputes</span></button>
     </div>
   </nav>
 
-  <!-- Full-Screen Story Viewer Modal -->
+  <!-- Story Viewer Modal -->
   <div id="storyModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 flex items-center justify-center p-4">
     <div class="panel rounded-3xl max-w-md w-full overflow-hidden border-sky-400/40">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
@@ -406,33 +395,22 @@
         </div>
         <button type="button" onclick="closeModal('storyModal')" class="text-slate-300 text-sm px-2 py-1">✕</button>
       </div>
-      <div class="bg-slate-950">
-        <img id="storyViewerImg" src="" alt="Story" class="w-full max-h-[68vh] object-contain mx-auto" />
-      </div>
+      <div class="bg-slate-950"><img id="storyViewerImg" src="" alt="Story" class="w-full max-h-[68vh] object-contain mx-auto" /></div>
       <div id="storyViewerCaption" class="p-4 text-xs text-slate-200"></div>
     </div>
   </div>
 
-  <!-- Conversational Multilingual MM AI Modal -->
+  <!-- MM AI Modal -->
   <div id="aiModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
         <div>
           <h3 class="font-extrabold text-base text-violet-200">✨ MM AI Assistant</h3>
-          <p class="text-[11px] text-slate-400">Remembers context • Replies in your language • Zero cost hybrid mode</p>
+          <p class="text-[11px] text-slate-400">Remembers context • Replies in your language</p>
         </div>
         <button type="button" onclick="closeModal('aiModal')" class="text-slate-400">✕</button>
       </div>
-
       <div id="aiChatBox" class="flex-1 overflow-y-auto space-y-2.5 text-xs pr-1 min-h-[180px]"></div>
-
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="quickAiPrompt('Mwaramutse, nshaka kumenya uko kwishyura kuri Pi Escrow bikora')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300">RW: Escrow</button>
-        <button type="button" onclick="quickAiPrompt('How do I price livestock and shipping on MM MARKET?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300">EN: Pricing</button>
-        <button type="button" onclick="quickAiPrompt('Bonjour, comment imprimer mon reçu PDF?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300">FR: Reçu</button>
-        <button type="button" onclick="quickAiPrompt('Habari, bei ya usafiri na stock zikoje?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-violet-300">SW: Stock</button>
-      </div>
-
       <div class="flex gap-2 pt-1">
         <input id="aiInput" type="text" onkeydown="if(event.key==='Enter')sendAiMessage()" placeholder="Ask in Kinyarwanda, English, French, Swahili, Spanish..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <button type="button" onclick="sendAiMessage()" class="px-4 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">Send</button>
@@ -454,7 +432,7 @@
     </div>
   </div>
 
-  <!-- Seller Studio (Add / Edit) -->
+  <!-- Seller Studio Modal -->
   <div id="sellerModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
@@ -481,7 +459,6 @@
         <input id="sStock" type="number" step="1" min="1" placeholder="Stock (e.g. 10)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
       </div>
       <textarea id="sDesc" rows="2" placeholder="Condition, weight, delivery details..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
-
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="document.getElementById('camInput').click()" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">📷 Camera</button>
         <button type="button" onclick="document.getElementById('galInput').click()" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-xs">🖼️ Gallery</button>
@@ -496,7 +473,7 @@
     </div>
   </div>
 
-  <!-- Cart & Escrow Modal -->
+  <!-- Cart Modal -->
   <div id="cartModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
     <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
@@ -508,7 +485,7 @@
         <input id="buyerName" type="text" placeholder="Full Legal Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="buyerPhone" type="tel" placeholder="Phone / WhatsApp" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="buyerAddress" type="text" placeholder="Delivery Address, City & Country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <textarea id="buyerNotes" rows="2" placeholder="Order Notes / Delivery Instructions (e.g. truck stop in Mushindamo, gate code, call before arrival)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        <textarea id="buyerNotes" rows="2" placeholder="Order Notes / Delivery Instructions" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
       </div>
       <div class="flex justify-between font-extrabold text-sm border-t border-slate-800 pt-2">
         <div>
@@ -520,19 +497,10 @@
           <div id="cartUsd" class="text-xs text-slate-400">$0.00 USD</div>
         </div>
       </div>
-
       <label class="flex items-start gap-2.5 text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 cursor-pointer">
-        <input id="legalAckCheckbox" type="checkbox" class="mt-0.5 rounded border-slate-600 text-emerald-400 focus:ring-emerald-400" />
-        <span>
-          I acknowledge the
-          <button type="button" onclick="openLegal('terms')" class="underline text-emerald-300 hover:text-emerald-200">Terms &amp; Conditions</button>,
-          <button type="button" onclick="openLegal('privacy')" class="underline text-emerald-300 hover:text-emerald-200">Privacy Policy</button>,
-          and
-          <button type="button" onclick="openLegal('escrow')" class="underline text-sky-300 hover:text-sky-200">Escrow Rules</button>
-          for MM MARKET (@omer25091).
-        </span>
+        <input id="legalAckCheckbox" type="checkbox" class="mt-0.5 rounded border-slate-600 text-emerald-400" />
+        <span>I acknowledge the Terms &amp; Conditions, Privacy Policy, and Escrow Rules for MM MARKET (@omer25091).</span>
       </label>
-
       <p id="payStatus" class="text-xs text-slate-300 break-words"></p>
       <button type="button" onclick="payWithPi()" class="w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">Confirm & Pay with Pi</button>
     </div>
@@ -648,56 +616,154 @@
         bundles: ["MTN Zambia Data/Voice", "Airtel Zambia Bundles", "Zamtel Bundles"],
         electricity: ["ZESCO Prepaid", "Copperbelt Energy (CEC)"],
         water: ["Nkana Water", "North Western Water", "Lusaka Water"],
-        tv: ["Satellite TV ZM", "Cable TV ZM"]
+        tv: ["DStv Zambia", "GOtv Zambia", "TopStar"]
+      },
+      ZW: {
+        airtime: ["Econet Wireless", "NetOne", "Telecel Zimbabwe"],
+        bundles: ["Econet Data/Voice", "NetOne Bundles", "Telecel Bundles"],
+        electricity: ["ZESA Prepaid", "ZETDC Tokens"],
+        water: ["City of Harare Water", "Bulawayo Water"],
+        tv: ["DStv Zimbabwe", "GOtv Zimbabwe"]
       },
       RW: {
         airtime: ["MTN Rwanda", "Airtel Rwanda"],
         bundles: ["MTN Rwanda Bundles", "Airtel Rwanda Bundles"],
         electricity: ["REG / EUCL Cash Power"],
         water: ["WASAC"],
-        tv: ["Cable TV RW", "Digital TV RW"]
+        tv: ["Canal+ Rwanda", "StarTimes Rwanda"]
       },
       CD: {
         airtime: ["Vodacom DRC", "Airtel DRC", "Orange DRC", "Africell DRC"],
         bundles: ["Vodacom DRC Bundles", "Airtel DRC Bundles", "Orange DRC Bundles"],
         electricity: ["SNEL Prepaid"],
         water: ["REGIDESO"],
-        tv: ["Digital TV DRC"]
+        tv: ["Canal+ DRC", "StarTimes DRC"]
       },
       KE: {
         airtime: ["Safaricom", "Airtel Kenya", "Telkom Kenya"],
         bundles: ["Safaricom Bundles", "Airtel Kenya Bundles"],
         electricity: ["Kenya Power (KPLC)"],
         water: ["Nairobi Water"],
-        tv: ["Satellite TV KE", "Zuku"]
+        tv: ["DStv Kenya", "GOtv Kenya", "Zuku"]
       },
       UG: {
         airtime: ["MTN Uganda", "Airtel Uganda", "Lycamobile Uganda"],
         bundles: ["MTN Uganda Bundles", "Airtel Uganda Bundles"],
         electricity: ["UEDCL / Yaka"],
         water: ["NWSC"],
-        tv: ["Digital TV UG"]
+        tv: ["DStv Uganda", "GOtv Uganda", "StarTimes"]
       },
       TZ: {
         airtime: ["Vodacom Tanzania", "Airtel Tanzania", "Yas (Tigo)", "Halotel"],
         bundles: ["Vodacom Bundles", "Airtel Bundles", "Yas Bundles"],
         electricity: ["TANESCO LUKU"],
         water: ["DAWASA"],
-        tv: ["Azam TV", "Digital TV TZ"]
+        tv: ["Azam TV", "DStv Tanzania", "StarTimes"]
       },
       ZA: {
         airtime: ["MTN South Africa", "Vodacom", "Cell C", "Telkom Mobile"],
         bundles: ["MTN Bundles", "Vodacom Bundles", "Telkom Bundles"],
         electricity: ["Eskom Prepaid", "City Power"],
         water: ["Municipal Water Bills"],
-        tv: ["Satellite TV ZA"]
+        tv: ["DStv South Africa", "GOtv", "Openview"]
       },
       NG: {
         airtime: ["MTN Nigeria", "Airtel Nigeria", "Glo", "9mobile"],
         bundles: ["MTN SME/Data", "Airtel Data", "Glo Data"],
         electricity: ["IKEDC", "EKEDC", "AEDC"],
         water: ["State Water Boards"],
-        tv: ["Digital TV NG"]
+        tv: ["DStv Nigeria", "GOtv Nigeria", "StarTimes"]
+      },
+      BW: {
+        airtime: ["Mascom", "Orange Botswana", "BTC Mobile"],
+        bundles: ["Mascom Data", "Orange Botswana Bundles", "BTC Bundles"],
+        electricity: ["BPC Prepaid"],
+        water: ["Water Utilities Corporation"],
+        tv: ["DStv Botswana", "GOtv"]
+      },
+      MW: {
+        airtime: ["Airtel Malawi", "TNM Mpamba"],
+        bundles: ["Airtel Malawi Bundles", "TNM Bundles"],
+        electricity: ["ESCOM Prepaid"],
+        water: ["Lilongwe Water Board", "Blantyre Water"],
+        tv: ["GOtv Malawi", "DStv Malawi"]
+      },
+      MZ: {
+        airtime: ["Vodacom Mozambique", "Tmcel", "Movitel"],
+        bundles: ["Vodacom MZ Bundles", "Tmcel Bundles", "Movitel Bundles"],
+        electricity: ["EDM Credelec"],
+        water: ["FIPAG / Águas"],
+        tv: ["ZAP", "DStv Mozambique"]
+      },
+      NA: {
+        airtime: ["MTC Namibia", "TN Mobile"],
+        bundles: ["MTC Bundles", "TN Mobile Bundles"],
+        electricity: ["NamPower / Municipal Prepaid"],
+        water: ["NamWater"],
+        tv: ["DStv Namibia", "GOtv"]
+      },
+      GH: {
+        airtime: ["MTN Ghana", "Telecel Ghana", "AT (AirtelTigo)"],
+        bundles: ["MTN Ghana Bundles", "Telecel Bundles", "AT Bundles"],
+        electricity: ["ECG Prepaid", "NEDCo"],
+        water: ["Ghana Water Company"],
+        tv: ["DStv Ghana", "GOtv Ghana"]
+      },
+      ET: {
+        airtime: ["Ethio telecom", "Safaricom Ethiopia"],
+        bundles: ["Ethio telecom Bundles", "Safaricom ET Bundles"],
+        electricity: ["Ethiopian Electric Utility"],
+        water: ["Addis Ababa Water"],
+        tv: ["DStv Ethiopia", "Canal+"]
+      },
+      EG: {
+        airtime: ["Vodafone Egypt", "Orange Egypt", "Etisalat by e&", "WE"],
+        bundles: ["Vodafone Bundles", "Orange Egypt Bundles", "WE Bundles"],
+        electricity: ["EEHC Prepaid"],
+        water: ["Water Utility Egypt"],
+        tv: ["beIN", "OSN"]
+      },
+      US: {
+        airtime: ["Verizon", "AT&T", "T-Mobile"],
+        bundles: ["US Prepaid Data/Voice", "International Roaming"],
+        electricity: ["ConEd / Utility Bill"],
+        water: ["Municipal Water"],
+        tv: ["Dish", "DirecTV", "Sling"]
+      },
+      GB: {
+        airtime: ["EE", "Vodafone UK", "O2", "Three UK"],
+        bundles: ["UK SIM Bundles", "Roaming Packs"],
+        electricity: ["Octopus / British Gas"],
+        water: ["Thames Water / Regional"],
+        tv: ["Sky UK", "Virgin Media"]
+      },
+      FR: {
+        airtime: ["Orange France", "SFR", "Bouygues Telecom", "Free Mobile"],
+        bundles: ["Forfait Mobile FR", "Roaming EU/Global"],
+        electricity: ["EDF"],
+        water: ["Eau de Paris / Régie"],
+        tv: ["Canal+", "SFR TV"]
+      },
+      IN: {
+        airtime: ["Jio", "Airtel India", "Vi (Vodafone Idea)", "BSNL"],
+        bundles: ["Jio Packs", "Airtel India Packs", "Vi Packs"],
+        electricity: ["Tata Power", "Adani Electricity"],
+        water: ["Municipal Water"],
+        tv: ["Tata Play", "Dish TV", "Airtel Digital TV"]
+      },
+      CN: {
+        airtime: ["China Mobile", "China Unicom", "China Telecom"],
+        bundles: ["China Mobile Data", "China Unicom Plans"],
+        electricity: ["State Grid"],
+        water: ["Municipal Water"],
+        tv: ["IPTV / Cable CN"]
+      },
+      AE: {
+        airtime: ["e& (Etisalat)", "du", "Virgin Mobile UAE"],
+        bundles: ["e& Data Plans", "du Bundles"],
+        electricity: ["DEWA", "ADDC"],
+        water: ["DEWA Water"],
+        tv: ["eLife TV", "OSN+"]
       }
     };
 
@@ -709,165 +775,143 @@
       const found = COUNTRIES.find(([k]) => k === code);
       return found ? found[1] : "Zambia";
     }
-
     function getCountryCodeByName(name) {
       const clean = String(name || "").trim().toLowerCase();
       const found = COUNTRIES.find(([k, v]) => v.toLowerCase() === clean || k.toLowerCase() === clean);
       return found ? found[0] : (localStorage.getItem("mm_country_v11") || "ZM");
     }
-
     function getProvidersForCountryAndType(countryCode, type) {
-      const byCountry = COUNTRY_UTILITY_PROVIDERS[countryCode];
-      if (byCountry && Array.isArray(byCountry[type]) && byCountry[type].length) {
-        return byCountry[type];
-      }
-      const generic = {
-        airtime: ["Global Carrier Airtime", "International Top-Up", "Regional Mobile Operator"],
-        bundles: ["Global Data & Voice Roaming", "Regional Carrier Bundles"],
-        electricity: ["National Electricity Utility", "Prepaid Meter Top-Up"],
-        water: ["Municipal Water Utility"],
-        tv: ["Satellite / Cable TV Provider"]
+      const code = String(countryCode || "").toUpperCase();
+      const byCountry = COUNTRY_UTILITY_PROVIDERS[code];
+      if (byCountry && Array.isArray(byCountry[type]) && byCountry[type].length) return byCountry[type];
+      const countryName = getCountryNameByCode(code);
+      const fallbackByType = {
+        airtime: [`${countryName} Mobile 1`, `${countryName} Mobile 2`, `${countryName} Telecom`],
+        bundles: [`${countryName} Data & Voice`, `${countryName} Prepaid Bundles`],
+        electricity: [`${countryName} Power Prepaid`, `${countryName} Grid Utility`],
+        water: [`${countryName} Water Utility`],
+        tv: [`${countryName} Digital TV`, `${countryName} Satellite TV`]
       };
-      return generic[type] || ["Global Service Provider"];
+      return fallbackByType[type] || [`${countryName} Service Provider`];
     }
-
     function syncUtilityProviders() {
       const cSel = document.getElementById("utilCountry");
       const pSel = document.getElementById("utilProvider");
       const tSel = document.getElementById("utilType");
       const summary = document.getElementById("utilCountrySummary");
       if (!cSel || !pSel || !tSel) return;
-
       const code = cSel.value || (localStorage.getItem("mm_country_v11") || "ZM");
       const type = tSel.value || "airtime";
       const list = getProvidersForCountryAndType(code, type);
-
       pSel.innerHTML = list.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
-      if (summary) {
-        summary.textContent = `Available in ${getCountryNameByCode(code)}: ${list.join(" • ")}`;
-      }
+      if (summary) summary.textContent = `Available in ${getCountryNameByCode(code)}: ${list.join(" • ")}`;
       updateUtilCalc();
     }
 
-    function getBuyerLocaleConfig() {
-      const code = localStorage.getItem("mm_country_v11") || "ZM";
-      const countryName = getCountryNameByCode(code);
-      const lang = (navigator.language || "en").toLowerCase();
-      const regionMap = {
-        ZM: "Zambia (Southern Africa)",
-        RW: "Rwanda (East Africa)",
-        CD: "DR Congo (Central Africa)",
-        KE: "Kenya (East Africa)",
-        NG: "Nigeria (West Africa)",
-        ZA: "South Africa (Southern Africa)",
-        US: "United States (North America)",
-        GB: "United Kingdom (Europe)"
-      };
-      return {
-        code,
-        countryName,
-        lang,
-        regionLabel: regionMap[code] || `${countryName} (${lang.toUpperCase()})`
-      };
-    }
-
-    function buildLocalizedEnglishShareText(prod) {
-      const cfg = getBuyerLocaleConfig();
-      const loc = prod.location || [prod.city, prod.country].filter(Boolean).join(", ") || cfg.countryName;
-      const shipFee = Number(prod.shippingFeeUsd || 0);
-      const shipText = shipFee > 0 ? `${prod.shippingScope || "Shipping"} ($${shipFee.toFixed(2)} USD)` : (prod.shippingScope || "Local Pickup");
-      const stockText = Number.isFinite(Number(prod.stock)) ? `${prod.stock} in stock` : "Available";
-      const link = `${location.origin}/?product=${encodeURIComponent(prod.id)}`;
-
-      return [
-        `MM MARKET (@omer25091) — ${prod.title}`,
-        `Buyer Region: ${cfg.regionLabel} | Listing Origin: ${loc}`,
-        `Price: $${Number(prod.usdPrice || 0).toFixed(2)} USD (${fmtPi(toPiFromUsd(prod.usdPrice))})`,
-        `Delivery: ${shipText} | ${stockText}`,
-        `Open directly: ${link}`
-      ].join("\n");
-    }
-
-    function shareProductEnglish(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      const text = buildLocalizedEnglishShareText(p);
-      const url = `${location.origin}/?product=${encodeURIComponent(p.id)}`;
-      if (navigator.share) {
-        navigator.share({ title: p.title, text, url }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(text).catch(() => {});
-        alert("English share message copied.");
-      }
-    }
-
     function photoFallback(label, c1, c2) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.06)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    // Community Feed + Stories + People + Direct Messages + Alerts
-    const DEFAULT_STORIES = [
-      {
-        id: "st_1",
-        author: "@omer25091",
-        caption: "Morning cattle & irrigated pasture check in Solwezi, Zambia.",
-        image: photoFallback("SOLWEZI FARM UPDATE", "#065f46", "#020617"),
-        createdAt: new Date(Date.now() - 1800000).toISOString()
-      },
-      {
-        id: "st_2",
-        author: "AgriHub ZM",
-        caption: "Fresh 25kg potato bags ready for local pickup & cross-border dispatch.",
-        image: photoFallback("FRESH HARVEST 25KG", "#1e3a8a", "#0f172a"),
-        createdAt: new Date(Date.now() - 5400000).toISOString()
-      }
-    ];
-
-    const DEFAULT_FEED = [
-      {
-        id: "post_1",
-        author: "@omer25091",
-        location: "Solwezi, Zambia",
-        text: "PIONEERS! Engage and explore our Pi Mainnet Escrow listings, utility top-ups, and verified livestock trade across Africa and worldwide.",
-        attachedProductId: null,
-        images: [],
-        likes: 4,
-        likedByMe: false,
-        reposts: 1,
-        comments: [{ author: "nkuruzizaomer4", text: "Great layout — stories, multi-photo posts, and escrow checkout all in one place." }],
-        createdAt: new Date(Date.now() - 3600000).toISOString()
-      }
-    ];
-
-    let feedStories = JSON.parse(localStorage.getItem("mm_stories_v11") || "null") || DEFAULT_STORIES;
-    let feedPosts = JSON.parse(localStorage.getItem("mm_feed_v11") || "null") || DEFAULT_FEED;
-    let feedDms = JSON.parse(localStorage.getItem("mm_dms_v11") || "[]");
-    let feedNotifs = JSON.parse(localStorage.getItem("mm_notifs_v11") || '[{"id":"n1","text":"Welcome to the Community Feed! Share stories, photos, and listings.","unread":true}]');
-    let followingList = JSON.parse(localStorage.getItem("mm_follow_v11") || '["@omer25091"]');
+    // Shared Social State (Synced with Cloudflare KV via /api/social)
+    let registeredMembers = JSON.parse(localStorage.getItem("mm_members_v12") || '[{"handle":"@omer25091","country":"Zambia"}]');
+    let feedStories = JSON.parse(localStorage.getItem("mm_stories_v12") || "[]");
+    let feedPosts = JSON.parse(localStorage.getItem("mm_feed_v12") || "[]");
+    let feedDms = JSON.parse(localStorage.getItem("mm_dms_v12") || "[]");
+    let feedNotifs = JSON.parse(localStorage.getItem("mm_notifs_v12") || '[{"id":"n1","text":"Community Feed irakora kuri bose!","unread":true}]');
     let feedPhotoList = [];
     let expandedPosts = {};
 
-    function saveSocialState() {
-      try { localStorage.setItem("mm_stories_v11", JSON.stringify(feedStories)); } catch (_) {}
-      try { localStorage.setItem("mm_feed_v11", JSON.stringify(feedPosts)); } catch (_) {}
-      try { localStorage.setItem("mm_dms_v11", JSON.stringify(feedDms)); } catch (_) {}
-      try { localStorage.setItem("mm_notifs_v11", JSON.stringify(feedNotifs)); } catch (_) {}
-      try { localStorage.setItem("mm_follow_v11", JSON.stringify(followingList)); } catch (_) {}
+    function saveSocialLocal() {
+      try { localStorage.setItem("mm_members_v12", JSON.stringify(registeredMembers)); } catch (_) {}
+      try { localStorage.setItem("mm_stories_v12", JSON.stringify(feedStories)); } catch (_) {}
+      try { localStorage.setItem("mm_feed_v12", JSON.stringify(feedPosts)); } catch (_) {}
+      try { localStorage.setItem("mm_dms_v12", JSON.stringify(feedDms)); } catch (_) {}
+      try { localStorage.setItem("mm_notifs_v12", JSON.stringify(feedNotifs)); } catch (_) {}
     }
 
-    function pushNotif(text) {
-      feedNotifs.unshift({ id: "n_" + Date.now(), text, unread: true });
-      saveSocialState();
+    async function pushSocialAction(action, payload) {
+      try {
+        const res = await fetch("/api/social", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, payload })
+        });
+        if (res.ok) {
+          const state = await res.json();
+          applyServerSocialState(state);
+        }
+      } catch (_) {}
+    }
+
+    function applyServerSocialState(state) {
+      if (!state) return;
+      if (Array.isArray(state.users)) registeredMembers = state.users;
+      if (Array.isArray(state.stories)) feedStories = state.stories;
+      if (Array.isArray(state.posts)) feedPosts = state.posts;
+      if (Array.isArray(state.messages)) feedDms = state.messages;
+      saveSocialLocal();
+      refreshRecipientDropdown();
       updateSocialBadges();
+      renderPeopleView();
+      renderFeed();
+      renderDmView();
+    }
+
+    async function syncSocialFromServer() {
+      try {
+        const res = await fetch("/api/social");
+        if (res.ok) {
+          const state = await res.json();
+          applyServerSocialState(state);
+        }
+      } catch (_) {}
+    }
+
+    function registerCurrentUserSocial() {
+      if (!user || user.type === "guest" || !user.handle) return;
+      const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
+      if (!registeredMembers.some(m => m.handle.toLowerCase() === user.handle.toLowerCase())) {
+        registeredMembers.unshift({ handle: user.handle, country });
+        saveSocialLocal();
+      }
+      refreshRecipientDropdown();
+      updateSocialBadges();
+      pushSocialAction("register_user", { handle: user.handle, country });
+    }
+
+    function getAllKnownHandles() {
+      return [...new Set([
+        "@omer25091",
+        ...(user?.handle && user.type !== "guest" ? [user.handle] : []),
+        ...registeredMembers.map(m => m.handle),
+        ...products.map(p => p.seller),
+        ...feedPosts.map(p => p.author)
+      ].filter(Boolean))];
+    }
+
+    function refreshRecipientDropdown() {
+      const sel = document.getElementById("dmRecipientSelect");
+      if (!sel) return;
+      const cur = sel.value;
+      const myHandle = (user?.handle || "").toLowerCase();
+      const others = getAllKnownHandles().filter(h => h.toLowerCase() !== myHandle);
+      sel.innerHTML = `<option value="">-- Hitamo uwo wandikira (${others.length}) --</option>` +
+        others.map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join("");
+      if (cur && others.includes(cur)) sel.value = cur;
     }
 
     function updateSocialBadges() {
+      const handles = getAllKnownHandles();
+      const pc = document.getElementById("peopleCount");
+      if (pc) pc.textContent = String(handles.length);
       const unread = feedNotifs.filter(n => n.unread).length;
       const nb = document.getElementById("notifBadge");
       if (nb) nb.textContent = String(unread);
+      const myHandle = (user?.handle || "").toLowerCase();
+      const myDms = feedDms.filter(m => !myHandle || m.from?.toLowerCase() === myHandle || m.to?.toLowerCase() === myHandle);
       const mc = document.getElementById("msgCount");
-      if (mc) mc.textContent = String(feedDms.length);
+      if (mc) mc.textContent = String(myDms.length);
     }
 
     function switchFeedSubView(sub) {
@@ -875,43 +919,35 @@
         const view = document.getElementById("feedView" + k.charAt(0).toUpperCase() + k.slice(1));
         if (view) view.classList.toggle("hidden", k !== sub);
         const btn = document.getElementById("fsub-" + k);
-        if (btn) {
-          btn.className = k === sub
-            ? "fsub-btn px-3 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold"
-            : "fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold";
-        }
+        if (btn) btn.className = k === sub ? "fsub-btn px-3 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold" : "fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold";
       });
       if (sub === "people") renderPeopleView();
-      if (sub === "messages") renderDmView();
+      if (sub === "messages") { refreshRecipientDropdown(); renderDmView(); }
       if (sub === "media") renderMediaView();
       if (sub === "notifs") renderNotifsView();
     }
 
     function onCreateStoryPhoto(event) {
+      if (!requireSignedIn("Banza ukore Login na Pi cyangwa Email kugira ngo ushyireho Story.")) return;
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 720;
+          const maxW = 640;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-          const caption = prompt("Optional story caption:") || "Shared a new story update";
-          feedStories.unshift({
-            id: "st_" + Date.now(),
-            author: user?.handle || "Guest",
-            caption,
-            image: dataUrl,
-            createdAt: new Date().toISOString()
-          });
-          saveSocialState();
-          pushNotif(`${user?.handle || "Guest"} added a new 24h story.`);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          const caption = prompt("Andika amagambo make kuri Story yawe:") || "Story update";
+          const storyObj = { id: "st_" + Date.now(), author: user.handle, caption, image: dataUrl, createdAt: new Date().toISOString() };
+          feedStories.unshift(storyObj);
+          saveSocialLocal();
           renderStories();
+          pushSocialAction("add_story", storyObj);
         };
         img.src = reader.result;
       };
@@ -938,34 +974,31 @@
             <span class="w-9 h-9 rounded-full bg-sky-400 text-slate-950 font-black flex items-center justify-center text-lg">+</span>
           </div>
           <div class="p-2 text-[11px] font-extrabold text-white leading-tight">Create story</div>
-        </button>
-      `;
+        </button>`;
       const cards = feedStories.map((st, idx) => `
         <button type="button" onclick="openStoryViewer('${esc(st.id)}')" class="relative w-28 h-44 rounded-2xl bg-slate-950 border border-slate-700 hover:border-emerald-400 overflow-hidden shrink-0 text-left">
           <img src="${esc(st.image)}" alt="${esc(st.author)}" class="absolute inset-0 w-full h-full object-cover opacity-85" />
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/50"></div>
           <span class="relative z-10 m-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-500 text-white font-extrabold text-[11px]">${idx + 1}</span>
           <div class="absolute bottom-2 inset-x-2 z-10 text-[11px] font-extrabold text-white leading-tight truncate">${esc(st.author)}</div>
-        </button>
-      `).join("");
+        </button>`).join("");
       strip.innerHTML = createCard + cards;
     }
 
     function onFeedPhoto(event) {
       const files = Array.from(event.target.files || []).slice(0, 4);
-      if (!files.length) return;
       files.forEach(file => {
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 760;
+            const maxW = 720;
             const scale = img.width > maxW ? maxW / img.width : 1;
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.74));
+            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.72));
             renderFeedPhotoPreview();
           };
           img.src = reader.result;
@@ -979,180 +1012,129 @@
       const wrap = document.getElementById("feedPhotoPreviewWrap");
       const grid = document.getElementById("feedPhotoPreviewGrid");
       if (!wrap || !grid) return;
-      if (!feedPhotoList.length) {
-        wrap.classList.add("hidden");
-        grid.innerHTML = "";
-        return;
-      }
+      if (!feedPhotoList.length) { wrap.classList.add("hidden"); grid.innerHTML = ""; return; }
       wrap.classList.remove("hidden");
       grid.innerHTML = feedPhotoList.map(src => `<img src="${esc(src)}" alt="Preview" class="w-full h-28 object-cover rounded-xl border border-slate-700" />`).join("");
     }
-
-    function clearFeedPhoto() {
-      feedPhotoList = [];
-      renderFeedPhotoPreview();
-    }
+    function clearFeedPhoto() { feedPhotoList = []; renderFeedPhotoPreview(); }
 
     function publishFeedPost() {
+      if (!requireSignedIn("Banza ukore Login na Pi cyangwa Email mbere yo gushyira ikintu kuri Feed.")) return;
       const box = document.getElementById("feedPostText");
       const text = (box?.value || "").trim();
       if (!text && !feedPhotoList.length) return;
       const selId = document.getElementById("feedListingRef")?.value || null;
       const customLoc = (document.getElementById("feedLocationInput")?.value || "").trim();
-      const author = user?.handle || "Guest";
       const country = customLoc || getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
-
-      feedPosts.unshift({
-        id: "post_" + Date.now(),
-        author,
-        location: country,
-        text,
-        attachedProductId: selId,
-        images: [...feedPhotoList],
-        likes: 0,
-        likedByMe: false,
-        reposts: 0,
-        comments: [],
-        createdAt: new Date().toISOString()
-      });
-      saveSocialState();
-      pushNotif(`${author} published a new post in ${country}.`);
+      const postObj = { id: "post_" + Date.now(), author: user.handle, location: country, text, attachedProductId: selId, images: [...feedPhotoList], likes: 0, reposts: 0, comments: [], createdAt: new Date().toISOString() };
+      feedPosts.unshift(postObj);
+      saveSocialLocal();
       box.value = "";
       clearFeedPhoto();
       renderFeed();
+      pushSocialAction("add_post", postObj);
     }
 
     function toggleFeedLike(id) {
-      feedPosts = feedPosts.map(p => {
-        if (p.id !== id) return p;
-        const liked = !p.likedByMe;
-        return { ...p, likedByMe: liked, likes: Math.max(0, (p.likes || 0) + (liked ? 1 : -1)) };
-      });
-      saveSocialState();
+      feedPosts = feedPosts.map(p => p.id === id ? { ...p, likes: (p.likes || 0) + 1 } : p);
+      saveSocialLocal();
       renderFeed();
+      pushSocialAction("like_post", { id });
     }
 
     function repostFeedItem(id) {
+      if (!requireSignedIn("Banza ukore Login kugira ngo ukore Repost.")) return;
       const src = feedPosts.find(p => p.id === id);
       if (!src) return;
-      src.reposts = (src.reposts || 0) + 1;
       const imgs = Array.isArray(src.images) ? src.images : (src.image ? [src.image] : []);
-      feedPosts.unshift({
-        id: "post_" + Date.now(),
-        author: user?.handle || "Guest",
-        location: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM"),
-        text: `Reposted from ${src.author}: ${src.text}`,
-        attachedProductId: src.attachedProductId || null,
-        images: [...imgs],
-        likes: 0,
-        likedByMe: false,
-        reposts: 0,
-        comments: [],
-        createdAt: new Date().toISOString()
-      });
-      saveSocialState();
-      pushNotif(`${user?.handle || "Guest"} reposted ${src.author}'s update.`);
+      const repostObj = { id: "post_" + Date.now(), author: user.handle, location: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM"), text: `Reposted from ${src.author}: ${src.text}`, attachedProductId: src.attachedProductId || null, images: [...imgs], likes: 0, reposts: 0, comments: [], createdAt: new Date().toISOString() };
+      feedPosts.unshift(repostObj);
+      saveSocialLocal();
       renderFeed();
+      pushSocialAction("add_post", repostObj);
     }
 
     function deleteFeedPost(id) {
       feedPosts = feedPosts.filter(p => p.id !== id);
-      saveSocialState();
+      saveSocialLocal();
       renderFeed();
+      pushSocialAction("delete_post", { id });
     }
 
-    function toggleExpandPost(id) {
-      expandedPosts[id] = !expandedPosts[id];
-      renderFeed();
-    }
+    function toggleExpandPost(id) { expandedPosts[id] = !expandedPosts[id]; renderFeed(); }
 
     function addFeedComment(id) {
+      if (!requireSignedIn("Banza ukore Login kugira ngo wandike igitekerezo.")) return;
       const inp = document.getElementById("cinput_" + id);
       const txt = (inp?.value || "").trim();
       if (!txt) return;
-      const post = feedPosts.find(p => p.id === id);
-      if (!post) return;
-      post.comments = post.comments || [];
-      post.comments.push({ author: user?.handle || "Guest", text: txt });
-      saveSocialState();
-      pushNotif(`${user?.handle || "Guest"} commented on ${post.author}'s post.`);
+      const comment = { author: user.handle, text: txt };
+      feedPosts = feedPosts.map(p => p.id === id ? { ...p, comments: [...(p.comments || []), comment] } : p);
+      saveSocialLocal();
       renderFeed();
+      pushSocialAction("comment_post", { id, comment });
     }
 
-    function toggleFollow(handle) {
-      if (followingList.includes(handle)) {
-        followingList = followingList.filter(h => h !== handle);
-      } else {
-        followingList.push(handle);
-        pushNotif(`You are now following ${handle}.`);
-      }
-      saveSocialState();
-      renderPeopleView();
+    function openChatWithMember(handle) {
+      switchFeedSubView("messages");
+      refreshRecipientDropdown();
+      const sel = document.getElementById("dmRecipientSelect");
+      if (sel) sel.value = handle;
+      document.getElementById("dmText")?.focus();
     }
 
     function renderPeopleView() {
       const grid = document.getElementById("peopleGrid");
       if (!grid) return;
-      const handles = [...new Set([
-        "@omer25091",
-        ...products.map(p => p.seller).filter(Boolean),
-        ...feedPosts.map(p => p.author).filter(Boolean)
-      ])];
+      const handles = getAllKnownHandles();
       const pc = document.getElementById("peopleCount");
       if (pc) pc.textContent = String(handles.length);
-
       grid.innerHTML = handles.map(h => {
-        const isFollowing = followingList.includes(h);
+        const meta = registeredMembers.find(m => m.handle.toLowerCase() === h.toLowerCase());
+        const isMe = user?.handle && h.toLowerCase() === user.handle.toLowerCase();
         return `
           <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold flex items-center justify-center text-xs">${esc(h.replace(/^@/, "").slice(0, 2).toUpperCase())}</div>
               <div>
-                <div class="font-bold text-white">${esc(h)}</div>
-                <div class="text-[11px] text-slate-400">MM MARKET Member</div>
+                <div class="font-bold text-white">${esc(h)} ${isMe ? '<span class="text-[10px] text-emerald-300">(You)</span>' : ""}</div>
+                <div class="text-[11px] text-slate-400">📍 ${esc(meta?.country || "MM MARKET")}</div>
               </div>
             </div>
-            <div class="flex gap-1.5">
-              <button type="button" onclick="toggleFollow('${esc(h)}')" class="px-2.5 py-1.5 rounded-xl ${isFollowing ? "bg-slate-800 text-emerald-300" : "bg-sky-400 text-slate-950 font-extrabold"}">${isFollowing ? "Following" : "Follow"}</button>
-              <button type="button" onclick="switchFeedSubView('messages'); document.getElementById('dmRecipient').value='${esc(h)}';" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-sky-300">Message</button>
-            </div>
-          </div>
-        `;
+            ${!isMe ? `<button type="button" onclick="openChatWithMember('${esc(h)}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold">💬 Message</button>` : ""}
+          </div>`;
       }).join("");
     }
 
     function sendDirectMessage() {
-      const to = (document.getElementById("dmRecipient")?.value || "").trim() || "@omer25091";
+      if (!requireSignedIn("Banza ukore Login na Pi cyangwa Email mbere yo kohereza ubutumwa.")) return;
+      const to = document.getElementById("dmRecipientSelect")?.value || "";
       const inp = document.getElementById("dmText");
       const text = (inp?.value || "").trim();
+      if (!to) { alert("Hitamo umuntu woherereza ubutumwa muri liste."); return; }
       if (!text) return;
-      feedDms.push({
-        id: "dm_" + Date.now(),
-        from: user?.handle || "Guest",
-        to,
-        text,
-        createdAt: new Date().toISOString()
-      });
-      saveSocialState();
+      const dmObj = { id: "dm_" + Date.now(), from: user.handle, to, text, createdAt: new Date().toISOString() };
+      feedDms.push(dmObj);
+      saveSocialLocal();
       updateSocialBadges();
       inp.value = "";
       renderDmView();
+      pushSocialAction("send_dm", dmObj);
     }
 
     function renderDmView() {
       const list = document.getElementById("dmList");
       if (!list) return;
-      list.innerHTML = feedDms.length
-        ? feedDms.map(m => `
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                <span><strong class="text-emerald-300">${esc(m.from)}</strong> → <strong class="text-sky-300">${esc(m.to)}</strong></span>
-                <span>${esc(new Date(m.createdAt).toLocaleTimeString())}</span>
-              </div>
-              <div class="text-slate-200">${esc(m.text)}</div>
-            </div>
-          `).join("")
-        : `<p class="text-slate-400">No direct messages yet. Start a conversation with any seller or member below.</p>`;
+      const myHandle = (user?.handle || "").toLowerCase();
+      const visibleDms = myHandle ? feedDms.filter(m => m.from?.toLowerCase() === myHandle || m.to?.toLowerCase() === myHandle) : feedDms;
+      list.innerHTML = visibleDms.length ? visibleDms.map(m => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span><strong class="text-emerald-300">${esc(m.from)}</strong> → <strong class="text-sky-300">${esc(m.to)}</strong></span>
+            <span>${esc(new Date(m.createdAt).toLocaleTimeString())}</span>
+          </div>
+          <div class="text-slate-200">${esc(m.text)}</div>
+        </div>`).join("") : `<p class="text-slate-400">Nta butumwa burahari. Hitamo izina ry'umuntu hasi wandike ubutumwa.</p>`;
     }
 
     function renderMediaView() {
@@ -1162,77 +1144,44 @@
         ...feedStories.map(s => ({ src: s.image, author: s.author })),
         ...feedPosts.flatMap(p => (Array.isArray(p.images) ? p.images : (p.image ? [p.image] : [])).map(src => ({ src, author: p.author })))
       ].filter(x => x.src);
-
-      grid.innerHTML = allImgs.length
-        ? allImgs.map(item => `
-            <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-              <img src="${esc(item.src)}" alt="${esc(item.author)}" class="w-full h-36 object-cover" />
-              <div class="px-2 py-1 text-[10px] text-slate-300 bg-slate-950/85 truncate">${esc(item.author)}</div>
-            </div>
-          `).join("")
-        : `<p class="text-xs text-slate-400 col-span-full">No media uploaded yet.</p>`;
+      grid.innerHTML = allImgs.length ? allImgs.map(item => `
+        <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+          <img src="${esc(item.src)}" alt="${esc(item.author)}" class="w-full h-36 object-cover" />
+          <div class="px-2 py-1 text-[10px] text-slate-300 bg-slate-950/85 truncate">${esc(item.author)}</div>
+        </div>`).join("") : `<p class="text-xs text-slate-400 col-span-full">Nta mafoto arashyirwaho.</p>`;
     }
 
-    function clearNotifs() {
-      feedNotifs = feedNotifs.map(n => ({ ...n, unread: false }));
-      saveSocialState();
-      updateSocialBadges();
-      renderNotifsView();
-    }
-
+    function clearNotifs() { feedNotifs = feedNotifs.map(n => ({ ...n, unread: false })); saveSocialLocal(); updateSocialBadges(); renderNotifsView(); }
     function renderNotifsView() {
       const box = document.getElementById("notifsList");
       if (!box) return;
-      box.innerHTML = feedNotifs.length
-        ? feedNotifs.map(n => `
-            <div class="bg-slate-950 border ${n.unread ? "border-sky-500/40" : "border-slate-800"} rounded-xl p-3 text-slate-200">
-              ${esc(n.text)}
-            </div>
-          `).join("")
-        : `<p class="text-slate-400">No notifications yet.</p>`;
+      box.innerHTML = feedNotifs.map(n => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200">${esc(n.text)}</div>`).join("");
     }
 
     function renderFeed() {
       const av = document.getElementById("feedAvatar");
       if (av) av.textContent = (user?.handle || "MM").replace(/^@/, "").slice(0, 2).toUpperCase();
-
       const sel = document.getElementById("feedListingRef");
       if (sel) {
         const cur = sel.value;
-        sel.innerHTML = `<option value="">🏷️ Attach listing (optional)</option>` +
-          products.map(p => `<option value="${esc(p.id)}">${esc(p.title)} ($${Number(p.usdPrice || 0).toFixed(2)})</option>`).join("");
+        sel.innerHTML = `<option value="">🏷️ Attach listing (optional)</option>` + products.map(p => `<option value="${esc(p.id)}">${esc(p.title)} ($${Number(p.usdPrice || 0).toFixed(2)})</option>`).join("");
         if (cur) sel.value = cur;
       }
-
       renderStories();
       updateSocialBadges();
-
       const stream = document.getElementById("feedStream");
       if (!stream) return;
-
       const q = (document.getElementById("feedSearchInput")?.value || "").toLowerCase().trim();
-      const visiblePosts = q
-        ? feedPosts.filter(p => `${p.author} ${p.location} ${p.text}`.toLowerCase().includes(q))
-        : feedPosts;
-
-      stream.innerHTML = visiblePosts.map(p => {
+      const visiblePosts = q ? feedPosts.filter(p => `${p.author} ${p.location} ${p.text}`.toLowerCase().includes(q)) : feedPosts;
+      stream.innerHTML = visiblePosts.length ? visiblePosts.map(p => {
         const prod = p.attachedProductId ? products.find(x => x.id === p.attachedProductId) : null;
         const imgs = Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []);
         const isLong = (p.text || "").length > 150;
         const isExp = !!expandedPosts[p.id];
         const shownText = isLong && !isExp ? p.text.slice(0, 150) + "..." : (p.text || "");
         const canRemove = (user?.handle && p.author === user.handle) || user?.handle === "@omer25091";
-
-        const mediaHtml = imgs.length === 1
-          ? `<img src="${esc(imgs[0])}" alt="Post photo" class="w-full max-h-96 object-cover rounded-xl border border-slate-800" />`
-          : imgs.length > 1
-            ? `<div class="grid grid-cols-2 gap-1.5">${imgs.map(src => `<img src="${esc(src)}" alt="Post collage" class="w-full h-48 object-cover rounded-xl border border-slate-800" />`).join("")}</div>`
-            : "";
-
-        const commentsHtml = (p.comments || []).map(c =>
-          `<div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-emerald-300">${esc(c.author)}:</strong> <span class="text-slate-200">${esc(c.text)}</span></div>`
-        ).join("");
-
+        const mediaHtml = imgs.length === 1 ? `<img src="${esc(imgs[0])}" alt="Post photo" class="w-full max-h-96 object-cover rounded-xl border border-slate-800" />` : imgs.length > 1 ? `<div class="grid grid-cols-2 gap-1.5">${imgs.map(src => `<img src="${esc(src)}" alt="Post collage" class="w-full h-48 object-cover rounded-xl border border-slate-800" />`).join("")}</div>` : "";
+        const commentsHtml = (p.comments || []).map(c => `<div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-emerald-300">${esc(c.author)}:</strong> <span class="text-slate-200">${esc(c.text)}</span></div>`).join("");
         return `
           <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -1243,39 +1192,20 @@
                   <div class="text-[10px] text-slate-400">${esc(new Date(p.createdAt).toLocaleString())} • 🌐 Public</div>
                 </div>
               </div>
-              ${canRemove ? `<button type="button" onclick="deleteFeedPost('${esc(p.id)}')" class="text-slate-500 hover:text-rose-300 text-xs">✕</button>` : ""}
-            </div>
-
-            ${shownText ? `
-              <p class="text-sm text-slate-200 whitespace-pre-line">
-                ${esc(shownText)}
-                ${isLong ? `<button type="button" onclick="toggleExpandPost('${esc(p.id)}')" class="text-sky-300 font-semibold text-xs ml-1">${isExp ? "See less" : "See more"}</button>` : ""}
-              </p>
-            ` : ""}
-
-            ${mediaHtml}
-
-            ${prod ? `
-              <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3 text-xs">
-                <div>
-                  <div class="font-bold text-emerald-300">${esc(prod.title)}</div>
-                  <div class="text-slate-400">$${Number(prod.usdPrice || 0).toFixed(2)} USD • ${fmtPi(toPiFromUsd(prod.usdPrice))}</div>
-                </div>
-                <button type="button" onclick="addToCart('${esc(prod.id)}'); openCartModal();" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Buy in Escrow</button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openChatWithMember('${esc(p.author)}')" class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-[11px]">💬 Message</button>
+                ${canRemove ? `<button type="button" onclick="deleteFeedPost('${esc(p.id)}')" class="text-slate-500 hover:text-rose-300 text-xs">✕</button>` : ""}
               </div>
-            ` : ""}
-
-            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-              <span>👍 ${p.likes || 0} Likes</span>
-              <span>💬 ${(p.comments || []).length} Comments • 🔁 ${p.reposts || 0} Reposts</span>
             </div>
-
+            ${shownText ? `<p class="text-sm text-slate-200 whitespace-pre-line">${esc(shownText)}${isLong ? `<button type="button" onclick="toggleExpandPost('${esc(p.id)}')" class="text-sky-300 font-semibold text-xs ml-1">${isExp ? "See less" : "See more"}</button>` : ""}</p>` : ""}
+            ${mediaHtml}
+            ${prod ? `<div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3 text-xs"><div><div class="font-bold text-emerald-300">${esc(prod.title)}</div><div class="text-slate-400">$${Number(prod.usdPrice || 0).toFixed(2)} USD • ${fmtPi(toPiFromUsd(prod.usdPrice))}</div></div><button type="button" onclick="addToCart('${esc(prod.id)}'); openCartModal();" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Buy in Escrow</button></div>` : ""}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1"><span>👍 ${p.likes || 0} Likes</span><span>💬 ${(p.comments || []).length} Comments</span></div>
             <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/80 text-xs">
-              <button type="button" onclick="toggleFeedLike('${esc(p.id)}')" class="py-1.5 rounded-xl ${p.likedByMe ? "bg-sky-500/20 text-sky-300 border border-sky-500/40" : "bg-slate-900 text-slate-300"} font-semibold">👍 Like</button>
+              <button type="button" onclick="toggleFeedLike('${esc(p.id)}')" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 font-semibold">👍 Like</button>
               <button type="button" onclick="document.getElementById('cinput_${esc(p.id)}').focus()" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold">💬 Comment</button>
               <button type="button" onclick="repostFeedItem('${esc(p.id)}')" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 font-semibold">🔁 Repost</button>
             </div>
-
             <div class="space-y-1.5">
               ${commentsHtml}
               <div class="flex gap-2 pt-1">
@@ -1283,354 +1213,93 @@
                 <button type="button" onclick="addFeedComment('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Send</button>
               </div>
             </div>
-          </article>
-        `;
-      }).join("");
+          </article>`;
+      }).join("") : `<p class="text-xs text-slate-400">Nta makuru arashyirwaho. Ba uwa mbere wandika hejuru!</p>`;
     }
 
-    // Conversational Multilingual MM AI
-    let aiContext = { lastProductId: null, lastLang: null, lastIntent: null };
-
+    // MM AI
+    let aiContext = { lastProductId: null, lastLang: null };
+    let aiMessages = [{ role: "assistant", text: "MM AI ready. Ask in Kinyarwanda, English, French, Swahili, or Spanish." }];
     function detectReplyLanguage(text) {
       const t = String(text || "").toLowerCase();
-      if (/\b(mwaramutse|mwiriwe|muraho|amakuru|nshaka|igiciro|inka|kwishyura|inyemezabwishyu|ubu|twongere|bitwara|ingana|kuki|ryari|he|amatungo)\b/.test(t)) return "rw";
-      if (/\b(bonjour|bonsoir|salut|prix|livraison|paiement|reçu|combien|merci|stock|pourquoi|tarif)\b/.test(t)) return "fr";
-      if (/\b(habari|jambo|bei|usafiri|malipo|risiti|ng'ombe|nunua|asante|mzigo|kwa nini|mifugo)\b/.test(t)) return "sw";
-      if (/\b(hola|buenos|precio|envio|envío|pago|recibo|comprar|gracias|cuanto|cuánto|ganado)\b/.test(t)) return "es";
-      if (/\b(hi|hello|hey|price|pricing|cost|how much|shipping|delivery|stock|escrow|receipt|why|where|livestock|cattle)\b/.test(t)) return "en";
+      if (/\b(mwaramutse|mwiriwe|muraho|nshaka|igiciro|inka|kwishyura|inyemezabwishyu)\b/.test(t)) return "rw";
+      if (/\b(bonjour|prix|livraison|paiement|reçu|combien)\b/.test(t)) return "fr";
+      if (/\b(habari|bei|usafiri|malipo|risiti)\b/.test(t)) return "sw";
+      if (/\b(hola|precio|envio|pago|recibo)\b/.test(t)) return "es";
       return aiContext.lastLang || "en";
     }
-
-    function findReferencedProduct(text) {
-      const t = String(text || "").toLowerCase();
-      const direct = products.find(p => {
-        const words = (p.title || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
-        return words.some(w => t.includes(w));
-      });
-      if (direct) {
-        aiContext.lastProductId = direct.id;
-        return direct;
-      }
-      const refersToPrevious = /\b(yo|icyo|cyo|iyo|yayo|byayo|it|that|this|same|celui|celle|hiyo|huyo)\b/.test(t);
-      if (refersToPrevious && aiContext.lastProductId) {
-        return products.find(p => p.id === aiContext.lastProductId) || null;
-      }
-      return null;
-    }
-
     function buildMultilingualAiReply(promptText) {
-      const raw = String(promptText || "").trim();
-      const t = raw.toLowerCase();
-      const lang = detectReplyLanguage(raw);
+      const lang = detectReplyLanguage(promptText);
       aiContext.lastLang = lang;
-
       const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
-      const prod = findReferencedProduct(raw);
-
-      const asksPrice = /\b(igiciro|ingana|price|cost|how much|pi|usd|prix|combien|bei|precio)\b/.test(t);
-      const asksShipping = /\b(kohereza|gutwara|shipping|delivery|livraison|usafiri|envio|envío|fee)\b/.test(t);
-      const asksStock = /\b(stock|asigaye|available|disponible|zikoje|cantidad)\b/.test(t);
-      const asksEscrow = /\b(escrow|kwishyura|txid|receipt|inyemezabwishyu|pdf|print|confirm|paiement|malipo)\b/.test(t);
-      const asksPricing = /\b(price|pricing|how do i price|livestock|cattle|cow|igiciro|amatungo|inka|list|listing|seller studio|tarif|prix|mifugo|ganado)\b/.test(t);
-
-      if (prod) {
-        const loc = prod.location || [prod.city, prod.country].filter(Boolean).join(", ") || country;
-        const stock = Number.isFinite(Number(prod.stock)) ? Number(prod.stock) : 0;
-        const shipFee = Number(prod.shippingFeeUsd || 0);
-        const ship = shipFee > 0 ? `${prod.shippingScope || "Shipping"} ($${shipFee.toFixed(2)} USD)` : (prod.shippingScope || "Local Pickup");
-        const pi = fmtPi(toPiFromUsd(prod.usdPrice));
-        const usd = `$${Number(prod.usdPrice || 0).toFixed(2)} USD`;
-
-        if (asksPrice && !asksShipping && !asksStock) {
-          aiContext.lastIntent = "price";
-          if (lang === "rw") return `Igiciro cya ${prod.title} ni ${usd} (${pi}).`;
-          if (lang === "fr") return `Le prix de ${prod.title} est ${usd} (${pi}).`;
-          if (lang === "sw") return `Bei ya ${prod.title} ni ${usd} (${pi}).`;
-          if (lang === "es") return `El precio de ${prod.title} es ${usd} (${pi}).`;
-          return `${prod.title} is priced at ${usd} (${pi}).`;
-        }
-        if (asksShipping) {
-          aiContext.lastIntent = "shipping";
-          if (lang === "rw") return `Kohereza ${prod.title} (${loc}): ${ship}.`;
-          if (lang === "fr") return `Livraison pour ${prod.title} (${loc}) : ${ship}.`;
-          if (lang === "sw") return `Usafiri wa ${prod.title} (${loc}): ${ship}.`;
-          if (lang === "es") return `Envío para ${prod.title} (${loc}): ${ship}.`;
-          return `Delivery for ${prod.title} (${loc}): ${ship}.`;
-        }
-        if (asksStock) {
-          aiContext.lastIntent = "stock";
-          if (lang === "rw") return `${prod.title} ifite ${stock} ziri muri stock.`;
-          if (lang === "fr") return `${prod.title} a ${stock} unité(s) en stock.`;
-          if (lang === "sw") return `${prod.title} ina ${stock} kwenye stock.`;
-          if (lang === "es") return `${prod.title} tiene ${stock} en stock.`;
-          return `${prod.title} has ${stock} in stock.`;
-        }
-        aiContext.lastIntent = "product";
-        if (lang === "rw") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Kohereza: ${ship}.`;
-        if (lang === "fr") return `${prod.title} (${loc}) : ${usd} (${pi}) • Stock : ${stock} • Livraison : ${ship}.`;
-        if (lang === "sw") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Usafiri: ${ship}.`;
-        if (lang === "es") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Envío: ${ship}.`;
-        return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Shipping: ${ship}.`;
-      }
-
-      if (asksPricing) {
-        aiContext.lastIntent = "pricing";
-        if (lang === "rw") return "Mu Seller Studio, shyiramo igiciro cya USD gishingiye ku isoko (urugero ibiro/ubuzima bw'inka), stock, n'amafaranga yo kohereza (Local Delivery cyangwa Worldwide). Igiciro cya Pi gihita kibara mu buryo bwikora.";
-        if (lang === "fr") return "Dans Seller Studio, indiquez le prix réel en USD (poids/état du bétail), le stock et les frais de livraison (Local Delivery ou Worldwide) ; le montant en Pi se calcule automatiquement.";
-        if (lang === "sw") return "Kwenye Seller Studio, weka bei halisi ya USD (uzito/hali ya mifugo), stock, na ada ya usafiri (Local Delivery au Worldwide); kiasi cha Pi hujikokotoa kiotomatiki.";
-        if (lang === "es") return "En Seller Studio, define el precio real en USD (peso/estado del ganado), el stock y el envío (Local Delivery o Worldwide); el monto en Pi se calcula automáticamente.";
-        return "In Seller Studio, set a realistic USD price (e.g. weight/condition for livestock), stock, and shipping fee (Local Delivery or Worldwide). The Pi amount calculates automatically from your active rate.";
-      }
-
-      if (asksEscrow) {
-        aiContext.lastIntent = "escrow";
-        if (lang === "rw") return "Kuri MM MARKET, amafaranga abanza gufatwa kuri Pi Mainnet Escrow. Wandika Order Notes muri Cart, ugakanda Confirm Receipt umaze kubona umuzigo, hanyuma ugakoresha Print / PDF.";
-        if (lang === "fr") return "Sur MM MARKET, les fonds passent par Pi Mainnet Escrow. Ajoutez des notes dans le panier, validez Confirm Receipt à la réception, puis utilisez Print / PDF.";
-        if (lang === "sw") return "Kwenye MM MARKET, malipo hupitia Pi Mainnet Escrow. Weka Order Notes kwenye Cart, bonyeza Confirm Receipt ukipokea mzigo, kisha tumia Print / PDF.";
-        if (lang === "es") return "En MM MARKET, los pagos usan Pi Mainnet Escrow. Añade Order Notes en el carrito, pulsa Confirm Receipt al recibir y usa Print / PDF.";
-        return "On MM MARKET, payments use Pi Mainnet Escrow. Add Order Notes in Cart, click Confirm Receipt on delivery, then use Print / PDF.";
-      }
-
-      const isGreeting = /^(mwaramutse|mwiriwe|muraho|hi|hello|hey|bonjour|bonsoir|habari|jambo|hola)\b/.test(t);
-      const sampleTitles = products.slice(0, 3).map(p => `${p.title} ($${Number(p.usdPrice).toFixed(2)})`).join(", ") || "no items yet";
-
-      if (isGreeting) {
-        if (lang === "rw") return `Mwaramutse! Turi ku isoko rya MM MARKET (${country}). Hari: ${sampleTitles}. Mbaza igicuruzwa, igiciro, kohereza, cyangwa escrow.`;
-        if (lang === "fr") return `Bonjour ! Sur MM MARKET (${country}), articles disponibles : ${sampleTitles}. Demandez un article, le prix, la livraison ou l'escrow.`;
-        if (lang === "sw") return `Habari! Kwenye MM MARKET (${country}) kuna: ${sampleTitles}. Uliza bidhaa, bei, usafiri au escrow.`;
-        if (lang === "es") return `¡Hola! En MM MARKET (${country}) hay: ${sampleTitles}. Pregunta por un producto, precio, envío o escrow.`;
-        return `Hi! On MM MARKET (${country}), listings include: ${sampleTitles}. Ask about a product, price, shipping, or escrow.`;
-      }
-
-      if (lang === "rw") return `Ntabwo numvise neza icyo ushaka kuri "${raw}". Vuga izina ry'igicuruzwa (urugero ALOHA cyangwa Cow) cyangwa ubaze ibya escrow, stock, na Print / PDF.`;
-      if (lang === "fr") return `Je n'ai pas bien saisi "${raw}". Mentionnez un article (ex. ALOHA ou Cow) ou demandez l'escrow, le stock ou Print / PDF.`;
-      if (lang === "sw") return `Sikupata vizuri "${raw}". Taja bidhaa (mf. ALOHA au Cow) au uliza kuhusu escrow, stock au Print / PDF.`;
-      if (lang === "es") return `No entendí bien "${raw}". Menciona un artículo (ej. ALOHA o Cow) o pregunta por escrow, stock o Print / PDF.`;
-      return `I didn't catch "${raw}". Mention a listing (e.g. ALOHA or Cow) or ask about escrow, stock, or Print / PDF.`;
+      if (lang === "rw") return `Mwaramutse! Turi kuri MM MARKET (${country}). Ushobora gukoresha Feed ihuzuye na Cloudflare KV, Utilities y'ibihugu byose, na Pi Escrow.`;
+      if (lang === "fr") return `Bonjour ! Sur MM MARKET (${country}), le fil social est synchronisé via Cloudflare KV et les utilitaires couvrent tous les pays.`;
+      if (lang === "sw") return `Habari! Kwenye MM MARKET (${country}), Feed inasawazishwa na Cloudflare KV na huduma za nchi zote zinapatikana.`;
+      return `Hi! On MM MARKET (${country}), the social feed syncs via Cloudflare KV and utilities support country-specific carriers.`;
     }
-
-    let aiMessages = [
-      { role: "assistant", text: "MM AI ready. Ask in Kinyarwanda, English, French, Swahili, or Spanish — I remember our conversation and reply in your language." }
-    ];
-
     function renderAiChat() {
       const box = document.getElementById("aiChatBox");
       if (!box) return;
-      box.innerHTML = aiMessages.map(m => `
-        <div class="rounded-xl px-3 py-2 ${m.role === "user" ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 ml-6" : "bg-slate-950 border border-slate-800 text-slate-200 mr-6"}">
-          <div class="text-[10px] font-bold uppercase tracking-wide ${m.role === "user" ? "text-emerald-300" : "text-violet-300"} mb-0.5">${m.role === "user" ? "You" : "MM AI"}</div>
-          <div>${esc(m.text)}</div>
-        </div>
-      `).join("");
+      box.innerHTML = aiMessages.map(m => `<div class="rounded-xl px-3 py-2 ${m.role === "user" ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 ml-6" : "bg-slate-950 border border-slate-800 text-slate-200 mr-6"}">${esc(m.text)}</div>`).join("");
       box.scrollTop = box.scrollHeight;
     }
-
-    function openAiModal() {
-      renderAiChat();
-      openModal("aiModal");
-    }
-
-    function quickAiPrompt(txt) {
-      document.getElementById("aiInput").value = txt;
-      sendAiMessage();
-    }
-
-    async function sendAiMessage() {
+    function openAiModal() { renderAiChat(); openModal("aiModal"); }
+    function sendAiMessage() {
       const inp = document.getElementById("aiInput");
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
       aiMessages.push({ role: "user", text });
-      renderAiChat();
-
-      const lang = detectReplyLanguage(text);
-      const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
-      let reply = buildMultilingualAiReply(text);
-
-      try {
-        const res = await fetch("/api/ai-assistant", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: text,
-            lang,
-            country,
-            history: aiMessages.slice(-6),
-            context: aiContext
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data.reply === "string" && data.reply.trim()) {
-            reply = data.reply.trim();
-          }
-        }
-      } catch (_) {}
-
-      aiMessages.push({ role: "assistant", text: reply });
+      aiMessages.push({ role: "assistant", text: buildMultilingualAiReply(text) });
       renderAiChat();
     }
 
+    // Dashboard tabs & Utilities
     function switchDashboardTab(tab) {
       const homeSections = document.querySelectorAll(".home-section");
-      const feedPanel = document.getElementById("dashFeedPanel");
-      const walletPanel = document.getElementById("dashWalletPanel");
-      const utilPanel = document.getElementById("dashUtilitiesPanel");
-      const sellerPanel = document.getElementById("dashSellerPanel");
-      const profilePanel = document.getElementById("dashProfilePanel");
-
-      feedPanel?.classList.add("hidden");
-      walletPanel?.classList.add("hidden");
-      utilPanel?.classList.add("hidden");
-      sellerPanel?.classList.add("hidden");
-      profilePanel?.classList.add("hidden");
-
-      document.querySelectorAll(".dash-tab").forEach(btn => {
-        btn.className = "dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold";
-      });
+      ["dashFeedPanel", "dashWalletPanel", "dashUtilitiesPanel", "dashSellerPanel", "dashProfilePanel"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
+      document.querySelectorAll(".dash-tab").forEach(btn => btn.className = "dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold");
       const activeBtn = document.getElementById("tab-" + tab);
       if (activeBtn) activeBtn.className = "dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold";
-
-      const labelMap = {
-        home: "Active: Home",
-        feed: "Active: Feed",
-        wallet: "Active: Wallet",
-        utilities: "Active: Utilities",
-        orders: "Active: Orders",
-        seller: "Active: Seller",
-        profile: "Active: Buyer Profile"
-      };
-      const lbl = document.getElementById("dashActiveLabel");
-      if (lbl) lbl.textContent = labelMap[tab] || "Active: Home";
-
-      if (tab === "orders") {
-        homeSections.forEach(s => s.classList.remove("hidden"));
-        openOrdersModal();
-        return;
-      }
-
+      document.getElementById("dashActiveLabel").textContent = "Active: " + tab.charAt(0).toUpperCase() + tab.slice(1);
+      if (tab === "orders") { homeSections.forEach(s => s.classList.remove("hidden")); openOrdersModal(); return; }
       homeSections.forEach(s => s.classList.toggle("hidden", tab !== "home"));
-
-      if (tab === "feed") {
-        feedPanel?.classList.remove("hidden");
-        switchFeedSubView("stream");
-        renderFeed();
-      } else if (tab === "wallet") {
-        walletPanel?.classList.remove("hidden");
-        const { totalUsd } = calcCartTotals();
-        document.getElementById("walletRateText").textContent = `1 π = $${rateUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })} USD`;
-        document.getElementById("walletCartText").textContent = fmtPi(toPiFromUsd(totalUsd));
-        document.getElementById("walletConnText").textContent = piReady ? `Pi Browser (${user?.handle || "Connected"})` : (user?.handle || "Guest");
-      } else if (tab === "utilities") {
-        utilPanel?.classList.remove("hidden");
-        const uCountry = document.getElementById("utilCountry");
-        const activeCode = localStorage.getItem("mm_country_v11") || "ZM";
-        if (uCountry && !uCountry.dataset.touched) uCountry.value = activeCode;
-        syncUtilityProviders();
-        convertFxFromPi();
-      } else if (tab === "seller") {
-        sellerPanel?.classList.remove("hidden");
-        renderSellerHub();
-      } else if (tab === "profile") {
-        profilePanel?.classList.remove("hidden");
-        loadBuyerProfileInputs();
-      }
+      if (tab === "feed") { document.getElementById("dashFeedPanel")?.classList.remove("hidden"); switchFeedSubView("stream"); syncSocialFromServer(); renderFeed(); }
+      if (tab === "wallet") { document.getElementById("dashWalletPanel")?.classList.remove("hidden"); const { totalUsd } = calcCartTotals(); document.getElementById("walletRateText").textContent = `1 π = $${rateUsd} USD`; document.getElementById("walletCartText").textContent = fmtPi(toPiFromUsd(totalUsd)); document.getElementById("walletConnText").textContent = piReady ? `Pi Browser (${user?.handle})` : (user?.handle || "Guest"); }
+      if (tab === "utilities") { document.getElementById("dashUtilitiesPanel")?.classList.remove("hidden"); syncUtilityProviders(); convertFxFromPi(); }
+      if (tab === "seller") { document.getElementById("dashSellerPanel")?.classList.remove("hidden"); renderSellerHub(); }
+      if (tab === "profile") { document.getElementById("dashProfilePanel")?.classList.remove("hidden"); loadBuyerProfileInputs(); }
     }
 
-    function updateUtilCalc() {
-      const usd = Number(document.getElementById("utilUsd")?.value || 0);
-      const el = document.getElementById("utilPiPreview");
-      if (el) el.textContent = `≈ ${fmtPi(toPiFromUsd(usd))}`;
-    }
-
-    function convertFxFromPi() {
-      const pi = Number(document.getElementById("fxPiInput")?.value || 0);
-      const el = document.getElementById("fxUsdResult");
-      if (el) el.textContent = `= $${(pi * rateUsd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
-    }
-
+    function updateUtilCalc() { const usd = Number(document.getElementById("utilUsd")?.value || 0); const el = document.getElementById("utilPiPreview"); if (el) el.textContent = `≈ ${fmtPi(toPiFromUsd(usd))}`; }
+    function convertFxFromPi() { const pi = Number(document.getElementById("fxPiInput")?.value || 0); const el = document.getElementById("fxUsdResult"); if (el) el.textContent = `= $${(pi * rateUsd).toFixed(2)} USD`; }
     function buildUtilityItem() {
-      const code = document.getElementById("utilCountry")?.value || (localStorage.getItem("mm_country_v11") || "ZM");
+      const code = document.getElementById("utilCountry")?.value || "ZM";
       const country = getCountryNameByCode(code);
       const type = document.getElementById("utilType").value;
-      const provider = document.getElementById("utilProvider")?.value || "Global Carrier";
+      const provider = document.getElementById("utilProvider")?.value || "Provider";
       const account = document.getElementById("utilAccount").value.trim();
       const usdPrice = Number(document.getElementById("utilUsd").value || 0);
-
-      if (!account || !Number.isFinite(usdPrice) || usdPrice <= 0) {
-        alert("Please enter a valid account/meter/phone number and USD amount.");
-        return null;
-      }
-      const labels = {
-        airtime: "Airtime / Units",
-        bundles: "Data & Voice Bundle",
-        electricity: "Electricity Token",
-        water: "Water Bill",
-        tv: "TV Subscription"
-      };
-      return {
-        id: "util_" + Date.now(),
-        title: `${provider} — ${country} ${labels[type]} (${account})`,
-        utilityMeta: { countryCode: code, country, type, provider, account },
-        usdPrice,
-        shippingScope: "Digital / Utility",
-        shippingFeeUsd: 0,
-        seller: "@omer25091",
-        qty: 1
-      };
+      if (!account || !Number.isFinite(usdPrice) || usdPrice <= 0) { alert("Enter account/meter/phone and USD amount."); return null; }
+      return { id: "util_" + Date.now(), title: `${provider} — ${country} ${type} (${account})`, usdPrice, shippingScope: "Digital / Utility", shippingFeeUsd: 0, seller: "@omer25091", qty: 1 };
     }
-
-    function addUtilityToCart(openModalAfter = true) {
-      const item = buildUtilityItem();
-      if (!item) return;
-      cart.push(item);
-      persist();
-      updateHeader();
-      if (openModalAfter) openCartModal();
-      return item;
-    }
-
-    function payUtilityDirect() {
-      const item = buildUtilityItem();
-      if (!item) return;
-      cart.push(item);
-      persist();
-      updateHeader();
-      openCartModal();
-      const st = document.getElementById("payStatus");
-      if (st) st.textContent = "Utility added. Check the legal acknowledgement box and confirm to open Pi Wallet.";
-    }
+    function addUtilityToCart() { const item = buildUtilityItem(); if (!item) return; cart.push(item); persist(); updateHeader(); openCartModal(); }
+    function payUtilityDirect() { addUtilityToCart(); }
 
     function renderSellerHub() {
       const box = document.getElementById("sellerMyListings");
       if (!box) return;
       const mine = products.filter(p => canManage(p));
-      if (!mine.length) {
-        box.innerHTML = `<p class="text-slate-400 col-span-full">No listings under your account yet. Sign in with Pi/Email or click <strong>+ New Listing</strong>.</p>`;
-        return;
-      }
-      box.innerHTML = mine.map(p => `
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-white">${esc(p.title)}</div>
-            <div class="text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} • Stock: ${Number(p.stock ?? 0)}</div>
-          </div>
-          <div class="flex gap-1.5">
-            <button type="button" onclick="editById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs">Edit</button>
-            <button type="button" onclick="deleteById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Delete</button>
-          </div>
-        </div>
-      `).join("");
+      box.innerHTML = mine.length ? mine.map(p => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2"><div><div class="font-bold text-white">${esc(p.title)}</div><div class="text-slate-400">$${Number(p.usdPrice).toFixed(2)} • Stock: ${p.stock}</div></div><div class="flex gap-1.5"><button type="button" onclick="editById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Delete</button></div></div>`).join("") : `<p class="text-slate-400">No listings under your account yet.</p>`;
     }
 
     function loadBuyerProfileInputs() {
       const saved = JSON.parse(localStorage.getItem("mm_buyer_profile_v11") || "{}");
-      document.getElementById("profName").value = saved.name || document.getElementById("buyerName")?.value || "";
-      document.getElementById("profPhone").value = saved.phone || document.getElementById("buyerPhone")?.value || "";
-      document.getElementById("profAddress").value = saved.address || document.getElementById("buyerAddress")?.value || "";
-      document.getElementById("profNotes").value = saved.notes || document.getElementById("buyerNotes")?.value || "";
+      document.getElementById("profName").value = saved.name || "";
+      document.getElementById("profPhone").value = saved.phone || "";
+      document.getElementById("profAddress").value = saved.address || "";
+      document.getElementById("profNotes").value = saved.notes || "";
     }
-
     function applySavedBuyerProfileToCart() {
       const saved = JSON.parse(localStorage.getItem("mm_buyer_profile_v11") || "{}");
       if (saved.name && !document.getElementById("buyerName").value) document.getElementById("buyerName").value = saved.name;
@@ -1638,42 +1307,15 @@
       if (saved.address && !document.getElementById("buyerAddress").value) document.getElementById("buyerAddress").value = saved.address;
       if (saved.notes && !document.getElementById("buyerNotes").value) document.getElementById("buyerNotes").value = saved.notes;
     }
-
     function saveBuyerProfile() {
-      const profile = {
-        name: document.getElementById("profName").value.trim(),
-        phone: document.getElementById("profPhone").value.trim(),
-        address: document.getElementById("profAddress").value.trim(),
-        notes: document.getElementById("profNotes").value.trim()
-      };
+      const profile = { name: document.getElementById("profName").value.trim(), phone: document.getElementById("profPhone").value.trim(), address: document.getElementById("profAddress").value.trim(), notes: document.getElementById("profNotes").value.trim() };
       localStorage.setItem("mm_buyer_profile_v11", JSON.stringify(profile));
-      document.getElementById("buyerName").value = profile.name;
-      document.getElementById("buyerPhone").value = profile.phone;
-      document.getElementById("buyerAddress").value = profile.address;
-      document.getElementById("buyerNotes").value = profile.notes;
-      const st = document.getElementById("profStatus");
-      if (st) st.textContent = "Saved! Will auto-fill in Escrow Cart.";
+      applySavedBuyerProfileToCart();
+      document.getElementById("profStatus").textContent = "Saved!";
     }
 
-    const DEFAULTS = [
-      {
-        id: "p1",
-        title: "Organic Solwezi Potatoes (25kg)",
-        usdPrice: 14.50,
-        category: "Agriculture",
-        seller: "@omer25091",
-        country: "Zambia",
-        city: "Solwezi",
-        location: "Solwezi, Zambia",
-        shippingScope: "Local Delivery",
-        shippingFeeUsd: 2.00,
-        stock: 15,
-        desc: "Freshly harvested irrigated potatoes, farm-gate graded.",
-        image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=900&q=75",
-        fallback: photoFallback("SOLWEZI POTATOES 25KG", "#065f46", "#0f172a")
-      }
-    ];
-
+    // Core Market & Auth
+    const DEFAULTS = [{ id: "p1", title: "Organic Solwezi Potatoes (25kg)", usdPrice: 14.50, category: "Agriculture", seller: "@omer25091", country: "Zambia", city: "Solwezi", location: "Solwezi, Zambia", shippingScope: "Local Delivery", shippingFeeUsd: 2.00, stock: 15, desc: "Freshly harvested irrigated potatoes.", image: photoFallback("SOLWEZI POTATOES 25KG", "#065f46", "#0f172a"), fallback: photoFallback("SOLWEZI POTATOES 25KG", "#065f46", "#0f172a") }];
     let products = JSON.parse(localStorage.getItem("mm_prod_v11") || "null") || DEFAULTS;
     let cart = JSON.parse(localStorage.getItem("mm_cart_v11") || "[]");
     let orders = JSON.parse(localStorage.getItem("mm_ord_v11") || "[]");
@@ -1681,170 +1323,57 @@
     let rateMode = localStorage.getItem("mm_rate_mode_v11") || "market";
     let rateUsd = Number(localStorage.getItem("mm_rate_v11") || String(DEFAULT_MARKET_RATE));
     if (!Number.isFinite(rateUsd) || rateUsd <= 0) rateUsd = DEFAULT_MARKET_RATE;
-
     let activeCat = "All", editingId = null, pendingPhoto = "", piUser = null, piReady = false;
-
     const toPiFromUsd = usd => toPi7(Number(usd || 0) / rateUsd);
-
-    function setSyncNotice(msg) {
-      const el = document.getElementById("syncNotice");
-      if (!el) return;
-      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
-      el.textContent = msg;
-      el.classList.remove("hidden");
-    }
 
     function persist() {
       try { localStorage.setItem("mm_prod_v11", JSON.stringify(products)); } catch (_) {}
       try { localStorage.setItem("mm_cart_v11", JSON.stringify(cart)); } catch (_) {}
       try { localStorage.setItem("mm_ord_v11", JSON.stringify(orders)); } catch (_) {}
     }
-
     function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
     function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
     function openGate() { document.getElementById("gateScreen")?.classList.remove("hidden"); }
     function closeGate() { document.getElementById("gateScreen")?.classList.add("hidden"); }
-
-    function dismissWelcome() {
-      localStorage.setItem("mm_welcome_v11", "1");
-      document.getElementById("welcomeBanner")?.classList.add("hidden");
-    }
-
-    function registerEmailSubscriber(email) {
-      const clean = String(email || "").trim().toLowerCase();
-      if (!clean.includes("@")) return Promise.resolve(false);
-      localStorage.setItem("mm_alert_email_v11", clean);
-      const cfg = getBuyerLocaleConfig();
-      return fetch("/api/subscribers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: clean, country: cfg.countryName, lang: cfg.lang })
-      }).then(r => r.ok).catch(() => false);
-    }
-
-    async function subscribeEmailAlerts() {
-      const inp = document.getElementById("alertEmailInput");
-      const st = document.getElementById("alertStatus");
-      const email = inp.value.trim();
-      if (!email.includes("@")) { st.textContent = "Enter a valid email address."; return; }
-      st.textContent = "Saving...";
-      const ok = await registerEmailSubscriber(email);
-      st.textContent = ok ? "Email alerts enabled! You will receive new product photos & links." : "Saved locally; server sync will retry.";
-    }
-
-    function initPi() {
-      if (window.Pi?.init) window.Pi.init({ version: "2.0", sandbox: false });
-    }
+    function dismissWelcome() { localStorage.setItem("mm_welcome_v11", "1"); document.getElementById("welcomeBanner")?.classList.add("hidden"); }
+    function initPi() { if (window.Pi?.init) window.Pi.init({ version: "2.0", sandbox: false }); }
 
     async function signInPi(source) {
       initPi();
       syncGateCountry();
       const statusEl = document.getElementById(source === "gate" ? "gateStatus" : "payStatus");
-      if (!window.Pi?.authenticate) {
-        if (statusEl) statusEl.textContent = "Pi SDK detected outside Pi Browser. You can use Email or Guest to browse.";
-        return false;
-      }
+      if (!window.Pi?.authenticate) { if (statusEl) statusEl.textContent = "Pi SDK detected outside Pi Browser."; return false; }
       try {
-        const auth = await window.Pi.authenticate(
-          ["username", "payments"],
-          p => fetch("/api/pi/incomplete", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ paymentId: p?.identifier, txid: p?.transaction?.txid })
-          }).catch(() => {})
-        );
-        piUser = auth.user;
-        piReady = true;
+        const auth = await window.Pi.authenticate(["username", "payments"], p => fetch("/api/pi/incomplete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: p?.identifier, txid: p?.transaction?.txid }) }).catch(() => {}));
+        piUser = auth.user; piReady = true;
         user = { type: "pi", handle: "@" + (auth.user?.username || "pioneer") };
         localStorage.setItem("mm_user_v11", JSON.stringify(user));
-        updateHeader();
-        closeGate();
-        renderProducts();
+        updateHeader(); closeGate(); renderProducts(); registerCurrentUserSocial();
         return true;
-      } catch (e) {
-        if (statusEl) statusEl.textContent = e?.message || "Pi sign-in failed.";
-        return false;
-      }
+      } catch (e) { if (statusEl) statusEl.textContent = e?.message || "Pi sign-in failed."; return false; }
     }
 
     function signInEmail() {
       const email = document.getElementById("gateEmail").value.trim();
-      const st = document.getElementById("gateStatus");
-      if (!email.includes("@")) { st.textContent = "Enter a valid email address."; return; }
+      if (!email.includes("@")) { document.getElementById("gateStatus").textContent = "Enter a valid email address."; return; }
       syncGateCountry();
       user = { type: "email", handle: email.split("@")[0], email };
       localStorage.setItem("mm_user_v11", JSON.stringify(user));
-      registerEmailSubscriber(email);
-      updateHeader();
-      closeGate();
-      renderProducts();
+      fetch("/api/subscribers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) }).catch(() => {});
+      updateHeader(); closeGate(); renderProducts(); registerCurrentUserSocial();
     }
 
-    function enterGuest() {
-      syncGateCountry();
-      user = { type: "guest", handle: "Guest" };
-      localStorage.setItem("mm_user_v11", JSON.stringify(user));
-      updateHeader();
-      closeGate();
-      renderProducts();
-    }
-
-    function signOut() {
-      user = null;
-      piReady = false;
-      localStorage.removeItem("mm_user_v11");
-      updateHeader();
-      openGate();
-    }
-
-    function canManage(p) {
-      if (!user || user.type === "guest") return false;
-      if (user.type === "pi" && user.handle === "@omer25091") return true;
-      return p.seller === user.handle;
-    }
-
-    function requireSignedIn(actionMsg) {
-      if (!user || user.type === "guest") {
-        openGate();
-        const st = document.getElementById("gateStatus");
-        if (st) st.textContent = actionMsg || "Please sign in with Pi or Email first.";
-        return false;
-      }
-      return true;
-    }
+    function enterGuest() { syncGateCountry(); user = { type: "guest", handle: "Guest" }; localStorage.setItem("mm_user_v11", JSON.stringify(user)); updateHeader(); closeGate(); renderProducts(); }
+    function signOut() { user = null; piReady = false; localStorage.removeItem("mm_user_v11"); updateHeader(); openGate(); }
+    function canManage(p) { return !!user && user.type !== "guest" && ((user.type === "pi" && user.handle === "@omer25091") || p.seller === user.handle); }
+    function requireSignedIn(msg) { if (!user || user.type === "guest") { openGate(); const st = document.getElementById("gateStatus"); if (st) st.textContent = msg; return false; } return true; }
 
     function initSelectors() {
       const optionsHtml = COUNTRIES.map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
       const savedCode = localStorage.getItem("mm_country_v11") || "ZM";
-
-      const gateSel = document.getElementById("gateCountry");
-      if (gateSel) { gateSel.innerHTML = optionsHtml; gateSel.value = savedCode; }
-      const badge = document.getElementById("countryTotalBadge");
-      if (badge) badge.textContent = `${COUNTRIES.length} Countries Available`;
-
-      const cSel = document.getElementById("countrySelect");
-      if (cSel) { cSel.innerHTML = optionsHtml; cSel.value = savedCode; }
-
-      const uSel = document.getElementById("utilCountry");
-      if (uSel) {
-        uSel.innerHTML = optionsHtml;
-        uSel.value = savedCode;
-        uSel.addEventListener("change", () => { uSel.dataset.touched = "1"; });
-      }
-
-      const sSel = document.getElementById("sCountry");
-      if (sSel) { sSel.innerHTML = optionsHtml; sSel.value = savedCode; }
-
+      ["gateCountry", "countrySelect", "utilCountry", "sCountry"].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML = optionsHtml; el.value = savedCode; } });
       const fCountry = document.getElementById("filterCountrySelect");
-      if (fCountry) {
-        fCountry.innerHTML = `<option value="All">All Countries</option>` + COUNTRIES.map(([, v]) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
-        fCountry.value = "All";
-      }
-
-      const savedAlert = localStorage.getItem("mm_alert_email_v11") || (user?.email || "");
-      const alertInp = document.getElementById("alertEmailInput");
-      if (alertInp && savedAlert) alertInp.value = savedAlert;
-
+      if (fCountry) fCountry.innerHTML = `<option value="All">All Countries</option>` + COUNTRIES.map(([, v]) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
       document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       renderPills();
@@ -1852,67 +1381,26 @@
     }
 
     function syncGateCountry() {
-      const gateSel = document.getElementById("gateCountry");
-      if (!gateSel) return;
-      const code = gateSel.value;
+      const code = document.getElementById("gateCountry")?.value || "ZM";
       localStorage.setItem("mm_country_v11", code);
-      const cSel = document.getElementById("countrySelect");
-      if (cSel) cSel.value = code;
-      const uSel = document.getElementById("utilCountry");
-      if (uSel && !uSel.dataset.touched) { uSel.value = code; syncUtilityProviders(); }
-      const sSel = document.getElementById("sCountry");
-      if (sSel && !editingId) sSel.value = code;
+      document.getElementById("countrySelect").value = code;
+      document.getElementById("utilCountry").value = code;
+      syncUtilityProviders();
     }
-
     function saveCountry() {
       const code = document.getElementById("countrySelect").value;
       localStorage.setItem("mm_country_v11", code);
-      const gateSel = document.getElementById("gateCountry");
-      if (gateSel) gateSel.value = code;
-      const uSel = document.getElementById("utilCountry");
-      if (uSel && !uSel.dataset.touched) { uSel.value = code; syncUtilityProviders(); }
-      const sSel = document.getElementById("sCountry");
-      if (sSel && !editingId) sSel.value = code;
+      document.getElementById("gateCountry").value = code;
+      document.getElementById("utilCountry").value = code;
+      syncUtilityProviders();
     }
-
-    function renderPills() {
-      document.getElementById("categoryPills").innerHTML = CATEGORIES.map(c =>
-        `<button type="button" onclick="setCat('${esc(c)}')" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap ${c === activeCat ? "bg-emerald-400 text-slate-950 font-extrabold" : "bg-slate-800 text-slate-300"}">${esc(c)}</button>`
-      ).join("");
-    }
+    function renderPills() { document.getElementById("categoryPills").innerHTML = CATEGORIES.map(c => `<button type="button" onclick="setCat('${esc(c)}')" class="px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap ${c === activeCat ? "bg-emerald-400 text-slate-950 font-extrabold" : "bg-slate-800 text-slate-300"}">${esc(c)}</button>`).join(""); }
     function setCat(c) { activeCat = c; document.getElementById("categorySelect").value = c; renderPills(); renderProducts(); }
     function syncCategory() { activeCat = document.getElementById("categorySelect").value; renderPills(); renderProducts(); }
 
     async function loadServerProducts() {
-      try {
-        const res = await fetch("/api/products");
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length) {
-            products = data.map(p => ({
-              ...p,
-              shippingScope: p.shippingScope || "Local Pickup",
-              shippingFeeUsd: Number(p.shippingFeeUsd || 0),
-              stock: Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10,
-              fallback: p.fallback || photoFallback((p.title || p.category || "MM").slice(0, 22), "#065f46", "#0f172a")
-            }));
-            persist();
-            setSyncNotice("");
-          }
-        }
-      } catch (_) {}
+      try { const res = await fetch("/api/products"); if (res.ok) { const data = await res.json(); if (Array.isArray(data) && data.length) { products = data; persist(); } } } catch (_) {}
       renderProducts();
-      scrollToTargetProduct();
-    }
-
-    function scrollToTargetProduct() {
-      const targetProd = new URLSearchParams(location.search).get("product");
-      if (!targetProd) return;
-      const el = document.querySelector(`[onclick*="${targetProd}"]`)?.closest("article");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.classList.add("ring-2", "ring-emerald-400");
-      }
     }
 
     function renderProducts() {
@@ -1920,612 +1408,139 @@
       const countryFilter = document.getElementById("filterCountrySelect")?.value || "All";
       const shipFilter = document.getElementById("filterShipSelect")?.value || "All";
       const sort = document.getElementById("sortSelect").value;
-
       let list = products.filter(p => {
-        const locText = [p.location, p.city, p.country, p.shippingScope].filter(Boolean).join(" ");
-        const pCountry = (p.country || (p.location && p.location.includes(",") ? p.location.split(",").pop().trim() : p.location) || "").toLowerCase();
-        const pShip = p.shippingScope || "Local Pickup";
-
-        const matchCat = activeCat === "All" || p.category === activeCat;
-        const matchCountry = countryFilter === "All" || pCountry === countryFilter.toLowerCase() || locText.toLowerCase().includes(countryFilter.toLowerCase());
-        const matchShip = shipFilter === "All" || pShip === shipFilter;
-        const matchQuery = !q || (p.title + " " + p.seller + " " + p.category + " " + locText).toLowerCase().includes(q);
-        return matchCat && matchCountry && matchShip && matchQuery;
+        const locText = [p.location, p.city, p.country].filter(Boolean).join(" ");
+        return (activeCat === "All" || p.category === activeCat) &&
+          (countryFilter === "All" || locText.toLowerCase().includes(countryFilter.toLowerCase())) &&
+          (shipFilter === "All" || (p.shippingScope || "Local Pickup") === shipFilter) &&
+          (!q || (p.title + " " + p.seller + " " + p.category + " " + locText).toLowerCase().includes(q));
       });
-
       if (sort === "usd_asc") list.sort((a, b) => a.usdPrice - b.usdPrice);
       if (sort === "usd_desc") list.sort((a, b) => b.usdPrice - a.usdPrice);
       if (sort === "newest") list = [...list].reverse();
-
       document.getElementById("countBadge").textContent = `${list.length} items`;
-
       document.getElementById("productsGrid").innerHTML = list.map(p => {
         const pi = toPiFromUsd(p.usdPrice);
         const owned = canManage(p);
         const fb = esc(p.fallback || photoFallback(p.category, "#1e293b", "#020617"));
-        const displayLoc = p.location || [p.city, p.country].filter(Boolean).join(", ") || "Global";
-        const shipScope = p.shippingScope || "Local Pickup";
-        const shipFee = Number(p.shippingFeeUsd || 0);
-        const shipLabel = shipFee > 0 ? `$${shipFee.toFixed(2)} USD` : "Free";
-        const stockVal = Number.isFinite(Number(p.stock)) ? Number(p.stock) : 10;
-        const stockLabel = stockVal > 0 ? `${stockVal} in stock` : "Sold out";
         return `
           <article class="card rounded-2xl overflow-hidden flex flex-col justify-between">
             <div>
               <img src="${esc(p.image)}" onerror="this.onerror=null;this.src='${fb}';" alt="${esc(p.title)}" class="w-full h-44 object-cover bg-slate-950" />
               <div class="p-3.5 space-y-1">
-                <div class="flex justify-between text-[11px] text-slate-400">
-                  <span>${esc(p.category)}</span>
-                  <span>${esc(p.seller)}</span>
-                </div>
+                <div class="flex justify-between text-[11px] text-slate-400"><span>${esc(p.category)}</span><span>${esc(p.seller)}</span></div>
                 <h3 class="font-extrabold text-sm">${esc(p.title)}</h3>
-                <p class="text-[11px] text-emerald-300 font-semibold">📍 ${esc(displayLoc)}</p>
-                <p class="text-[11px] text-sky-300">🚚 ${esc(shipScope)} • ${esc(shipLabel)} • <span class="${stockVal > 0 ? "text-emerald-200" : "text-rose-300"}">${esc(stockLabel)}</span></p>
+                <p class="text-[11px] text-emerald-300 font-semibold">📍 ${esc(p.location || p.country || "Global")}</p>
                 <p class="text-xs text-slate-400">${esc(p.desc || "")}</p>
               </div>
             </div>
             <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div>
-                  <div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="shareProductEnglish('${esc(p.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold text-xs">Share (EN)</button>
-                  <button type="button" ${stockVal <= 0 ? "disabled" : ""} onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl ${stockVal > 0 ? "bg-emerald-400 text-slate-950" : "bg-slate-700 text-slate-400 cursor-not-allowed"} font-extrabold text-xs">${stockVal > 0 ? "Add to Cart" : "Sold Out"}</button>
-                </div>
+                <div><div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div><div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div></div>
+                <button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Add to Cart</button>
               </div>
-              ${owned ? `
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                  <button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Edit</button>
-                  <button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-semibold">Delete</button>
-                </div>
-              ` : ""}
+              ${owned ? `<div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 text-xs">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Delete</button></div>` : ""}
             </div>
-          </article>
-        `;
+          </article>`;
       }).join("");
     }
 
-    function updateSellerCalc() {
-      const usd = Number(document.getElementById("sUsd").value || 0);
-      const calcEl = document.getElementById("sCalc");
-      if (!calcEl) return;
-      calcEl.textContent = usd > 0 ? `≈ ${fmtPi(toPiFromUsd(usd))} at current rate` : "";
-    }
-
+    function updateSellerCalc() { const usd = Number(document.getElementById("sUsd").value || 0); document.getElementById("sCalc").textContent = usd > 0 ? `≈ ${fmtPi(toPiFromUsd(usd))}` : ""; }
     function openSellerModal(prod) {
-      if (!requireSignedIn("Please sign in with Pi or Email to list or edit products.")) return;
+      if (!requireSignedIn("Sign in to list products.")) return;
       editingId = prod ? prod.id : null;
-      document.getElementById("sellerTitle").textContent = prod ? "Edit Product" : "Seller Studio — List Product";
-      document.getElementById("saveBtn").textContent = prod ? "Save Changes" : "Publish Listing";
-      document.getElementById("sTitle").value = prod ? (prod.title || "") : "";
-      document.getElementById("sCat").value = prod ? (prod.category || "Groceries") : "Groceries";
-      document.getElementById("sUsd").value = prod ? (prod.usdPrice || "") : "";
-
-      const defaultCode = localStorage.getItem("mm_country_v11") || "ZM";
-      const countryCode = prod && prod.country ? getCountryCodeByName(prod.country) : defaultCode;
-      document.getElementById("sCountry").value = countryCode;
-      document.getElementById("sCity").value = prod ? (prod.city || (prod.location && prod.location.includes(",") ? prod.location.split(",")[0].trim() : "")) : "";
-      document.getElementById("sShipScope").value = prod ? (prod.shippingScope || "Local Pickup") : "Local Pickup";
-      document.getElementById("sShipFeeUsd").value = prod ? (prod.shippingFeeUsd ?? 0) : 0;
-      document.getElementById("sStock").value = prod && Number.isFinite(Number(prod.stock)) ? Number(prod.stock) : 10;
-
-      document.getElementById("sDesc").value = prod ? (prod.desc || "") : "";
-      pendingPhoto = prod ? (prod.image || "") : "";
-      if (pendingPhoto) {
-        document.getElementById("photoPreview").src = pendingPhoto;
-        document.getElementById("photoWrap").classList.remove("hidden");
-      } else {
-        clearPhoto();
-      }
-      updateSellerCalc();
-      openModal("sellerModal");
+      document.getElementById("sTitle").value = prod?.title || "";
+      document.getElementById("sCat").value = prod?.category || "Groceries";
+      document.getElementById("sUsd").value = prod?.usdPrice || "";
+      document.getElementById("sCity").value = prod?.city || "";
+      document.getElementById("sShipScope").value = prod?.shippingScope || "Local Pickup";
+      document.getElementById("sShipFeeUsd").value = prod?.shippingFeeUsd ?? 0;
+      document.getElementById("sStock").value = prod?.stock ?? 10;
+      document.getElementById("sDesc").value = prod?.desc || "";
+      pendingPhoto = prod?.image || "";
+      if (pendingPhoto) { document.getElementById("photoPreview").src = pendingPhoto; document.getElementById("photoWrap").classList.remove("hidden"); } else clearPhoto();
+      updateSellerCalc(); openModal("sellerModal");
     }
-
-    function editById(id) {
-      const p = products.find(x => x.id === id);
-      if (p) openSellerModal(p);
-    }
-
-    async function deleteById(id) {
-      if (!confirm("Delete this product from the marketplace?")) return;
-      products = products.filter(p => p.id !== id);
-      persist();
-      renderProducts();
-      renderSellerHub();
-      try {
-        await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-      } catch (_) {}
-    }
-
-    function onPhoto(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 900;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          pendingPhoto = canvas.toDataURL("image/jpeg", 0.78);
-          document.getElementById("photoPreview").src = pendingPhoto;
-          document.getElementById("photoWrap").classList.remove("hidden");
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearPhoto() {
-      pendingPhoto = "";
-      document.getElementById("photoPreview").src = "";
-      document.getElementById("photoWrap").classList.add("hidden");
-      document.getElementById("camInput").value = "";
-      document.getElementById("galInput").value = "";
-    }
+    function editById(id) { const p = products.find(x => x.id === id); if (p) openSellerModal(p); }
+    async function deleteById(id) { products = products.filter(p => p.id !== id); persist(); renderProducts(); renderSellerHub(); await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {}); }
+    function onPhoto(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { pendingPhoto = r.result; document.getElementById("photoPreview").src = pendingPhoto; document.getElementById("photoWrap").classList.remove("hidden"); }; r.readAsDataURL(f); }
+    function clearPhoto() { pendingPhoto = ""; document.getElementById("photoWrap").classList.add("hidden"); }
 
     async function saveListing() {
-      if (!requireSignedIn("Sign in before publishing a listing.")) return;
+      if (!requireSignedIn("Sign in first.")) return;
       const title = document.getElementById("sTitle").value.trim();
-      const category = document.getElementById("sCat").value;
       const usdPrice = Number(document.getElementById("sUsd").value);
-      const countryCode = document.getElementById("sCountry").value;
-      const country = getCountryNameByCode(countryCode);
+      if (!title || !usdPrice) return;
+      const country = getCountryNameByCode(document.getElementById("sCountry").value);
       const city = document.getElementById("sCity").value.trim();
-      const location = city ? `${city}, ${country}` : country;
-      const shippingScope = document.getElementById("sShipScope").value || "Local Pickup";
-      const rawShipFee = Number(document.getElementById("sShipFeeUsd").value || 0);
-      const shippingFeeUsd = Number.isFinite(rawShipFee) && rawShipFee >= 0 ? rawShipFee : 0;
-      const rawStock = parseInt(document.getElementById("sStock").value || "10", 10);
-      const stock = Number.isFinite(rawStock) && rawStock >= 0 ? rawStock : 10;
-      const desc = document.getElementById("sDesc").value.trim();
-
-      if (!title || !Number.isFinite(usdPrice) || usdPrice <= 0) {
-        alert("Please enter a valid product title and USD price.");
-        return;
-      }
-
-      const fallback = photoFallback(title.slice(0, 22), "#065f46", "#0f172a");
-      const item = {
-        id: editingId || ("p_" + Date.now()),
-        title,
-        usdPrice,
-        category,
-        seller: user.handle,
-        country,
-        city,
-        location,
-        shippingScope,
-        shippingFeeUsd,
-        stock,
-        desc,
-        image: pendingPhoto || fallback,
-        fallback
-      };
-
-      const btn = document.getElementById("saveBtn");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      try {
-        if (editingId) {
-          products = products.map(p => (p.id === editingId ? item : p));
-          await fetch("/api/products", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(item)
-          });
-        } else {
-          products.unshift(item);
-          await fetch("/api/products", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(item)
-          });
-        }
-        persist();
-        renderProducts();
-        renderSellerHub();
-        closeModal("sellerModal");
-      } catch (_) {
-        setSyncNotice("Saved locally; network sync will retry on refresh.");
-        persist();
-        renderProducts();
-        renderSellerHub();
-        closeModal("sellerModal");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = editingId ? "Save Changes" : "Publish Listing";
-      }
+      const item = { id: editingId || ("p_" + Date.now()), title, usdPrice, category: document.getElementById("sCat").value, seller: user.handle, country, city, location: city ? `${city}, ${country}` : country, shippingScope: document.getElementById("sShipScope").value, shippingFeeUsd: Number(document.getElementById("sShipFeeUsd").value || 0), stock: Number(document.getElementById("sStock").value || 10), desc: document.getElementById("sDesc").value.trim(), image: pendingPhoto || photoFallback(title.slice(0, 20), "#065f46", "#0f172a") };
+      products = editingId ? products.map(p => p.id === editingId ? item : p) : [item, ...products];
+      persist(); renderProducts(); renderSellerHub(); closeModal("sellerModal");
+      await fetch("/api/products", { method: editingId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }).catch(() => {});
     }
 
-    function addToCart(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod) return;
-      const maxStock = Number.isFinite(Number(prod.stock)) ? Number(prod.stock) : 10;
-      if (maxStock <= 0) return;
-      const existing = cart.find(c => c.id === id);
-      const nextQty = (existing ? existing.qty : 0) + 1;
-      if (nextQty > maxStock) {
-        alert(`Only ${maxStock} available in stock.`);
-        return;
-      }
-      if (existing) existing.qty = nextQty;
-      else {
-        cart.push({
-          id: prod.id,
-          title: prod.title,
-          usdPrice: prod.usdPrice,
-          shippingScope: prod.shippingScope || "Local Pickup",
-          shippingFeeUsd: Number(prod.shippingFeeUsd || 0),
-          seller: prod.seller,
-          qty: 1
-        });
-      }
-      persist();
-      updateHeader();
-    }
-
-    function openCartModal() {
-      applySavedBuyerProfileToCart();
-      renderCart();
-      openModal("cartModal");
-    }
-
-    function calcCartTotals() {
-      let itemsUsd = 0;
-      let shipUsd = 0;
-      for (const c of cart) {
-        itemsUsd += Number(c.usdPrice || 0) * c.qty;
-        shipUsd += Number(c.shippingFeeUsd || 0) * c.qty;
-      }
-      return { itemsUsd, shipUsd, totalUsd: itemsUsd + shipUsd };
-    }
-
+    function addToCart(id) { const p = products.find(x => x.id === id); if (!p) return; const ex = cart.find(c => c.id === id); if (ex) ex.qty++; else cart.push({ id: p.id, title: p.title, usdPrice: p.usdPrice, shippingScope: p.shippingScope || "Local Pickup", shippingFeeUsd: Number(p.shippingFeeUsd || 0), seller: p.seller, qty: 1 }); persist(); updateHeader(); }
+    function openCartModal() { applySavedBuyerProfileToCart(); renderCart(); openModal("cartModal"); }
+    function calcCartTotals() { let itemsUsd = 0, shipUsd = 0; for (const c of cart) { itemsUsd += Number(c.usdPrice || 0) * c.qty; shipUsd += Number(c.shippingFeeUsd || 0) * c.qty; } return { itemsUsd, shipUsd, totalUsd: itemsUsd + shipUsd }; }
     function renderCart() {
       const box = document.getElementById("cartItems");
-      if (!cart.length) {
-        box.innerHTML = `<p class="text-slate-400">Your escrow cart is empty.</p>`;
-        document.getElementById("cartShipSummary").textContent = "Shipping: $0.00 USD";
-        document.getElementById("cartPi").textContent = "0.0000000 π";
-        document.getElementById("cartUsd").textContent = "$0.00 USD";
-        return;
-      }
-      box.innerHTML = cart.map((c, idx) => {
-        const fee = Number(c.shippingFeeUsd || 0);
-        const shipNote = fee > 0 ? `+ $${fee.toFixed(2)} ${esc(c.shippingScope || "Shipping")}` : esc(c.shippingScope || "Local Pickup");
-        return `
-          <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-            <div>
-              <div class="font-bold">${esc(c.title)}</div>
-              <div class="text-slate-400">${c.qty} × $${Number(c.usdPrice).toFixed(2)} (${esc(c.seller)})</div>
-              <div class="text-[11px] text-sky-300">🚚 ${shipNote}</div>
-            </div>
-            <button type="button" onclick="removeCart(${idx})" class="text-rose-300 text-xs">Remove</button>
-          </div>
-        `;
-      }).join("");
+      if (!cart.length) { box.innerHTML = `<p class="text-slate-400">Your escrow cart is empty.</p>`; document.getElementById("cartPi").textContent = "0.0000000 π"; document.getElementById("cartUsd").textContent = "$0.00 USD"; return; }
+      box.innerHTML = cart.map((c, i) => `<div class="flex justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"><div><div class="font-bold">${esc(c.title)}</div><div class="text-slate-400">${c.qty} × $${Number(c.usdPrice).toFixed(2)}</div></div><button type="button" onclick="removeCart(${i})" class="text-rose-300 text-xs">Remove</button></div>`).join("");
       const { shipUsd, totalUsd } = calcCartTotals();
-      const totalPi = toPiFromUsd(totalUsd);
       document.getElementById("cartShipSummary").textContent = `Shipping: $${shipUsd.toFixed(2)} USD`;
-      document.getElementById("cartPi").textContent = fmtPi(totalPi);
+      document.getElementById("cartPi").textContent = fmtPi(toPiFromUsd(totalUsd));
       document.getElementById("cartUsd").textContent = `$${totalUsd.toFixed(2)} USD`;
     }
-
-    function removeCart(idx) {
-      cart.splice(idx, 1);
-      persist();
-      updateHeader();
-      renderCart();
-    }
+    function removeCart(i) { cart.splice(i, 1); persist(); updateHeader(); renderCart(); }
 
     async function payWithPi() {
       const st = document.getElementById("payStatus");
-      if (!cart.length) { st.textContent = "Add at least one item to your cart first."; return; }
-      const ack = document.getElementById("legalAckCheckbox");
-      if (ack && !ack.checked) {
-        st.textContent = "Please acknowledge the Terms & Conditions, Privacy Policy, and Escrow Rules before paying.";
-        return;
-      }
+      if (!cart.length) { st.textContent = "Cart is empty."; return; }
+      if (!document.getElementById("legalAckCheckbox")?.checked) { st.textContent = "Acknowledge the terms first."; return; }
+      if (!piReady && !(await signInPi("cart"))) return;
       const { shipUsd, totalUsd } = calcCartTotals();
       const amountPi = toPiFromUsd(totalUsd);
-      if (amountPi <= 0) { st.textContent = "Invalid Pi amount."; return; }
-
-      if (!piReady) {
-        const ok = await signInPi("cart");
-        if (!ok) return;
-      }
-
-      const buyer = {
-        name: document.getElementById("buyerName").value.trim(),
-        phone: document.getElementById("buyerPhone").value.trim(),
-        address: document.getElementById("buyerAddress").value.trim(),
-        notes: document.getElementById("buyerNotes").value.trim()
-      };
-
-      st.textContent = "Opening Pi Wallet...";
-      try {
-        window.Pi.createPayment(
-          {
-            amount: amountPi,
-            memo: "MM MARKET (Nkuruziza Moses)",
-            metadata: {
-              items: cart.map(c => ({ id: c.id, title: c.title, qty: c.qty, shippingScope: c.shippingScope, shippingFeeUsd: c.shippingFeeUsd, utilityMeta: c.utilityMeta || null })),
-              shippingUsd: shipUsd,
-              buyer,
-              legalAck: { accepted: true, acceptedAt: new Date().toISOString(), operator: "@omer25091" }
-            }
-          },
-          {
-            onReadyForServerApproval: async paymentId => {
-              st.textContent = "Approving payment on server...";
-              const r = await fetch("/api/pi/approve", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId })
-              });
-              if (!r.ok) {
-                const errTxt = await r.text();
-                st.textContent = `Approval error (${r.status}): ${errTxt}`;
-              }
-            },
-            onReadyForServerCompletion: async (paymentId, txid) => {
-              st.textContent = "Completing Mainnet escrow...";
-              await fetch("/api/pi/complete", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ paymentId, txid })
-              });
-              orders.unshift({
-                id: paymentId,
-                txid,
-                status: "Escrow Held",
-                amountPi,
-                shippingUsd: shipUsd,
-                totalUsd,
-                items: [...cart],
-                buyer,
-                legalAck: { accepted: true, acceptedAt: new Date().toISOString(), operator: "@omer25091" },
-                createdAt: new Date().toISOString()
-              });
-              cart = [];
-              persist();
-              updateHeader();
-              renderCart();
-              st.textContent = "Escrow payment completed! Receipt saved in Orders.";
-            },
-            onCancel: () => { st.textContent = "Payment cancelled."; },
-            onError: err => { st.textContent = err?.message || "Pi payment error."; }
-          }
-        );
-      } catch (e) {
-        st.textContent = e?.message || "Could not start Pi payment.";
-      }
-    }
-
-    function confirmOrderReceipt(orderId) {
-      orders = orders.map(o => o.id === orderId ? { ...o, status: "Completed (Receipt Confirmed)", confirmedAt: new Date().toISOString() } : o);
-      persist();
-      openOrdersModal();
-    }
-
-    function buildReceiptLines(o) {
-      const sellers = [...new Set((o.items || []).map(i => i.seller).filter(Boolean))].join(", ") || "@omer25091";
-      return [
-        "MM MARKET — ESCROW RECEIPT",
-        `Order ID: ${o.id}`,
-        `TXID: ${o.txid || o.id}`,
-        `Status: ${o.status || "Escrow Held"}`,
-        `Operator / Seller(s): ${sellers}`,
-        `Total: ${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)} USD)`,
-        `Shipping: $${Number(o.shippingUsd || 0).toFixed(2)} USD`,
-        `Buyer: ${o.buyer?.name || "-"} (${o.buyer?.phone || "-"})`,
-        `Address: ${o.buyer?.address || "-"}`,
-        `Delivery Notes: ${o.buyer?.notes || "-"}`,
-        `Legal Ack: ${o.legalAck?.accepted ? "Accepted" : "Not recorded"}`,
-        `Date: ${new Date(o.createdAt).toLocaleString()}`
-      ].join("\n");
-    }
-
-    function openPrintReceipt(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      const sellers = [...new Set((o.items || []).map(i => i.seller).filter(Boolean))].join(", ") || "@omer25091";
-      const itemsHtml = (o.items || []).map(i =>
-        `<div class="flex justify-between border-b border-slate-800/70 pb-1"><span>${esc(i.title)} ×${i.qty}</span><span class="font-mono">$${(Number(i.usdPrice || 0) * i.qty).toFixed(2)}</span></div>`
-      ).join("") || `<div class="text-slate-400">Marketplace Order</div>`;
-
-      document.getElementById("receiptPrintBody").innerHTML = `
-        <div class="grid grid-cols-2 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-          <div><span class="text-slate-400">Order ID:</span><div class="font-mono break-all">${esc(o.id)}</div></div>
-          <div><span class="text-slate-400">Status:</span><div class="font-bold text-emerald-300">${esc(o.status || "Escrow Held")}</div></div>
-          <div class="col-span-2"><span class="text-slate-400">TXID:</span><div class="font-mono break-all">${esc(o.txid || o.id)}</div></div>
-          <div><span class="text-slate-400">Seller(s):</span><div>${esc(sellers)}</div></div>
-          <div><span class="text-slate-400">Date:</span><div>${esc(new Date(o.createdAt).toLocaleString())}</div></div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="font-bold text-slate-200">Items</div>
-          ${itemsHtml}
-        </div>
-        <div class="space-y-1 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
-          <div class="flex justify-between"><span>Shipping</span><span>$${Number(o.shippingUsd || 0).toFixed(2)} USD</span></div>
-          <div class="flex justify-between font-extrabold text-amber-300"><span>Total Paid</span><span class="font-mono">${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)})</span></div>
-        </div>
-        <div class="space-y-1 text-slate-300">
-          <div><strong class="text-slate-400">Buyer:</strong> ${esc(o.buyer?.name || "-")} • ${esc(o.buyer?.phone || "-")}</div>
-          <div><strong class="text-slate-400">Address:</strong> ${esc(o.buyer?.address || "-")}</div>
-          <div><strong class="text-slate-400">Delivery Notes:</strong> ${esc(o.buyer?.notes || "-")}</div>
-          <div><strong class="text-slate-400">Legal Ack:</strong> ${o.legalAck?.accepted ? "Accepted" : "Not recorded"}</div>
-        </div>
-      `;
-      openModal("receiptPrintModal");
-    }
-
-    function copyOrderReceipt(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      navigator.clipboard?.writeText(buildReceiptLines(o)).catch(() => {});
-      alert("Receipt copied to clipboard.");
+      window.Pi.createPayment({ amount: amountPi, memo: "MM MARKET", metadata: { items: cart } }, {
+        onReadyForServerApproval: paymentId => fetch("/api/pi/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId }) }),
+        onReadyForServerCompletion: async (paymentId, txid) => {
+          await fetch("/api/pi/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId, txid }) });
+          orders.unshift({ id: paymentId, txid, status: "Escrow Held", amountPi, shippingUsd: shipUsd, totalUsd, items: [...cart], buyer: { name: document.getElementById("buyerName").value, phone: document.getElementById("buyerPhone").value, address: document.getElementById("buyerAddress").value, notes: document.getElementById("buyerNotes").value }, createdAt: new Date().toISOString() });
+          cart = []; persist(); updateHeader(); renderCart(); st.textContent = "Escrow completed!";
+        },
+        onCancel: () => { st.textContent = "Cancelled."; },
+        onError: err => { st.textContent = err?.message || "Payment error."; }
+      });
     }
 
     function openOrdersModal() {
       const box = document.getElementById("ordersList");
-      box.innerHTML = orders.length
-        ? orders.map(o => {
-            const status = o.status || "Escrow Held";
-            const done = status.startsWith("Completed");
-            const itemNames = (o.items || []).map(i => `${esc(i.title)} ×${i.qty}`).join(", ");
-            return `
-              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                <div class="flex justify-between items-center font-bold">
-                  <span class="text-emerald-300">${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)})</span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] ${done ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}">${esc(status)}</span>
-                </div>
-                <div class="text-slate-300">${itemNames || "Marketplace Order"}</div>
-                <div class="text-[11px] text-sky-300">Shipping: $${Number(o.shippingUsd || 0).toFixed(2)} USD • ${new Date(o.createdAt).toLocaleDateString()}</div>
-                ${o.buyer?.notes ? `<div class="text-[11px] text-amber-200/90">📝 Notes: ${esc(o.buyer.notes)}</div>` : ""}
-                <div class="text-[11px] text-slate-400 break-all">TXID: ${esc(o.txid || o.id)}</div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                  ${!done ? `<button type="button" onclick="confirmOrderReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold text-[11px]">Confirm Receipt</button>` : ""}
-                  <button type="button" onclick="openPrintReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold text-[11px]">Print / PDF</button>
-                  <button type="button" onclick="copyOrderReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">Copy Receipt</button>
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<p class="text-slate-400">No completed escrow orders yet.</p>`;
+      box.innerHTML = orders.length ? orders.map(o => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1"><div class="flex justify-between font-bold text-emerald-300"><span>${fmtPi(o.amountPi)} ($${Number(o.totalUsd).toFixed(2)})</span><span>${esc(o.status)}</span></div><div class="text-[11px] text-slate-400 break-all">TXID: ${esc(o.txid || o.id)}</div><button type="button" onclick="openPrintReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px]">Print / PDF</button></div>`).join("") : `<p class="text-slate-400">No orders yet.</p>`;
       openModal("ordersModal");
     }
 
-    function updateMap() {
-      const q = document.getElementById("mapInput").value.trim() || "Solwezi, Zambia";
-      document.getElementById("mapFrame").src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;
+    function openPrintReceipt(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("receiptPrintBody").innerHTML = `<div><strong>Order:</strong> ${esc(o.id)}</div><div><strong>Status:</strong> ${esc(o.status)}</div><div><strong>Total:</strong> ${fmtPi(o.amountPi)} ($${Number(o.totalUsd).toFixed(2)})</div><div><strong>Buyer:</strong> ${esc(o.buyer?.name || "-")}</div>`;
+      openModal("receiptPrintModal");
     }
 
-    function openLegal(type) {
-      const titles = {
-        privacy: "Privacy Policy — MM MARKET",
-        terms: "Terms & Conditions — MM MARKET",
-        escrow: "Escrow & Payment Rules — MM MARKET",
-        livestock: "Livestock & Trade Compliance — MM MARKET",
-        disputes: "Disputes, Receipts & Liability — MM MARKET"
-      };
-      document.getElementById("legalTitle").textContent = titles[type] || "Legal — MM MARKET";
-
-      const headerMeta = `<p><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Operator:</strong> Nkuruziza Moses Omer (@omer25091) &nbsp;|&nbsp; <strong>Location:</strong> Solwezi, Zambia</p>`;
-
-      const bodies = {
-        privacy: `${headerMeta}
-          <h4 class="font-bold text-emerald-300">1. Information We Collect</h4>
-          <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Account &amp; Identity:</strong> Pi username/handle (via Pi SDK), email address (for Email Alerts), and selected country/region.</li>
-            <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, utility request metadata, totals, and TXID references.</li>
-            <li><strong>Seller Listings, Feed &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, community stories/posts/comments/messages, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
-          </ul>
-          <h4 class="font-bold text-emerald-300">2. Wallet Safety &amp; Cloudflare KV</h4>
-          <p>MM MARKET <strong>never requests, collects, or stores</strong> Pi Wallet passphrases or private keys. Listings sync via Cloudflare KV and Worker APIs; third-party embeds (such as Google Maps) follow their own privacy policies.</p>
-          <h4 class="font-bold text-emerald-300">3. User Rights</h4>
-          <p>You may edit or delete your own listings, sign out, clear local browser data, or request removal of alert emails referencing <strong>@omer25091</strong>.</p>`,
-
-        terms: `${headerMeta}
-          <h4 class="font-bold text-emerald-300">1. Acceptance &amp; Scope</h4>
-          <p>Using MM MARKET constitutes acceptance of these Terms &amp; Conditions and applicable consumer, cross-border, telecom/utility, and agricultural/livestock laws.</p>
-          <h4 class="font-bold text-emerald-300">2. Listings, Pricing &amp; AI</h4>
-          <p>Sellers must provide accurate USD pricing, true stock counts, and lawful ownership. MM AI is informational only; verify prices, stock, and legal requirements before paying.</p>
-          <h4 class="font-bold text-emerald-300">3. Governing Law</h4>
-          <p>Subject to mandatory local consumer protections, these terms align with laws applicable in <strong>Zambia</strong>.</p>`,
-
-        escrow: `${headerMeta}
-          <h4 class="font-bold text-sky-300">1. Pi Mainnet Escrow Workflow</h4>
-          <p>Payments are initiated through the official Pi Network SDK and approved/completed via server endpoints. Funds remain in escrow workflow until delivery or utility verification steps are completed.</p>
-          <h4 class="font-bold text-sky-300">2. Rate Mode, Utilities &amp; Shipping</h4>
-          <p>Pi totals derive from the selected rate mode (GCV Consensus or Market/Custom override) plus any declared shipping fees. Buyers should verify account/meter numbers and TXIDs independently.</p>`,
-
-        livestock: `${headerMeta}
-          <h4 class="font-bold text-violet-300">1. Veterinary &amp; Movement Compliance</h4>
-          <p>Sellers listing cattle or other livestock are solely responsible for health certifications, vaccination/veterinary rules, district or cross-border movement permits, and biosecurity controls.</p>
-          <h4 class="font-bold text-violet-300">2. Weight, Condition &amp; Biosecurity</h4>
-          <p>Disclose accurate age, weight estimates, feed/treatment history, and pickup or transport conditions before escrow payment.</p>`,
-
-        disputes: `${headerMeta}
-          <h4 class="font-bold text-rose-300">1. Resolution Order</h4>
-          <p>Parties should first resolve discrepancies in good faith using Order Notes, TXIDs, stock records, and printable/PDF receipts before confirming final receipt.</p>
-          <h4 class="font-bold text-rose-300">2. Limitation of Liability</h4>
-          <p>To the maximum extent permitted by law, the platform is provided "as is" without warranties of uninterrupted network availability or third-party carrier performance.</p>`
-      };
-
-      document.getElementById("legalBody").innerHTML = bodies[type] || bodies.terms;
-      openModal("legalModal");
-    }
-
-    function handleRateMode() {
-      rateMode = document.getElementById("rateMode").value;
-      localStorage.setItem("mm_rate_mode_v11", rateMode);
-      if (rateMode === "gcv") {
-        rateUsd = GCV_RATE;
-      } else {
-        const custom = Number(document.getElementById("customRateInput").value);
-        rateUsd = custom > 0 ? custom : DEFAULT_MARKET_RATE;
-      }
-      localStorage.setItem("mm_rate_v11", String(rateUsd));
-      updateRateBadge();
-      renderProducts();
-      updateUtilCalc();
-      convertFxFromPi();
-    }
-
-    function applyCustomRate() {
-      const val = Number(document.getElementById("customRateInput").value);
-      if (!Number.isFinite(val) || val <= 0) return;
-      rateMode = "market";
-      document.getElementById("rateMode").value = "market";
-      rateUsd = val;
-      localStorage.setItem("mm_rate_mode_v11", rateMode);
-      localStorage.setItem("mm_rate_v11", String(rateUsd));
-      updateRateBadge();
-      renderProducts();
-      updateUtilCalc();
-      convertFxFromPi();
-    }
-
-    function updateRateBadge() {
-      const badge = document.getElementById("rateBadge");
-      if (badge) badge.textContent = `1 π = $${rateUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })} USD`;
-    }
-
-    function updateHeader() {
-      const uBadge = document.getElementById("userBadge");
-      if (uBadge) uBadge.textContent = user ? user.handle : "Guest";
-      const cCount = document.getElementById("cartCount");
-      if (cCount) cCount.textContent = String(cart.reduce((s, c) => s + c.qty, 0));
-      const oCount = document.getElementById("ordersCount");
-      if (oCount) oCount.textContent = String(orders.length);
-      const dOrders = document.getElementById("dashOrdersCount");
-      if (dOrders) dOrders.textContent = String(orders.length);
-    }
+    function updateMap() { const q = document.getElementById("mapInput").value.trim() || "Solwezi, Zambia"; document.getElementById("mapFrame").src = `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`; }
+    function openLegal(type) { document.getElementById("legalTitle").textContent = type.toUpperCase() + " — MM MARKET"; document.getElementById("legalBody").innerHTML = `<p>MM MARKET (@omer25091) — Pi Mainnet Escrow policy for <strong>${esc(type)}</strong>.</p>`; openModal("legalModal"); }
+    function handleRateMode() { rateMode = document.getElementById("rateMode").value; rateUsd = rateMode === "gcv" ? GCV_RATE : (Number(document.getElementById("customRateInput").value) || DEFAULT_MARKET_RATE); localStorage.setItem("mm_rate_mode_v11", rateMode); localStorage.setItem("mm_rate_v11", String(rateUsd)); updateRateBadge(); renderProducts(); }
+    function applyCustomRate() { const v = Number(document.getElementById("customRateInput").value); if (v > 0) { rateMode = "market"; rateUsd = v; localStorage.setItem("mm_rate_v11", String(rateUsd)); updateRateBadge(); renderProducts(); } }
+    function updateRateBadge() { document.getElementById("rateBadge").textContent = `1 π = $${rateUsd} USD`; }
+    function updateHeader() { document.getElementById("userBadge").textContent = user ? user.handle : "Guest"; document.getElementById("cartCount").textContent = String(cart.reduce((s, c) => s + c.qty, 0)); document.getElementById("ordersCount").textContent = String(orders.length); document.getElementById("dashOrdersCount").textContent = String(orders.length); }
 
     (function boot() {
-      initPi();
-      initSelectors();
-      applySavedBuyerProfileToCart();
+      initPi(); initSelectors(); applySavedBuyerProfileToCart();
       document.getElementById("rateMode").value = rateMode;
-      if (rateMode === "market" && rateUsd !== DEFAULT_MARKET_RATE) {
-        document.getElementById("customRateInput").value = rateUsd;
-      }
-      updateRateBadge();
-      updateHeader();
-      updateSocialBadges();
-      if (localStorage.getItem("mm_welcome_v11") === "1") {
-        document.getElementById("welcomeBanner")?.classList.add("hidden");
-      }
+      updateRateBadge(); updateHeader(); updateSocialBadges();
+      if (localStorage.getItem("mm_welcome_v11") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
       if (user) closeGate();
-      renderProducts();
-      loadServerProducts();
+      renderProducts(); loadServerProducts();
+      registerCurrentUserSocial(); syncSocialFromServer();
+      setInterval(syncSocialFromServer, 8000);
     })();
   </script>
 </body>
