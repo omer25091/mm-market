@@ -17,14 +17,14 @@
     .card { background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(148, 163, 184, 0.16); transition: transform 0.18s ease, border-color 0.18s ease; }
     .card:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.55); }
     @media print {
-      body { background: #ffffff !important; color: #0f172a !important; }
-      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, #aiModal, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; padding-bottom: 0 !important; }
+      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, #aiModal, #legalBottomBar, .no-print { display: none !important; }
       #receiptPrintModal { position: static !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
       #receiptPrintSheet { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; max-width: 100% !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-20">
 
   <!-- Entry Sign-In Gate -->
   <div id="gateScreen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
@@ -111,11 +111,70 @@
   <!-- Main -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
 
+    <!-- Dashboard Quick Sections -->
+    <section class="panel rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="tab-home" type="button" onclick="switchDashboardTab('home')" class="dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">🏠 Home</button>
+        <button id="tab-wallet" type="button" onclick="switchDashboardTab('wallet')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👛 Wallet</button>
+        <button id="tab-orders" type="button" onclick="switchDashboardTab('orders')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">📦 Orders (<span id="dashOrdersCount">0</span>)</button>
+        <button id="tab-seller" type="button" onclick="switchDashboardTab('seller')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">🏷️ Seller</button>
+        <button id="tab-profile" type="button" onclick="switchDashboardTab('profile')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👤 Buyer Profile</button>
+      </div>
+      <span id="dashActiveLabel" class="text-[11px] text-emerald-300 font-semibold px-2">Active: Home</span>
+    </section>
+
+    <!-- Dashboard Panels (Wallet, Seller Hub, Buyer Profile) -->
+    <section id="dashWalletPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-amber-400/30">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-extrabold text-base text-amber-300">Pi Wallet & Escrow Overview</h3>
+        <button type="button" onclick="signInPi('gate')" class="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">Connect / Refresh Pi</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-400">Active Rate</div>
+          <div id="walletRateText" class="font-mono font-extrabold text-emerald-300 mt-1">1 π = $0.0569 USD</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-400">Escrow Cart Value</div>
+          <div id="walletCartText" class="font-mono font-extrabold text-amber-300 mt-1">0.0000000 π</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div class="text-slate-400">Connection Mode</div>
+          <div id="walletConnText" class="font-extrabold text-sky-300 mt-1">Checking...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashSellerPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-emerald-400/30">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-base text-emerald-300">Seller Hub</h3>
+          <p class="text-xs text-slate-400">Manage your listings, stock, shipping fees, and livestock pricing.</p>
+        </div>
+        <button type="button" onclick="openSellerModal(null)" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">+ New Listing</button>
+      </div>
+      <div id="sellerMyListings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+    </section>
+
+    <section id="dashProfilePanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-sky-400/30">
+      <h3 class="font-extrabold text-base text-sky-300">Buyer Profile & Default Delivery Details</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <input id="profName" type="text" placeholder="Full Legal Name" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="profPhone" type="tel" placeholder="Phone / WhatsApp" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="profAddress" type="text" placeholder="Delivery Address, City & Country" class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <textarea id="profNotes" rows="2" placeholder="Default Order Notes (gate code, truck stop, call on arrival)" class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></textarea>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="saveBuyerProfile()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">Save Profile</button>
+        <span id="profStatus" class="text-xs text-emerald-300"></span>
+      </div>
+    </section>
+
     <!-- Sync Notice -->
     <div id="syncNotice" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200"></div>
 
     <!-- Welcome Banner -->
-    <section id="welcomeBanner" class="panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <section id="welcomeBanner" class="home-section panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
@@ -128,7 +187,7 @@
     </section>
 
     <!-- Search & Filters -->
-    <section class="panel rounded-2xl p-4 space-y-3">
+    <section class="home-section panel rounded-2xl p-4 space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <input id="searchInput" oninput="renderProducts()" type="search" placeholder="Search products, sellers, cities..." class="lg:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
         <select id="categorySelect" onchange="syncCategory()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select>
@@ -150,7 +209,7 @@
     </section>
 
     <!-- Listings -->
-    <section>
+    <section class="home-section">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-lg font-extrabold">Marketplace Listings</h2>
         <span id="countBadge" class="text-xs text-slate-400"></span>
@@ -171,6 +230,32 @@
       </div>
     </div>
   </footer>
+
+  <!-- Legal Sticky Bottom Bar (Mobile / Pi Browser) -->
+  <nav id="legalBottomBar" class="no-print fixed bottom-0 inset-x-0 z-40 panel border-t border-emerald-500/30 bg-slate-950/95">
+    <div class="max-w-7xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-[11px]">
+      <button type="button" onclick="openLegal('privacy')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-300 font-semibold">
+        <span>🛡️</span>
+        <span>Privacy</span>
+      </button>
+      <button type="button" onclick="openLegal('terms')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-300 font-semibold">
+        <span>📜</span>
+        <span>Terms</span>
+      </button>
+      <button type="button" onclick="openLegal('escrow')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-sky-300 font-semibold">
+        <span>🔒</span>
+        <span>Escrow</span>
+      </button>
+      <button type="button" onclick="openLegal('livestock')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-violet-300 font-semibold">
+        <span>🐄</span>
+        <span>Livestock Law</span>
+      </button>
+      <button type="button" onclick="openLegal('disputes')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-rose-300 font-semibold">
+        <span>⚖️</span>
+        <span>Disputes</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Conversational Multilingual MM AI Modal -->
   <div id="aiModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
@@ -279,6 +364,19 @@
           <div id="cartUsd" class="text-xs text-slate-400">$0.00 USD</div>
         </div>
       </div>
+
+      <label class="flex items-start gap-2.5 text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 cursor-pointer">
+        <input id="legalAckCheckbox" type="checkbox" class="mt-0.5 rounded border-slate-600 text-emerald-400 focus:ring-emerald-400" />
+        <span>
+          I acknowledge the
+          <button type="button" onclick="openLegal('terms')" class="underline text-emerald-300 hover:text-emerald-200">Terms &amp; Conditions</button>,
+          <button type="button" onclick="openLegal('privacy')" class="underline text-emerald-300 hover:text-emerald-200">Privacy Policy</button>,
+          and
+          <button type="button" onclick="openLegal('escrow')" class="underline text-sky-300 hover:text-sky-200">Escrow Rules</button>
+          for MM MARKET (@omer25091).
+        </span>
+      </label>
+
       <p id="payStatus" class="text-xs text-slate-300 break-words"></p>
       <button type="button" onclick="payWithPi()" class="w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-sm">Confirm & Pay with Pi</button>
     </div>
@@ -635,6 +733,109 @@
 
       aiMessages.push({ role: "assistant", text: reply });
       renderAiChat();
+    }
+
+    function switchDashboardTab(tab) {
+      const homeSections = document.querySelectorAll(".home-section");
+      const walletPanel = document.getElementById("dashWalletPanel");
+      const sellerPanel = document.getElementById("dashSellerPanel");
+      const profilePanel = document.getElementById("dashProfilePanel");
+
+      walletPanel?.classList.add("hidden");
+      sellerPanel?.classList.add("hidden");
+      profilePanel?.classList.add("hidden");
+
+      document.querySelectorAll(".dash-tab").forEach(btn => {
+        btn.className = "dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold";
+      });
+      const activeBtn = document.getElementById("tab-" + tab);
+      if (activeBtn) activeBtn.className = "dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold";
+
+      const labelMap = {
+        home: "Active: Home",
+        wallet: "Active: Wallet",
+        orders: "Active: Orders",
+        seller: "Active: Seller",
+        profile: "Active: Buyer Profile"
+      };
+      const lbl = document.getElementById("dashActiveLabel");
+      if (lbl) lbl.textContent = labelMap[tab] || "Active: Home";
+
+      if (tab === "orders") {
+        homeSections.forEach(s => s.classList.remove("hidden"));
+        openOrdersModal();
+        return;
+      }
+
+      homeSections.forEach(s => s.classList.toggle("hidden", tab !== "home"));
+
+      if (tab === "wallet") {
+        walletPanel?.classList.remove("hidden");
+        const { totalUsd } = calcCartTotals();
+        document.getElementById("walletRateText").textContent = `1 π = $${rateUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })} USD`;
+        document.getElementById("walletCartText").textContent = fmtPi(toPiFromUsd(totalUsd));
+        document.getElementById("walletConnText").textContent = piReady ? `Pi Browser (${user?.handle || "Connected"})` : (user?.handle || "Guest");
+      } else if (tab === "seller") {
+        sellerPanel?.classList.remove("hidden");
+        renderSellerHub();
+      } else if (tab === "profile") {
+        profilePanel?.classList.remove("hidden");
+        loadBuyerProfileInputs();
+      }
+    }
+
+    function renderSellerHub() {
+      const box = document.getElementById("sellerMyListings");
+      if (!box) return;
+      const mine = products.filter(p => canManage(p));
+      if (!mine.length) {
+        box.innerHTML = `<p class="text-slate-400 col-span-full">No listings under your account yet. Sign in with Pi/Email or click <strong>+ New Listing</strong>.</p>`;
+        return;
+      }
+      box.innerHTML = mine.map(p => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-white">${esc(p.title)}</div>
+            <div class="text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} • Stock: ${Number(p.stock ?? 0)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="editById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs">Edit</button>
+            <button type="button" onclick="deleteById('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadBuyerProfileInputs() {
+      const saved = JSON.parse(localStorage.getItem("mm_buyer_profile_v11") || "{}");
+      document.getElementById("profName").value = saved.name || document.getElementById("buyerName")?.value || "";
+      document.getElementById("profPhone").value = saved.phone || document.getElementById("buyerPhone")?.value || "";
+      document.getElementById("profAddress").value = saved.address || document.getElementById("buyerAddress")?.value || "";
+      document.getElementById("profNotes").value = saved.notes || document.getElementById("buyerNotes")?.value || "";
+    }
+
+    function applySavedBuyerProfileToCart() {
+      const saved = JSON.parse(localStorage.getItem("mm_buyer_profile_v11") || "{}");
+      if (saved.name && !document.getElementById("buyerName").value) document.getElementById("buyerName").value = saved.name;
+      if (saved.phone && !document.getElementById("buyerPhone").value) document.getElementById("buyerPhone").value = saved.phone;
+      if (saved.address && !document.getElementById("buyerAddress").value) document.getElementById("buyerAddress").value = saved.address;
+      if (saved.notes && !document.getElementById("buyerNotes").value) document.getElementById("buyerNotes").value = saved.notes;
+    }
+
+    function saveBuyerProfile() {
+      const profile = {
+        name: document.getElementById("profName").value.trim(),
+        phone: document.getElementById("profPhone").value.trim(),
+        address: document.getElementById("profAddress").value.trim(),
+        notes: document.getElementById("profNotes").value.trim()
+      };
+      localStorage.setItem("mm_buyer_profile_v11", JSON.stringify(profile));
+      document.getElementById("buyerName").value = profile.name;
+      document.getElementById("buyerPhone").value = profile.phone;
+      document.getElementById("buyerAddress").value = profile.address;
+      document.getElementById("buyerNotes").value = profile.notes;
+      const st = document.getElementById("profStatus");
+      if (st) st.textContent = "Saved! Will auto-fill in Escrow Cart.";
     }
 
     function photoFallback(label, c1, c2) {
@@ -1008,6 +1209,7 @@
       products = products.filter(p => p.id !== id);
       persist();
       renderProducts();
+      renderSellerHub();
       try {
         await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
       } catch (_) {}
@@ -1104,11 +1306,13 @@
         }
         persist();
         renderProducts();
+        renderSellerHub();
         closeModal("sellerModal");
       } catch (_) {
         setSyncNotice("Saved locally; network sync will retry on refresh.");
         persist();
         renderProducts();
+        renderSellerHub();
         closeModal("sellerModal");
       } finally {
         btn.disabled = false;
@@ -1144,6 +1348,7 @@
     }
 
     function openCartModal() {
+      applySavedBuyerProfileToCart();
       renderCart();
       openModal("cartModal");
     }
@@ -1198,6 +1403,11 @@
     async function payWithPi() {
       const st = document.getElementById("payStatus");
       if (!cart.length) { st.textContent = "Add at least one item to your cart first."; return; }
+      const ack = document.getElementById("legalAckCheckbox");
+      if (ack && !ack.checked) {
+        st.textContent = "Please acknowledge the Terms & Conditions, Privacy Policy, and Escrow Rules before paying.";
+        return;
+      }
       const { shipUsd, totalUsd } = calcCartTotals();
       const amountPi = toPiFromUsd(totalUsd);
       if (amountPi <= 0) { st.textContent = "Invalid Pi amount."; return; }
@@ -1223,7 +1433,8 @@
             metadata: {
               items: cart.map(c => ({ id: c.id, title: c.title, qty: c.qty, shippingScope: c.shippingScope, shippingFeeUsd: c.shippingFeeUsd })),
               shippingUsd: shipUsd,
-              buyer
+              buyer,
+              legalAck: { accepted: true, acceptedAt: new Date().toISOString(), operator: "@omer25091" }
             }
           },
           {
@@ -1255,6 +1466,7 @@
                 totalUsd,
                 items: [...cart],
                 buyer,
+                legalAck: { accepted: true, acceptedAt: new Date().toISOString(), operator: "@omer25091" },
                 createdAt: new Date().toISOString()
               });
               cart = [];
@@ -1291,6 +1503,7 @@
         `Buyer: ${o.buyer?.name || "-"} (${o.buyer?.phone || "-"})`,
         `Address: ${o.buyer?.address || "-"}`,
         `Delivery Notes: ${o.buyer?.notes || "-"}`,
+        `Legal Ack: ${o.legalAck?.accepted ? "Accepted" : "Not recorded"}`,
         `Date: ${new Date(o.createdAt).toLocaleString()}`
       ].join("\n");
     }
@@ -1323,6 +1536,7 @@
           <div><strong class="text-slate-400">Buyer:</strong> ${esc(o.buyer?.name || "-")} • ${esc(o.buyer?.phone || "-")}</div>
           <div><strong class="text-slate-400">Address:</strong> ${esc(o.buyer?.address || "-")}</div>
           <div><strong class="text-slate-400">Delivery Notes:</strong> ${esc(o.buyer?.notes || "-")}</div>
+          <div><strong class="text-slate-400">Legal Ack:</strong> ${o.legalAck?.accepted ? "Accepted" : "Not recorded"}</div>
         </div>
       `;
       openModal("receiptPrintModal");
@@ -1370,64 +1584,58 @@
     }
 
     function openLegal(type) {
-      const isPrivacy = type === "privacy";
-      document.getElementById("legalTitle").textContent = isPrivacy
-        ? "Privacy Policy — MM MARKET"
-        : "Terms & Conditions — MM MARKET";
+      const titles = {
+        privacy: "Privacy Policy — MM MARKET",
+        terms: "Terms & Conditions — MM MARKET",
+        escrow: "Escrow & Payment Rules — MM MARKET",
+        livestock: "Livestock & Trade Compliance — MM MARKET",
+        disputes: "Disputes, Receipts & Liability — MM MARKET"
+      };
+      document.getElementById("legalTitle").textContent = titles[type] || "Legal — MM MARKET";
 
-      document.getElementById("legalBody").innerHTML = isPrivacy ? `
-        <p><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Operator:</strong> Nkuruziza Moses Omer (@omer25091) &nbsp;|&nbsp; <strong>Location:</strong> Solwezi, Zambia</p>
+      const headerMeta = `<p><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Operator:</strong> Nkuruziza Moses Omer (@omer25091) &nbsp;|&nbsp; <strong>Location:</strong> Solwezi, Zambia</p>`;
 
-        <h4 class="font-bold text-emerald-300">1. Information We Collect</h4>
-        <ul class="list-disc pl-5 space-y-1">
-          <li><strong>Account &amp; Identity:</strong> Pi username/handle (when signing in via Pi SDK), email address (when subscribing to Email Alerts), and selected country/region.</li>
-          <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, order totals, and escrow payment/TXID references.</li>
-          <li><strong>Seller Listings:</strong> Product titles, categories, USD/Pi prices, stock counts, shipping scope/fees, city/country, and uploaded product photos.</li>
-          <li><strong>Technical &amp; AI Interaction Data:</strong> Browser storage (<code>localStorage</code>), language detection cues, and prompts sent to MM AI to generate contextual replies.</li>
-        </ul>
+      const bodies = {
+        privacy: `${headerMeta}
+          <h4 class="font-bold text-emerald-300">1. Information We Collect</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Account &amp; Identity:</strong> Pi username/handle (via Pi SDK), email address (for Email Alerts), and selected country/region.</li>
+            <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, totals, and TXID references.</li>
+            <li><strong>Seller Listings &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
+          </ul>
+          <h4 class="font-bold text-emerald-300">2. Wallet Safety &amp; Cloudflare KV</h4>
+          <p>MM MARKET <strong>never requests, collects, or stores</strong> Pi Wallet passphrases or private keys. Listings sync via Cloudflare KV and Worker APIs; third-party embeds (such as Google Maps) follow their own privacy policies.</p>
+          <h4 class="font-bold text-emerald-300">3. User Rights</h4>
+          <p>You may edit or delete your own listings, sign out, clear local browser data, or request removal of alert emails referencing <strong>@omer25091</strong>.</p>`,
 
-        <h4 class="font-bold text-emerald-300">2. How We Use Information</h4>
-        <ul class="list-disc pl-5 space-y-1">
-          <li>Publish and synchronize shared marketplace listings via Cloudflare KV and Worker APIs.</li>
-          <li>Coordinate Pi Mainnet escrow approval, completion, order receipts, and delivery fulfillment.</li>
-          <li>Send requested new-product email alerts with product images and links.</li>
-          <li>Provide multilingual conversational assistance in MM AI and localize currency/region displays.</li>
-        </ul>
+        terms: `${headerMeta}
+          <h4 class="font-bold text-emerald-300">1. Acceptance &amp; Scope</h4>
+          <p>Using MM MARKET constitutes acceptance of these Terms &amp; Conditions and applicable consumer, cross-border, and agricultural/livestock laws.</p>
+          <h4 class="font-bold text-emerald-300">2. Listings, Pricing &amp; AI</h4>
+          <p>Sellers must provide accurate USD pricing, true stock counts, and lawful ownership. MM AI is informational only; verify prices, stock, and legal requirements before paying.</p>
+          <h4 class="font-bold text-emerald-300">3. Governing Law</h4>
+          <p>Subject to mandatory local consumer protections, these terms align with laws applicable in <strong>Zambia</strong>.</p>`,
 
-        <h4 class="font-bold text-emerald-300">3. Storage, Security &amp; Pi Wallet Safety</h4>
-        <p>MM MARKET <strong>never requests, collects, or stores</strong> your Pi Wallet passphrase or private keys. Payments are initiated through the official Pi Network SDK and server endpoints. Listing data is stored in Cloudflare KV, and session preferences/cart/orders may also be cached locally on your device.</p>
+        escrow: `${headerMeta}
+          <h4 class="font-bold text-sky-300">1. Pi Mainnet Escrow Workflow</h4>
+          <p>Payments are initiated through the official Pi Network SDK and approved/completed via server endpoints. Funds remain in escrow workflow until delivery verification steps are completed.</p>
+          <h4 class="font-bold text-sky-300">2. Rate Mode &amp; Shipping</h4>
+          <p>Pi totals derive from the selected rate mode (GCV Consensus or Market/Custom override) plus any declared shipping fees. Buyers should record Order Notes and verify TXIDs independently.</p>`,
 
-        <h4 class="font-bold text-emerald-300">4. Third-Party Services</h4>
-        <p>The app integrates with Pi Network SDK/APIs, Cloudflare (Pages/Workers/KV), Google Maps embeds (for Delivery Zones), and optional AI endpoints. Those services operate under their own privacy terms.</p>
+        livestock: `${headerMeta}
+          <h4 class="font-bold text-violet-300">1. Veterinary &amp; Movement Compliance</h4>
+          <p>Sellers listing cattle or other livestock are solely responsible for health certifications, vaccination/veterinary rules, district or cross-border movement permits, and biosecurity controls.</p>
+          <h4 class="font-bold text-violet-300">2. Weight, Condition &amp; Biosecurity</h4>
+          <p>Disclose accurate age, weight estimates, feed/treatment history, and pickup or transport conditions before escrow payment.</p>`,
 
-        <h4 class="font-bold text-emerald-300">5. Retention, Your Rights &amp; Contact</h4>
-        <p>You may edit or delete listings you own, sign out, clear local browser data, or request removal of alert emails and order records. To exercise privacy rights or report an issue, contact the operator via the app's official channels referencing <strong>@omer25091 (MM MARKET)</strong>.</p>
-      ` : `
-        <p><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Operator:</strong> Nkuruziza Moses Omer (@omer25091) &nbsp;|&nbsp; <strong>Location:</strong> Solwezi, Zambia</p>
+        disputes: `${headerMeta}
+          <h4 class="font-bold text-rose-300">1. Resolution Order</h4>
+          <p>Parties should first resolve discrepancies in good faith using Order Notes, TXIDs, stock records, and printable/PDF receipts before confirming final receipt.</p>
+          <h4 class="font-bold text-rose-300">2. Limitation of Liability</h4>
+          <p>To the maximum extent permitted by law, the platform is provided "as is" without warranties of uninterrupted network availability or third-party carrier performance.</p>`
+      };
 
-        <h4 class="font-bold text-emerald-300">1. Scope &amp; Acceptance</h4>
-        <p>By accessing MM MARKET, you agree to these Terms &amp; Conditions and applicable laws (including consumer protection, cross-border trade, and livestock/agricultural rules where relevant). If you do not agree, do not transact on the platform.</p>
-
-        <h4 class="font-bold text-emerald-300">2. Marketplace Role &amp; Escrow Payments</h4>
-        <p>MM MARKET provides listing, discovery, and escrow workflow tools. Payments use Pi Mainnet escrow flows. Buyers must verify item details, shipping scope/fees, and stock before paying, and confirm receipt upon delivery so escrow settlement can proceed according to platform and Pi Network rules.</p>
-
-        <h4 class="font-bold text-emerald-300">3. Seller Obligations (Including Livestock &amp; Goods)</h4>
-        <ul class="list-disc pl-5 space-y-1">
-          <li>Sellers must provide accurate titles, realistic USD pricing, true stock levels, authentic photos, and lawful ownership of listed items.</li>
-          <li>For <strong>livestock</strong> (such as cattle) and perishable goods, sellers are solely responsible for health/veterinary compliance, transport permits, weight/condition disclosures, and biosecurity rules.</li>
-          <li>Prohibited, counterfeit, stolen, or illegal items are strictly forbidden; the operator may remove listings or restrict accounts.</li>
-        </ul>
-
-        <h4 class="font-bold text-emerald-300">4. Pricing, Rates, Shipping &amp; Receipts</h4>
-        <p>Pi amounts are calculated from the active USD-per-Pi rate mode selected in the interface. Shipping fees and delivery zones are set per listing or order. Printable/PDF receipts are provided for record-keeping; verify TXIDs independently where required.</p>
-
-        <h4 class="font-bold text-emerald-300">5. MM AI Disclaimer</h4>
-        <p>MM AI provides automated, context-aware informational responses and may make mistakes. Always double-check prices, stock, escrow status, and legal/veterinary requirements before completing a transaction.</p>
-
-        <h4 class="font-bold text-emerald-300">6. Disputes, Liability &amp; Governing Law</h4>
-        <p>Buyers and sellers should first attempt good-faith resolution using Order Notes, TXIDs, and receipts. To the maximum extent permitted by law, MM MARKET is provided "as is" without warranties of uninterrupted availability, and is governed by the laws applicable in <strong>Zambia</strong> (without prejudice to mandatory consumer protections in your jurisdiction).</p>
-      `;
-
+      document.getElementById("legalBody").innerHTML = bodies[type] || bodies.terms;
       openModal("legalModal");
     }
 
@@ -1469,11 +1677,14 @@
       if (cCount) cCount.textContent = String(cart.reduce((s, c) => s + c.qty, 0));
       const oCount = document.getElementById("ordersCount");
       if (oCount) oCount.textContent = String(orders.length);
+      const dOrders = document.getElementById("dashOrdersCount");
+      if (dOrders) dOrders.textContent = String(orders.length);
     }
 
     (function boot() {
       initPi();
       initSelectors();
+      applySavedBuyerProfileToCart();
       document.getElementById("rateMode").value = rateMode;
       if (rateMode === "market" && rateUsd !== DEFAULT_MARKET_RATE) {
         document.getElementById("customRateInput").value = rateUsd;
