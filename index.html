@@ -16,6 +16,12 @@
     .panel { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.2); }
     .card { background: rgba(15, 23, 42, 0.84); border: 1px solid rgba(148, 163, 184, 0.16); transition: transform 0.18s ease, border-color 0.18s ease; }
     .card:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.55); }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, .no-print { display: none !important; }
+      #receiptPrintModal { position: static !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
+      #receiptPrintSheet { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; max-width: 100% !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -84,7 +90,7 @@
   </header>
 
   <!-- Rate & Region Strip -->
-  <div class="bg-slate-950/85 border-b border-slate-800">
+  <nav class="bg-slate-950/85 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2.5 flex-wrap">
         <span class="text-emerald-300 font-semibold">● Escrow Active</span>
@@ -99,7 +105,7 @@
         <input id="customRateInput" type="number" step="0.0001" min="0.0001" placeholder="USD per 1 π" onchange="applyCustomRate()" class="w-28 bg-slate-900 border border-amber-400/50 rounded-lg px-2 py-0.5 text-[11px]" />
       </div>
     </div>
-  </div>
+  </nav>
 
   <!-- Main -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
@@ -112,7 +118,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, email product alerts, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, email product alerts, printable escrow receipts, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -232,6 +238,7 @@
         <input id="buyerName" type="text" placeholder="Full Legal Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="buyerPhone" type="tel" placeholder="Phone / WhatsApp" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
         <input id="buyerAddress" type="text" placeholder="Delivery Address, City & Country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <textarea id="buyerNotes" rows="2" placeholder="Order Notes / Delivery Instructions (e.g. truck stop in Mushindamo, gate code, call before arrival)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
       </div>
       <div class="flex justify-between font-extrabold text-sm border-t border-slate-800 pt-2">
         <div>
@@ -256,6 +263,24 @@
         <button type="button" onclick="closeModal('ordersModal')" class="text-slate-400">✕</button>
       </div>
       <div id="ordersList" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div id="receiptPrintModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 flex items-center justify-center p-4">
+    <div id="receiptPrintSheet" class="panel rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-700 pb-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">MM MARKET • @omer25091</p>
+          <h3 class="font-extrabold text-lg">Official Escrow Receipt</h3>
+        </div>
+        <button type="button" onclick="closeModal('receiptPrintModal')" class="no-print text-slate-400 text-sm">✕</button>
+      </div>
+      <div id="receiptPrintBody" class="space-y-2.5 text-xs"></div>
+      <div class="no-print flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Print / Save PDF</button>
+        <button type="button" onclick="closeModal('receiptPrintModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs">Close</button>
+      </div>
     </div>
   </div>
 
@@ -974,7 +999,8 @@
       const buyer = {
         name: document.getElementById("buyerName").value.trim(),
         phone: document.getElementById("buyerPhone").value.trim(),
-        address: document.getElementById("buyerAddress").value.trim()
+        address: document.getElementById("buyerAddress").value.trim(),
+        notes: document.getElementById("buyerNotes").value.trim()
       };
 
       st.textContent = "Opening Pi Wallet...";
@@ -1041,20 +1067,60 @@
       openOrdersModal();
     }
 
-    function copyOrderReceipt(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
-      const lines = [
+    function buildReceiptLines(o) {
+      const sellers = [...new Set((o.items || []).map(i => i.seller).filter(Boolean))].join(", ") || "@omer25091";
+      return [
         "MM MARKET — ESCROW RECEIPT",
         `Order ID: ${o.id}`,
         `TXID: ${o.txid || o.id}`,
         `Status: ${o.status || "Escrow Held"}`,
+        `Operator / Seller(s): ${sellers}`,
         `Total: ${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)} USD)`,
         `Shipping: $${Number(o.shippingUsd || 0).toFixed(2)} USD`,
-        `Buyer: ${o.buyer?.name || "-"} (${o.buyer?.address || "-"})`,
+        `Buyer: ${o.buyer?.name || "-"} (${o.buyer?.phone || "-"})`,
+        `Address: ${o.buyer?.address || "-"}`,
+        `Delivery Notes: ${o.buyer?.notes || "-"}`,
         `Date: ${new Date(o.createdAt).toLocaleString()}`
       ].join("\n");
-      navigator.clipboard?.writeText(lines).catch(() => {});
+    }
+
+    function openPrintReceipt(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const sellers = [...new Set((o.items || []).map(i => i.seller).filter(Boolean))].join(", ") || "@omer25091";
+      const itemsHtml = (o.items || []).map(i =>
+        `<div class="flex justify-between border-b border-slate-800/70 pb-1"><span>${esc(i.title)} ×${i.qty}</span><span class="font-mono">$${(Number(i.usdPrice || 0) * i.qty).toFixed(2)}</span></div>`
+      ).join("") || `<div class="text-slate-400">Marketplace Order</div>`;
+
+      document.getElementById("receiptPrintBody").innerHTML = `
+        <div class="grid grid-cols-2 gap-2 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+          <div><span class="text-slate-400">Order ID:</span><div class="font-mono break-all">${esc(o.id)}</div></div>
+          <div><span class="text-slate-400">Status:</span><div class="font-bold text-emerald-300">${esc(o.status || "Escrow Held")}</div></div>
+          <div class="col-span-2"><span class="text-slate-400">TXID:</span><div class="font-mono break-all">${esc(o.txid || o.id)}</div></div>
+          <div><span class="text-slate-400">Seller(s):</span><div>${esc(sellers)}</div></div>
+          <div><span class="text-slate-400">Date:</span><div>${esc(new Date(o.createdAt).toLocaleString())}</div></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-bold text-slate-200">Items</div>
+          ${itemsHtml}
+        </div>
+        <div class="space-y-1 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+          <div class="flex justify-between"><span>Shipping</span><span>$${Number(o.shippingUsd || 0).toFixed(2)} USD</span></div>
+          <div class="flex justify-between font-extrabold text-amber-300"><span>Total Paid</span><span class="font-mono">${fmtPi(o.amountPi)} ($${Number(o.totalUsd || 0).toFixed(2)})</span></div>
+        </div>
+        <div class="space-y-1 text-slate-300">
+          <div><strong class="text-slate-400">Buyer:</strong> ${esc(o.buyer?.name || "-")} • ${esc(o.buyer?.phone || "-")}</div>
+          <div><strong class="text-slate-400">Address:</strong> ${esc(o.buyer?.address || "-")}</div>
+          <div><strong class="text-slate-400">Delivery Notes:</strong> ${esc(o.buyer?.notes || "-")}</div>
+        </div>
+      `;
+      openModal("receiptPrintModal");
+    }
+
+    function copyOrderReceipt(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      navigator.clipboard?.writeText(buildReceiptLines(o)).catch(() => {});
       alert("Receipt copied to clipboard.");
     }
 
@@ -1073,9 +1139,11 @@
                 </div>
                 <div class="text-slate-300">${itemNames || "Marketplace Order"}</div>
                 <div class="text-[11px] text-sky-300">Shipping: $${Number(o.shippingUsd || 0).toFixed(2)} USD • ${new Date(o.createdAt).toLocaleDateString()}</div>
+                ${o.buyer?.notes ? `<div class="text-[11px] text-amber-200/90">📝 Notes: ${esc(o.buyer.notes)}</div>` : ""}
                 <div class="text-[11px] text-slate-400 break-all">TXID: ${esc(o.txid || o.id)}</div>
-                <div class="flex gap-2 pt-1">
+                <div class="flex flex-wrap gap-2 pt-1">
                   ${!done ? `<button type="button" onclick="confirmOrderReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-bold text-[11px]">Confirm Receipt</button>` : ""}
+                  <button type="button" onclick="openPrintReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold text-[11px]">Print / PDF</button>
                   <button type="button" onclick="copyOrderReceipt('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">Copy Receipt</button>
                 </div>
               </div>
