@@ -459,11 +459,11 @@
 
     function detectReplyLanguage(text) {
       const t = String(text || "").toLowerCase();
-      if (/\b(mwaramutse|mwiriwe|muraho|amakuru|nshaka|igiciro|inka|kwishyura|inyemezabwishyu|ubu|twongere|bitwara|ingana|kuki|ryari|he)\b/.test(t)) return "rw";
-      if (/\b(bonjour|bonsoir|salut|prix|livraison|paiement|reçu|combien|merci|stock|pourquoi)\b/.test(t)) return "fr";
-      if (/\b(habari|jambo|bei|usafiri|malipo|risiti|ng'ombe|nunua|asante|mzigo|kwa nini)\b/.test(t)) return "sw";
-      if (/\b(hola|buenos|precio|envio|envío|pago|recibo|comprar|gracias|cuanto|cuánto)\b/.test(t)) return "es";
-      if (/\b(hi|hello|hey|price|cost|how much|shipping|delivery|stock|escrow|receipt|why|where)\b/.test(t)) return "en";
+      if (/\b(mwaramutse|mwiriwe|muraho|amakuru|nshaka|igiciro|inka|kwishyura|inyemezabwishyu|ubu|twongere|bitwara|ingana|kuki|ryari|he|amatungo)\b/.test(t)) return "rw";
+      if (/\b(bonjour|bonsoir|salut|prix|livraison|paiement|reçu|combien|merci|stock|pourquoi|tarif)\b/.test(t)) return "fr";
+      if (/\b(habari|jambo|bei|usafiri|malipo|risiti|ng'ombe|nunua|asante|mzigo|kwa nini|mifugo)\b/.test(t)) return "sw";
+      if (/\b(hola|buenos|precio|envio|envío|pago|recibo|comprar|gracias|cuanto|cuánto|ganado)\b/.test(t)) return "es";
+      if (/\b(hi|hello|hey|price|pricing|cost|how much|shipping|delivery|stock|escrow|receipt|why|where|livestock|cattle)\b/.test(t)) return "en";
       return aiContext.lastLang || "en";
     }
 
@@ -497,6 +497,7 @@
       const asksShipping = /\b(kohereza|gutwara|shipping|delivery|livraison|usafiri|envio|envío|fee)\b/.test(t);
       const asksStock = /\b(stock|asigaye|available|disponible|zikoje|cantidad)\b/.test(t);
       const asksEscrow = /\b(escrow|kwishyura|txid|receipt|inyemezabwishyu|pdf|print|confirm|paiement|malipo)\b/.test(t);
+      const asksPricing = /\b(price|pricing|how do i price|livestock|cattle|cow|igiciro|amatungo|inka|list|listing|seller studio|tarif|prix|mifugo|ganado)\b/.test(t);
 
       if (prod) {
         const loc = prod.location || [prod.city, prod.country].filter(Boolean).join(", ") || country;
@@ -536,6 +537,15 @@
         if (lang === "sw") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Usafiri: ${ship}.`;
         if (lang === "es") return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Envío: ${ship}.`;
         return `${prod.title} (${loc}): ${usd} (${pi}) • Stock: ${stock} • Shipping: ${ship}.`;
+      }
+
+      if (asksPricing) {
+        aiContext.lastIntent = "pricing";
+        if (lang === "rw") return "Mu Seller Studio, shyiramo igiciro cya USD gishingiye ku isoko (urugero ibiro/ubuzima bw'inka), stock, n'amafaranga yo kohereza (Local Delivery cyangwa Worldwide). Igiciro cya Pi gihita kibara mu buryo bwikora.";
+        if (lang === "fr") return "Dans Seller Studio, indiquez le prix réel en USD (poids/état du bétail), le stock et les frais de livraison (Local Delivery ou Worldwide) ; le montant en Pi se calcule automatiquement.";
+        if (lang === "sw") return "Kwenye Seller Studio, weka bei halisi ya USD (uzito/hali ya mifugo), stock, na ada ya usafiri (Local Delivery au Worldwide); kiasi cha Pi hujikokotoa kiotomatiki.";
+        if (lang === "es") return "En Seller Studio, define el precio real en USD (peso/estado del ganado), el stock y el envío (Local Delivery o Worldwide); el monto en Pi se calcula automáticamente.";
+        return "In Seller Studio, set a realistic USD price (e.g. weight/condition for livestock), stock, and shipping fee (Local Delivery or Worldwide). The Pi amount calculates automatically from your active rate.";
       }
 
       if (asksEscrow) {
