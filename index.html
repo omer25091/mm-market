@@ -24,7 +24,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20">
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
 
   <!-- Entry Sign-In Gate -->
   <div id="gateScreen" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
@@ -116,6 +116,7 @@
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <button id="tab-home" type="button" onclick="switchDashboardTab('home')" class="dash-tab px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">🏠 Home</button>
         <button id="tab-wallet" type="button" onclick="switchDashboardTab('wallet')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👛 Wallet</button>
+        <button id="tab-utilities" type="button" onclick="switchDashboardTab('utilities')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">⚡ Utilities</button>
         <button id="tab-orders" type="button" onclick="switchDashboardTab('orders')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">📦 Orders (<span id="dashOrdersCount">0</span>)</button>
         <button id="tab-seller" type="button" onclick="switchDashboardTab('seller')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">🏷️ Seller</button>
         <button id="tab-profile" type="button" onclick="switchDashboardTab('profile')" class="dash-tab px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold">👤 Buyer Profile</button>
@@ -123,7 +124,7 @@
       <span id="dashActiveLabel" class="text-[11px] text-emerald-300 font-semibold px-2">Active: Home</span>
     </section>
 
-    <!-- Dashboard Panels (Wallet, Seller Hub, Buyer Profile) -->
+    <!-- Dashboard Panels (Wallet, Utilities, Seller Hub, Buyer Profile) -->
     <section id="dashWalletPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-3 border-amber-400/30">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h3 class="font-extrabold text-base text-amber-300">Pi Wallet & Escrow Overview</h3>
@@ -141,6 +142,48 @@
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
           <div class="text-slate-400">Connection Mode</div>
           <div id="walletConnText" class="font-extrabold text-sky-300 mt-1">Checking...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashUtilitiesPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-4 border-cyan-400/30">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-base text-cyan-300">Global Pi Utilities & Exchange Hub</h3>
+          <p class="text-xs text-slate-400">Country-aware telecom carriers, data/voice bundles, electricity tokens, water bills, TV subscriptions, and rate converter.</p>
+        </div>
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-200 font-semibold">Pi Escrow Checkout</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="font-bold text-emerald-300">1. Pay Bill / Buy Units with Pi</div>
+          <select id="utilCountry" onchange="syncUtilityProviders()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-300"></select>
+          <select id="utilType" onchange="syncUtilityProviders()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm">
+            <option value="airtime">Airtime / Units</option>
+            <option value="bundles">Data & Voice Bundles</option>
+            <option value="electricity">Electricity Token (Meter)</option>
+            <option value="water">Water Bill (Account)</option>
+            <option value="tv">TV Subscription (DStv / GOtv / StarTimes / Cable)</option>
+          </select>
+          <select id="utilProvider" onchange="updateUtilCalc()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-300"></select>
+          <div id="utilCountrySummary" class="text-[11px] text-sky-300"></div>
+          <input id="utilAccount" type="text" placeholder="Phone number, Meter number, or Smartcard ID" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <input id="utilUsd" oninput="updateUtilCalc()" type="number" step="0.01" min="0.50" placeholder="Amount in USD (e.g. 10.00)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <div id="utilPiPreview" class="font-mono text-amber-300 font-bold">≈ 0.0000000 π</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="addUtilityToCart(true)" class="w-full py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Add to Escrow Cart</button>
+            <button type="button" onclick="payUtilityDirect()" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Pay with Pi Wallet</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="font-bold text-amber-300">2. Rate Converter (π ↔ USD)</div>
+          <input id="fxPiInput" oninput="convertFxFromPi()" type="number" step="0.0000001" placeholder="Enter Pi amount" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono" />
+          <div id="fxUsdResult" class="text-sm font-bold text-emerald-300">= $0.00 USD</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Uses your active rate strip (GCV or Market override). Final Mainnet settlement and utility fulfillment are recorded in Escrow Orders &amp; Receipts.
+          </p>
         </div>
       </div>
     </section>
@@ -178,11 +221,11 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
-        <button type="button" onclick="dismissWelcome()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Dismiss</button>
+        <button type="button" onclick="dismissWelcome()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs">Dismiss</button>
       </div>
     </section>
 
@@ -232,7 +275,7 @@
   </footer>
 
   <!-- Legal Sticky Bottom Bar (Mobile / Pi Browser) -->
-  <nav id="legalBottomBar" class="no-print fixed bottom-0 inset-x-0 z-40 panel border-t border-emerald-500/30 bg-slate-950/95">
+  <nav id="legalBottomBar" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 panel border-t border-emerald-500/30 bg-slate-950/95">
     <div class="max-w-7xl mx-auto px-2 py-2 grid grid-cols-5 gap-1 text-[11px]">
       <button type="button" onclick="openLegal('privacy')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-300 font-semibold">
         <span>🛡️</span>
@@ -486,6 +529,107 @@
     ];
     const CATEGORIES = ["All", "Electronics", "Groceries", "Agriculture", "Livestock", "Fashion", "Home & Kitchen", "Digital Goods", "Services", "Vehicles", "Health", "Crafts"];
 
+    const COUNTRY_UTILITY_PROVIDERS = {
+      ZM: {
+        airtime: ["MTN Zambia", "Airtel Zambia", "Zamtel"],
+        bundles: ["MTN Zambia Data/Voice", "Airtel Zambia Bundles", "Zamtel Bundles"],
+        electricity: ["ZESCO Prepaid", "Copperbelt Energy (CEC)"],
+        water: ["Nkana Water", "North Western Water", "Lusaka Water"],
+        tv: ["DStv Zambia", "GOtv Zambia", "TopStar"]
+      },
+      RW: {
+        airtime: ["MTN Rwanda", "Airtel Rwanda"],
+        bundles: ["MTN Rwanda Bundles", "Airtel Rwanda Bundles"],
+        electricity: ["REG / EUCL Cash Power"],
+        water: ["WASAC"],
+        tv: ["Canal+ Rwanda", "StarTimes Rwanda"]
+      },
+      CD: {
+        airtime: ["Vodacom DRC", "Airtel DRC", "Orange DRC", "Africell DRC"],
+        bundles: ["Vodacom DRC Bundles", "Airtel DRC Bundles", "Orange DRC Bundles"],
+        electricity: ["SNEL Prepaid"],
+        water: ["REGIDESO"],
+        tv: ["Canal+ DRC", "Startimes DRC"]
+      },
+      KE: {
+        airtime: ["Safaricom", "Airtel Kenya", "Telkom Kenya"],
+        bundles: ["Safaricom Bundles", "Airtel Kenya Bundles"],
+        electricity: ["Kenya Power (KPLC)"],
+        water: ["Nairobi Water"],
+        tv: ["DStv Kenya", "GOtv Kenya", "Zuku"]
+      },
+      UG: {
+        airtime: ["MTN Uganda", "Airtel Uganda", "Lycamobile Uganda"],
+        bundles: ["MTN Uganda Bundles", "Airtel Uganda Bundles"],
+        electricity: ["UEDCL / Yaka"],
+        water: ["NWSC"],
+        tv: ["DStv Uganda", "GOtv Uganda", "Startimes"]
+      },
+      TZ: {
+        airtime: ["Vodacom Tanzania", "Airtel Tanzania", "Yas (Tigo)", "Halotel"],
+        bundles: ["Vodacom Bundles", "Airtel Bundles", "Yas Bundles"],
+        electricity: ["TANESCO LUKU"],
+        water: ["DAWASA"],
+        tv: ["Azam TV", "DStv Tanzania", "Startimes"]
+      },
+      ZA: {
+        airtime: ["MTN South Africa", "Vodacom", "Cell C", "Telkom Mobile"],
+        bundles: ["MTN Bundles", "Vodacom Bundles", "Telkom Bundles"],
+        electricity: ["Eskom Prepaid", "City Power"],
+        water: ["Municipal Water Bills"],
+        tv: ["DStv South Africa", "GOtv"]
+      },
+      NG: {
+        airtime: ["MTN Nigeria", "Airtel Nigeria", "Glo", "9mobile"],
+        bundles: ["MTN SME/Data", "Airtel Data", "Glo Data"],
+        electricity: ["IKEDC", "EKEDC", "AEDC"],
+        water: ["State Water Boards"],
+        tv: ["DStv Nigeria", "GOtv Nigeria", "StarTimes"]
+      },
+      GH: {
+        airtime: ["MTN Ghana", "Telecel Ghana", "AirtelTigo"],
+        bundles: ["MTN Ghana Data", "Telecel Bundles"],
+        electricity: ["ECG Prepaid"],
+        water: ["Ghana Water Company"],
+        tv: ["DStv Ghana", "GOtv Ghana"]
+      },
+      US: {
+        airtime: ["Verizon", "AT&T", "T-Mobile"],
+        bundles: ["Verizon Data", "AT&T Prepaid", "T-Mobile Connect"],
+        electricity: ["Regional Electric Utility"],
+        water: ["Municipal Water Utility"],
+        tv: ["Dish / Cable / Streaming"]
+      },
+      GB: {
+        airtime: ["EE", "O2", "Vodafone UK", "Three UK"],
+        bundles: ["EE Bundles", "O2 Bundles", "Vodafone UK Bundles"],
+        electricity: ["UK Energy Supplier"],
+        water: ["Regional Water Authority"],
+        tv: ["Sky / Virgin TV"]
+      },
+      FR: {
+        airtime: ["Orange France", "SFR", "Bouygues Telecom", "Free Mobile"],
+        bundles: ["Orange Forfait", "Free Bundles"],
+        electricity: ["EDF"],
+        water: ["Eau Publique"],
+        tv: ["Canal+ France"]
+      },
+      IN: {
+        airtime: ["Jio", "Airtel India", "Vi"],
+        bundles: ["Jio Data Packs", "Airtel India Packs"],
+        electricity: ["State Electricity Board"],
+        water: ["Municipal Water"],
+        tv: ["Tata Play", "Dish TV"]
+      },
+      BR: {
+        airtime: ["Vivo", "Claro Brasil", "TIM Brasil"],
+        bundles: ["Vivo Pré", "Claro Controle"],
+        electricity: ["Regional Power Utility"],
+        water: ["Sabesp / Local Water"],
+        tv: ["Sky Brasil", "Claro TV+"]
+      }
+    };
+
     const toPi7 = v => Number.isFinite(Number(v)) ? Number(Number(v).toFixed(7)) : 0;
     const fmtPi = v => toPi7(v).toFixed(7) + " π";
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -499,6 +643,39 @@
       const clean = String(name || "").trim().toLowerCase();
       const found = COUNTRIES.find(([k, v]) => v.toLowerCase() === clean || k.toLowerCase() === clean);
       return found ? found[0] : (localStorage.getItem("mm_country_v11") || "ZM");
+    }
+
+    function getProvidersForCountryAndType(countryCode, type) {
+      const byCountry = COUNTRY_UTILITY_PROVIDERS[countryCode];
+      if (byCountry && Array.isArray(byCountry[type]) && byCountry[type].length) {
+        return byCountry[type];
+      }
+      const generic = {
+        airtime: ["Global Carrier Airtime", "International Top-Up", "Regional Mobile Operator"],
+        bundles: ["Global Data & Voice Roaming", "Regional Carrier Bundles"],
+        electricity: ["National Electricity Utility", "Prepaid Meter Top-Up"],
+        water: ["Municipal Water Utility"],
+        tv: ["Satellite / Cable TV Provider"]
+      };
+      return generic[type] || ["Global Service Provider"];
+    }
+
+    function syncUtilityProviders() {
+      const cSel = document.getElementById("utilCountry");
+      const pSel = document.getElementById("utilProvider");
+      const tSel = document.getElementById("utilType");
+      const summary = document.getElementById("utilCountrySummary");
+      if (!cSel || !pSel || !tSel) return;
+
+      const code = cSel.value || (localStorage.getItem("mm_country_v11") || "ZM");
+      const type = tSel.value || "airtime";
+      const list = getProvidersForCountryAndType(code, type);
+
+      pSel.innerHTML = list.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+      if (summary) {
+        summary.textContent = `Available in ${getCountryNameByCode(code)}: ${list.join(" • ")}`;
+      }
+      updateUtilCalc();
     }
 
     function getBuyerLocaleConfig() {
@@ -738,10 +915,12 @@
     function switchDashboardTab(tab) {
       const homeSections = document.querySelectorAll(".home-section");
       const walletPanel = document.getElementById("dashWalletPanel");
+      const utilPanel = document.getElementById("dashUtilitiesPanel");
       const sellerPanel = document.getElementById("dashSellerPanel");
       const profilePanel = document.getElementById("dashProfilePanel");
 
       walletPanel?.classList.add("hidden");
+      utilPanel?.classList.add("hidden");
       sellerPanel?.classList.add("hidden");
       profilePanel?.classList.add("hidden");
 
@@ -754,6 +933,7 @@
       const labelMap = {
         home: "Active: Home",
         wallet: "Active: Wallet",
+        utilities: "Active: Utilities",
         orders: "Active: Orders",
         seller: "Active: Seller",
         profile: "Active: Buyer Profile"
@@ -775,6 +955,13 @@
         document.getElementById("walletRateText").textContent = `1 π = $${rateUsd.toLocaleString("en-US", { maximumFractionDigits: 4 })} USD`;
         document.getElementById("walletCartText").textContent = fmtPi(toPiFromUsd(totalUsd));
         document.getElementById("walletConnText").textContent = piReady ? `Pi Browser (${user?.handle || "Connected"})` : (user?.handle || "Guest");
+      } else if (tab === "utilities") {
+        utilPanel?.classList.remove("hidden");
+        const uCountry = document.getElementById("utilCountry");
+        const activeCode = localStorage.getItem("mm_country_v11") || "ZM";
+        if (uCountry && !uCountry.dataset.touched) uCountry.value = activeCode;
+        syncUtilityProviders();
+        convertFxFromPi();
       } else if (tab === "seller") {
         sellerPanel?.classList.remove("hidden");
         renderSellerHub();
@@ -782,6 +969,70 @@
         profilePanel?.classList.remove("hidden");
         loadBuyerProfileInputs();
       }
+    }
+
+    function updateUtilCalc() {
+      const usd = Number(document.getElementById("utilUsd")?.value || 0);
+      const el = document.getElementById("utilPiPreview");
+      if (el) el.textContent = `≈ ${fmtPi(toPiFromUsd(usd))}`;
+    }
+
+    function convertFxFromPi() {
+      const pi = Number(document.getElementById("fxPiInput")?.value || 0);
+      const el = document.getElementById("fxUsdResult");
+      if (el) el.textContent = `= $${(pi * rateUsd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+    }
+
+    function buildUtilityItem() {
+      const code = document.getElementById("utilCountry")?.value || (localStorage.getItem("mm_country_v11") || "ZM");
+      const country = getCountryNameByCode(code);
+      const type = document.getElementById("utilType").value;
+      const provider = document.getElementById("utilProvider")?.value || "Global Carrier";
+      const account = document.getElementById("utilAccount").value.trim();
+      const usdPrice = Number(document.getElementById("utilUsd").value || 0);
+
+      if (!account || !Number.isFinite(usdPrice) || usdPrice <= 0) {
+        alert("Please enter a valid account/meter/phone number and USD amount.");
+        return null;
+      }
+      const labels = {
+        airtime: "Airtime / Units",
+        bundles: "Data & Voice Bundle",
+        electricity: "Electricity Token",
+        water: "Water Bill",
+        tv: "TV Subscription"
+      };
+      return {
+        id: "util_" + Date.now(),
+        title: `${provider} — ${country} ${labels[type]} (${account})`,
+        utilityMeta: { countryCode: code, country, type, provider, account },
+        usdPrice,
+        shippingScope: "Digital / Utility",
+        shippingFeeUsd: 0,
+        seller: "@omer25091",
+        qty: 1
+      };
+    }
+
+    function addUtilityToCart(openModalAfter = true) {
+      const item = buildUtilityItem();
+      if (!item) return;
+      cart.push(item);
+      persist();
+      updateHeader();
+      if (openModalAfter) openCartModal();
+      return item;
+    }
+
+    function payUtilityDirect() {
+      const item = buildUtilityItem();
+      if (!item) return;
+      cart.push(item);
+      persist();
+      updateHeader();
+      openCartModal();
+      const st = document.getElementById("payStatus");
+      if (st) st.textContent = "Utility added. Check the legal acknowledgement box and confirm to open Pi Wallet.";
     }
 
     function renderSellerHub() {
@@ -1013,6 +1264,13 @@
       const cSel = document.getElementById("countrySelect");
       if (cSel) { cSel.innerHTML = optionsHtml; cSel.value = savedCode; }
 
+      const uSel = document.getElementById("utilCountry");
+      if (uSel) {
+        uSel.innerHTML = optionsHtml;
+        uSel.value = savedCode;
+        uSel.addEventListener("change", () => { uSel.dataset.touched = "1"; });
+      }
+
       const sSel = document.getElementById("sCountry");
       if (sSel) { sSel.innerHTML = optionsHtml; sSel.value = savedCode; }
 
@@ -1029,6 +1287,7 @@
       document.getElementById("categorySelect").innerHTML = CATEGORIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       document.getElementById("sCat").innerHTML = CATEGORIES.filter(c => c !== "All").map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       renderPills();
+      syncUtilityProviders();
     }
 
     function syncGateCountry() {
@@ -1038,6 +1297,8 @@
       localStorage.setItem("mm_country_v11", code);
       const cSel = document.getElementById("countrySelect");
       if (cSel) cSel.value = code;
+      const uSel = document.getElementById("utilCountry");
+      if (uSel && !uSel.dataset.touched) { uSel.value = code; syncUtilityProviders(); }
       const sSel = document.getElementById("sCountry");
       if (sSel && !editingId) sSel.value = code;
     }
@@ -1047,6 +1308,8 @@
       localStorage.setItem("mm_country_v11", code);
       const gateSel = document.getElementById("gateCountry");
       if (gateSel) gateSel.value = code;
+      const uSel = document.getElementById("utilCountry");
+      if (uSel && !uSel.dataset.touched) { uSel.value = code; syncUtilityProviders(); }
       const sSel = document.getElementById("sCountry");
       if (sSel && !editingId) sSel.value = code;
     }
@@ -1431,7 +1694,7 @@
             amount: amountPi,
             memo: "MM MARKET (Nkuruziza Moses)",
             metadata: {
-              items: cart.map(c => ({ id: c.id, title: c.title, qty: c.qty, shippingScope: c.shippingScope, shippingFeeUsd: c.shippingFeeUsd })),
+              items: cart.map(c => ({ id: c.id, title: c.title, qty: c.qty, shippingScope: c.shippingScope, shippingFeeUsd: c.shippingFeeUsd, utilityMeta: c.utilityMeta || null })),
               shippingUsd: shipUsd,
               buyer,
               legalAck: { accepted: true, acceptedAt: new Date().toISOString(), operator: "@omer25091" }
@@ -1600,7 +1863,7 @@
           <h4 class="font-bold text-emerald-300">1. Information We Collect</h4>
           <ul class="list-disc pl-5 space-y-1">
             <li><strong>Account &amp; Identity:</strong> Pi username/handle (via Pi SDK), email address (for Email Alerts), and selected country/region.</li>
-            <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, totals, and TXID references.</li>
+            <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, utility request metadata, totals, and TXID references.</li>
             <li><strong>Seller Listings &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
           </ul>
           <h4 class="font-bold text-emerald-300">2. Wallet Safety &amp; Cloudflare KV</h4>
@@ -1610,7 +1873,7 @@
 
         terms: `${headerMeta}
           <h4 class="font-bold text-emerald-300">1. Acceptance &amp; Scope</h4>
-          <p>Using MM MARKET constitutes acceptance of these Terms &amp; Conditions and applicable consumer, cross-border, and agricultural/livestock laws.</p>
+          <p>Using MM MARKET constitutes acceptance of these Terms &amp; Conditions and applicable consumer, cross-border, telecom/utility, and agricultural/livestock laws.</p>
           <h4 class="font-bold text-emerald-300">2. Listings, Pricing &amp; AI</h4>
           <p>Sellers must provide accurate USD pricing, true stock counts, and lawful ownership. MM AI is informational only; verify prices, stock, and legal requirements before paying.</p>
           <h4 class="font-bold text-emerald-300">3. Governing Law</h4>
@@ -1618,9 +1881,9 @@
 
         escrow: `${headerMeta}
           <h4 class="font-bold text-sky-300">1. Pi Mainnet Escrow Workflow</h4>
-          <p>Payments are initiated through the official Pi Network SDK and approved/completed via server endpoints. Funds remain in escrow workflow until delivery verification steps are completed.</p>
-          <h4 class="font-bold text-sky-300">2. Rate Mode &amp; Shipping</h4>
-          <p>Pi totals derive from the selected rate mode (GCV Consensus or Market/Custom override) plus any declared shipping fees. Buyers should record Order Notes and verify TXIDs independently.</p>`,
+          <p>Payments are initiated through the official Pi Network SDK and approved/completed via server endpoints. Funds remain in escrow workflow until delivery or utility verification steps are completed.</p>
+          <h4 class="font-bold text-sky-300">2. Rate Mode, Utilities &amp; Shipping</h4>
+          <p>Pi totals derive from the selected rate mode (GCV Consensus or Market/Custom override) plus any declared shipping fees. Buyers should verify account/meter numbers and TXIDs independently.</p>`,
 
         livestock: `${headerMeta}
           <h4 class="font-bold text-violet-300">1. Veterinary &amp; Movement Compliance</h4>
@@ -1651,6 +1914,8 @@
       localStorage.setItem("mm_rate_v11", String(rateUsd));
       updateRateBadge();
       renderProducts();
+      updateUtilCalc();
+      convertFxFromPi();
     }
 
     function applyCustomRate() {
@@ -1663,6 +1928,8 @@
       localStorage.setItem("mm_rate_v11", String(rateUsd));
       updateRateBadge();
       renderProducts();
+      updateUtilCalc();
+      convertFxFromPi();
     }
 
     function updateRateBadge() {
