@@ -18,7 +18,7 @@
     .card:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.55); }
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; padding-bottom: 0 !important; }
-      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, #aiModal, #legalBottomBar, .no-print { display: none !important; }
+      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, #aiModal, #storyModal, #legalBottomBar, .no-print { display: none !important; }
       #receiptPrintModal { position: static !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
       #receiptPrintSheet { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; max-width: 100% !important; }
     }
@@ -127,36 +127,96 @@
 
     <!-- Community Social Feed Panel -->
     <section id="dashFeedPanel" class="hidden panel rounded-2xl p-4 sm:p-5 space-y-4 border-sky-400/30">
+
+      <!-- Social Top Navigation Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="font-extrabold text-base text-sky-300">🌐 Community Feed</h3>
-          <p class="text-xs text-slate-400">Share updates, photos, listings, react, comment, and repost across the community.</p>
+        <div class="flex items-center gap-1.5 flex-wrap text-xs">
+          <button id="fsub-stream" type="button" onclick="switchFeedSubView('stream')" class="fsub-btn px-3 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold">📰 Feed</button>
+          <button id="fsub-people" type="button" onclick="switchFeedSubView('people')" class="fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold">👥 People (<span id="peopleCount">0</span>)</button>
+          <button id="fsub-messages" type="button" onclick="switchFeedSubView('messages')" class="fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold">💬 Messages (<span id="msgCount">0</span>)</button>
+          <button id="fsub-media" type="button" onclick="switchFeedSubView('media')" class="fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold">🎬 Media</button>
+          <button id="fsub-notifs" type="button" onclick="switchFeedSubView('notifs')" class="fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold">🔔 Alerts (<span id="notifBadge">0</span>)</button>
         </div>
-        <select id="feedListingRef" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-emerald-300"></select>
+        <div class="flex items-center gap-2">
+          <input id="feedSearchInput" oninput="renderFeed()" type="search" placeholder="Search feed..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:border-sky-400" />
+          <button type="button" onclick="document.getElementById('feedPostText').focus()" class="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 font-extrabold text-sm">+</button>
+        </div>
       </div>
 
-      <!-- Create Post Box -->
-      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-        <div class="flex items-start gap-3">
-          <div id="feedAvatar" class="w-10 h-10 rounded-full bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-xs shrink-0">MM</div>
-          <textarea id="feedPostText" rows="2" placeholder="What's happening on your farm or market today?" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-sky-400"></textarea>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="document.getElementById('feedPhotoInput').click()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold">🖼️ Add Photo</button>
-            <input id="feedPhotoInput" type="file" accept="image/*" onchange="onFeedPhoto(event)" class="hidden" />
-            <button type="button" onclick="attachSelectedListingToFeed()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold">🏷️ Attach Listing</button>
+      <!-- Subview: Main Stream (Composer + Stories + Posts) -->
+      <div id="feedViewStream" class="space-y-4">
+
+        <!-- Composer ("What's on your mind?" + Photo + Location + Listing) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="relative shrink-0">
+              <div id="feedAvatar" class="w-10 h-10 rounded-full bg-emerald-400 text-slate-950 font-black flex items-center justify-center text-xs">MM</div>
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950"></span>
+            </div>
+            <input id="feedPostText" type="text" onkeydown="if(event.key==='Enter')publishFeedPost()" placeholder="What's on your mind?" class="flex-1 bg-slate-900 border border-slate-700 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:border-sky-400" />
+            <button type="button" onclick="document.getElementById('feedPhotoInput').click()" class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold text-xs shrink-0">🖼️ Photo</button>
+            <input id="feedPhotoInput" type="file" accept="image/*" multiple onchange="onFeedPhoto(event)" class="hidden" />
           </div>
-          <button type="button" onclick="publishFeedPost()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold">Post Update</button>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-slate-800/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="feedLocationInput" type="text" placeholder="📍 Add location (e.g. Solwezi, Zambia)" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-amber-200 w-48" />
+              <select id="feedListingRef" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-emerald-300 max-w-[210px]"></select>
+            </div>
+            <button type="button" onclick="publishFeedPost()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold">Post Update</button>
+          </div>
+
+          <div id="feedPhotoPreviewWrap" class="hidden space-y-2">
+            <div id="feedPhotoPreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <button type="button" onclick="clearFeedPhoto()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs">Clear Selected Photos</button>
+          </div>
         </div>
-        <div id="feedPhotoPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 max-w-sm">
-          <img id="feedPhotoPreview" src="" alt="Post preview" class="w-full h-40 object-cover" />
-          <button type="button" onclick="clearFeedPhoto()" class="absolute top-2 right-2 px-2 py-1 rounded bg-slate-950/85 text-rose-300 text-xs">Remove</button>
+
+        <!-- Stories Carousel (Create Story + Community Stories) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-300">Stories (24h Highlights)</span>
+            <span class="text-[11px] text-slate-400">Tap a story to view</span>
+          </div>
+          <div id="storiesStrip" class="flex gap-2.5 overflow-x-auto pb-1"></div>
+          <input id="storyPhotoInput" type="file" accept="image/*" onchange="onCreateStoryPhoto(event)" class="hidden" />
+        </div>
+
+        <!-- Feed Posts Stream -->
+        <div id="feedStream" class="space-y-3"></div>
+      </div>
+
+      <!-- Subview: People / Network -->
+      <div id="feedViewPeople" class="hidden space-y-3">
+        <div class="text-xs text-slate-300 font-bold">Community Members &amp; Verified Sellers</div>
+        <div id="peopleGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Subview: Direct Messages -->
+      <div id="feedViewMessages" class="hidden space-y-3">
+        <div class="text-xs text-slate-300 font-bold">Direct Messages</div>
+        <div id="dmList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+          <input id="dmRecipient" type="text" placeholder="@username (e.g. @omer25091)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs w-44" />
+          <input id="dmText" type="text" onkeydown="if(event.key==='Enter')sendDirectMessage()" placeholder="Write a direct message..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
+          <button type="button" onclick="sendDirectMessage()" class="px-4 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">Send</button>
         </div>
       </div>
 
-      <!-- Feed Stream -->
-      <div id="feedStream" class="space-y-3"></div>
+      <!-- Subview: Media / Photo Gallery -->
+      <div id="feedViewMedia" class="hidden space-y-3">
+        <div class="text-xs text-slate-300 font-bold">Community Photos &amp; Media</div>
+        <div id="mediaGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Subview: Activity Notifications -->
+      <div id="feedViewNotifs" class="hidden space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-300 font-bold">Activity &amp; Alerts</span>
+          <button type="button" onclick="clearNotifs()" class="text-[11px] text-sky-300 underline">Mark all read</button>
+        </div>
+        <div id="notifsList" class="space-y-2 text-xs"></div>
+      </div>
     </section>
 
     <!-- Dashboard Panels (Wallet, Utilities, Seller Hub, Buyer Profile) -->
@@ -256,7 +316,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, community feed, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, community stories &amp; feed, realistic pricing, seller Edit/Delete ownership, conversational multilingual MM AI, printable escrow receipts, global utilities hub, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -335,6 +395,23 @@
       </button>
     </div>
   </nav>
+
+  <!-- Full-Screen Story Viewer Modal -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 flex items-center justify-center p-4">
+    <div class="panel rounded-3xl max-w-md w-full overflow-hidden border-sky-400/40">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div>
+          <div id="storyViewerAuthor" class="font-extrabold text-sm text-white"></div>
+          <div id="storyViewerTime" class="text-[11px] text-slate-400"></div>
+        </div>
+        <button type="button" onclick="closeModal('storyModal')" class="text-slate-300 text-sm px-2 py-1">✕</button>
+      </div>
+      <div class="bg-slate-950">
+        <img id="storyViewerImg" src="" alt="Story" class="w-full max-h-[68vh] object-contain mx-auto" />
+      </div>
+      <div id="storyViewerCaption" class="p-4 text-xs text-slate-200"></div>
+    </div>
+  </div>
 
   <!-- Conversational Multilingual MM AI Modal -->
   <div id="aiModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
@@ -724,77 +801,206 @@
       }
     }
 
-    // Community Feed (Social Stream)
+    function photoFallback(label, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.06)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // Community Feed + Stories + People + Direct Messages + Alerts
+    const DEFAULT_STORIES = [
+      {
+        id: "st_1",
+        author: "@omer25091",
+        caption: "Morning cattle & irrigated pasture check in Solwezi, Zambia.",
+        image: photoFallback("SOLWEZI FARM UPDATE", "#065f46", "#020617"),
+        createdAt: new Date(Date.now() - 1800000).toISOString()
+      },
+      {
+        id: "st_2",
+        author: "AgriHub ZM",
+        caption: "Fresh 25kg potato bags ready for local pickup & cross-border dispatch.",
+        image: photoFallback("FRESH HARVEST 25KG", "#1e3a8a", "#0f172a"),
+        createdAt: new Date(Date.now() - 5400000).toISOString()
+      }
+    ];
+
     const DEFAULT_FEED = [
       {
         id: "post_1",
         author: "@omer25091",
         location: "Solwezi, Zambia",
-        text: "Fresh farm updates and Pi Mainnet escrow listings are live. Feel free to ask about livestock movement permits or utility top-ups.",
+        text: "PIONEERS! Engage and explore our Pi Mainnet Escrow listings, utility top-ups, and verified livestock trade across Africa and worldwide.",
         attachedProductId: null,
-        image: "",
-        likes: 2,
+        images: [],
+        likes: 4,
         likedByMe: false,
         reposts: 1,
-        comments: [{ author: "nkuruzizaomer4", text: "Clean layout, easy to check stock and receipts." }],
+        comments: [{ author: "nkuruzizaomer4", text: "Great layout — stories, multi-photo posts, and escrow checkout all in one place." }],
         createdAt: new Date(Date.now() - 3600000).toISOString()
       }
     ];
-    let feedPosts = JSON.parse(localStorage.getItem("mm_feed_v11") || "null") || DEFAULT_FEED;
-    let feedPhotoData = "";
 
-    function saveFeed() {
+    let feedStories = JSON.parse(localStorage.getItem("mm_stories_v11") || "null") || DEFAULT_STORIES;
+    let feedPosts = JSON.parse(localStorage.getItem("mm_feed_v11") || "null") || DEFAULT_FEED;
+    let feedDms = JSON.parse(localStorage.getItem("mm_dms_v11") || "[]");
+    let feedNotifs = JSON.parse(localStorage.getItem("mm_notifs_v11") || '[{"id":"n1","text":"Welcome to the Community Feed! Share stories, photos, and listings.","unread":true}]');
+    let followingList = JSON.parse(localStorage.getItem("mm_follow_v11") || '["@omer25091"]');
+    let feedPhotoList = [];
+    let expandedPosts = {};
+
+    function saveSocialState() {
+      try { localStorage.setItem("mm_stories_v11", JSON.stringify(feedStories)); } catch (_) {}
       try { localStorage.setItem("mm_feed_v11", JSON.stringify(feedPosts)); } catch (_) {}
+      try { localStorage.setItem("mm_dms_v11", JSON.stringify(feedDms)); } catch (_) {}
+      try { localStorage.setItem("mm_notifs_v11", JSON.stringify(feedNotifs)); } catch (_) {}
+      try { localStorage.setItem("mm_follow_v11", JSON.stringify(followingList)); } catch (_) {}
     }
 
-    function onFeedPhoto(event) {
+    function pushNotif(text) {
+      feedNotifs.unshift({ id: "n_" + Date.now(), text, unread: true });
+      saveSocialState();
+      updateSocialBadges();
+    }
+
+    function updateSocialBadges() {
+      const unread = feedNotifs.filter(n => n.unread).length;
+      const nb = document.getElementById("notifBadge");
+      if (nb) nb.textContent = String(unread);
+      const mc = document.getElementById("msgCount");
+      if (mc) mc.textContent = String(feedDms.length);
+    }
+
+    function switchFeedSubView(sub) {
+      ["stream", "people", "messages", "media", "notifs"].forEach(k => {
+        const view = document.getElementById("feedView" + k.charAt(0).toUpperCase() + k.slice(1));
+        if (view) view.classList.toggle("hidden", k !== sub);
+        const btn = document.getElementById("fsub-" + k);
+        if (btn) {
+          btn.className = k === sub
+            ? "fsub-btn px-3 py-2 rounded-xl bg-sky-400 text-slate-950 font-extrabold"
+            : "fsub-btn px-3 py-2 rounded-xl bg-slate-900 text-slate-200 font-semibold";
+        }
+      });
+      if (sub === "people") renderPeopleView();
+      if (sub === "messages") renderDmView();
+      if (sub === "media") renderMediaView();
+      if (sub === "notifs") renderNotifsView();
+    }
+
+    function onCreateStoryPhoto(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 800;
+          const maxW = 720;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          feedPhotoData = canvas.toDataURL("image/jpeg", 0.75);
-          document.getElementById("feedPhotoPreview").src = feedPhotoData;
-          document.getElementById("feedPhotoPreviewWrap").classList.remove("hidden");
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          const caption = prompt("Optional story caption:") || "Shared a new story update";
+          feedStories.unshift({
+            id: "st_" + Date.now(),
+            author: user?.handle || "Guest",
+            caption,
+            image: dataUrl,
+            createdAt: new Date().toISOString()
+          });
+          saveSocialState();
+          pushNotif(`${user?.handle || "Guest"} added a new 24h story.`);
+          renderStories();
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function openStoryViewer(id) {
+      const st = feedStories.find(s => s.id === id);
+      if (!st) return;
+      document.getElementById("storyViewerAuthor").textContent = st.author;
+      document.getElementById("storyViewerTime").textContent = new Date(st.createdAt).toLocaleString();
+      document.getElementById("storyViewerImg").src = st.image;
+      document.getElementById("storyViewerCaption").textContent = st.caption || "";
+      openModal("storyModal");
+    }
+
+    function renderStories() {
+      const strip = document.getElementById("storiesStrip");
+      if (!strip) return;
+      const createCard = `
+        <button type="button" onclick="document.getElementById('storyPhotoInput').click()" class="w-28 h-44 rounded-2xl bg-slate-950 border border-slate-700 hover:border-sky-400 overflow-hidden flex flex-col justify-between shrink-0 text-left">
+          <div class="h-28 w-full bg-gradient-to-br from-emerald-500/30 to-sky-500/30 flex items-center justify-center">
+            <span class="w-9 h-9 rounded-full bg-sky-400 text-slate-950 font-black flex items-center justify-center text-lg">+</span>
+          </div>
+          <div class="p-2 text-[11px] font-extrabold text-white leading-tight">Create story</div>
+        </button>
+      `;
+      const cards = feedStories.map((st, idx) => `
+        <button type="button" onclick="openStoryViewer('${esc(st.id)}')" class="relative w-28 h-44 rounded-2xl bg-slate-950 border border-slate-700 hover:border-emerald-400 overflow-hidden shrink-0 text-left">
+          <img src="${esc(st.image)}" alt="${esc(st.author)}" class="absolute inset-0 w-full h-full object-cover opacity-85" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/50"></div>
+          <span class="relative z-10 m-2 inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-500 text-white font-extrabold text-[11px]">${idx + 1}</span>
+          <div class="absolute bottom-2 inset-x-2 z-10 text-[11px] font-extrabold text-white leading-tight truncate">${esc(st.author)}</div>
+        </button>
+      `).join("");
+      strip.innerHTML = createCard + cards;
+    }
+
+    function onFeedPhoto(event) {
+      const files = Array.from(event.target.files || []).slice(0, 4);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 760;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.74));
+            renderFeedPhotoPreview();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = "";
+    }
+
+    function renderFeedPhotoPreview() {
+      const wrap = document.getElementById("feedPhotoPreviewWrap");
+      const grid = document.getElementById("feedPhotoPreviewGrid");
+      if (!wrap || !grid) return;
+      if (!feedPhotoList.length) {
+        wrap.classList.add("hidden");
+        grid.innerHTML = "";
+        return;
+      }
+      wrap.classList.remove("hidden");
+      grid.innerHTML = feedPhotoList.map(src => `<img src="${esc(src)}" alt="Preview" class="w-full h-28 object-cover rounded-xl border border-slate-700" />`).join("");
     }
 
     function clearFeedPhoto() {
-      feedPhotoData = "";
-      document.getElementById("feedPhotoPreview").src = "";
-      document.getElementById("feedPhotoPreviewWrap").classList.add("hidden");
-      document.getElementById("feedPhotoInput").value = "";
-    }
-
-    function attachSelectedListingToFeed() {
-      const sel = document.getElementById("feedListingRef");
-      const box = document.getElementById("feedPostText");
-      if (!sel || !box || !sel.value) return;
-      const p = products.find(x => x.id === sel.value);
-      if (!p) return;
-      const line = `Listing: ${p.title} ($${Number(p.usdPrice || 0).toFixed(2)} USD)`;
-      if (!box.value.includes(line)) {
-        box.value = (box.value ? box.value + "\n" : "") + line;
-      }
+      feedPhotoList = [];
+      renderFeedPhotoPreview();
     }
 
     function publishFeedPost() {
       const box = document.getElementById("feedPostText");
       const text = (box?.value || "").trim();
-      if (!text && !feedPhotoData) return;
+      if (!text && !feedPhotoList.length) return;
       const selId = document.getElementById("feedListingRef")?.value || null;
+      const customLoc = (document.getElementById("feedLocationInput")?.value || "").trim();
       const author = user?.handle || "Guest";
-      const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
+      const country = customLoc || getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
 
       feedPosts.unshift({
         id: "post_" + Date.now(),
@@ -802,14 +1008,15 @@
         location: country,
         text,
         attachedProductId: selId,
-        image: feedPhotoData,
+        images: [...feedPhotoList],
         likes: 0,
         likedByMe: false,
         reposts: 0,
         comments: [],
         createdAt: new Date().toISOString()
       });
-      saveFeed();
+      saveSocialState();
+      pushNotif(`${author} published a new post in ${country}.`);
       box.value = "";
       clearFeedPhoto();
       renderFeed();
@@ -821,7 +1028,7 @@
         const liked = !p.likedByMe;
         return { ...p, likedByMe: liked, likes: Math.max(0, (p.likes || 0) + (liked ? 1 : -1)) };
       });
-      saveFeed();
+      saveSocialState();
       renderFeed();
     }
 
@@ -829,20 +1036,33 @@
       const src = feedPosts.find(p => p.id === id);
       if (!src) return;
       src.reposts = (src.reposts || 0) + 1;
+      const imgs = Array.isArray(src.images) ? src.images : (src.image ? [src.image] : []);
       feedPosts.unshift({
         id: "post_" + Date.now(),
         author: user?.handle || "Guest",
         location: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM"),
         text: `Reposted from ${src.author}: ${src.text}`,
         attachedProductId: src.attachedProductId || null,
-        image: src.image || "",
+        images: [...imgs],
         likes: 0,
         likedByMe: false,
         reposts: 0,
         comments: [],
         createdAt: new Date().toISOString()
       });
-      saveFeed();
+      saveSocialState();
+      pushNotif(`${user?.handle || "Guest"} reposted ${src.author}'s update.`);
+      renderFeed();
+    }
+
+    function deleteFeedPost(id) {
+      feedPosts = feedPosts.filter(p => p.id !== id);
+      saveSocialState();
+      renderFeed();
+    }
+
+    function toggleExpandPost(id) {
+      expandedPosts[id] = !expandedPosts[id];
       renderFeed();
     }
 
@@ -854,8 +1074,122 @@
       if (!post) return;
       post.comments = post.comments || [];
       post.comments.push({ author: user?.handle || "Guest", text: txt });
-      saveFeed();
+      saveSocialState();
+      pushNotif(`${user?.handle || "Guest"} commented on ${post.author}'s post.`);
       renderFeed();
+    }
+
+    function toggleFollow(handle) {
+      if (followingList.includes(handle)) {
+        followingList = followingList.filter(h => h !== handle);
+      } else {
+        followingList.push(handle);
+        pushNotif(`You are now following ${handle}.`);
+      }
+      saveSocialState();
+      renderPeopleView();
+    }
+
+    function renderPeopleView() {
+      const grid = document.getElementById("peopleGrid");
+      if (!grid) return;
+      const handles = [...new Set([
+        "@omer25091",
+        ...products.map(p => p.seller).filter(Boolean),
+        ...feedPosts.map(p => p.author).filter(Boolean)
+      ])];
+      const pc = document.getElementById("peopleCount");
+      if (pc) pc.textContent = String(handles.length);
+
+      grid.innerHTML = handles.map(h => {
+        const isFollowing = followingList.includes(h);
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-extrabold flex items-center justify-center text-xs">${esc(h.replace(/^@/, "").slice(0, 2).toUpperCase())}</div>
+              <div>
+                <div class="font-bold text-white">${esc(h)}</div>
+                <div class="text-[11px] text-slate-400">MM MARKET Member</div>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="toggleFollow('${esc(h)}')" class="px-2.5 py-1.5 rounded-xl ${isFollowing ? "bg-slate-800 text-emerald-300" : "bg-sky-400 text-slate-950 font-extrabold"}">${isFollowing ? "Following" : "Follow"}</button>
+              <button type="button" onclick="switchFeedSubView('messages'); document.getElementById('dmRecipient').value='${esc(h)}';" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-sky-300">Message</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function sendDirectMessage() {
+      const to = (document.getElementById("dmRecipient")?.value || "").trim() || "@omer25091";
+      const inp = document.getElementById("dmText");
+      const text = (inp?.value || "").trim();
+      if (!text) return;
+      feedDms.push({
+        id: "dm_" + Date.now(),
+        from: user?.handle || "Guest",
+        to,
+        text,
+        createdAt: new Date().toISOString()
+      });
+      saveSocialState();
+      updateSocialBadges();
+      inp.value = "";
+      renderDmView();
+    }
+
+    function renderDmView() {
+      const list = document.getElementById("dmList");
+      if (!list) return;
+      list.innerHTML = feedDms.length
+        ? feedDms.map(m => `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                <span><strong class="text-emerald-300">${esc(m.from)}</strong> → <strong class="text-sky-300">${esc(m.to)}</strong></span>
+                <span>${esc(new Date(m.createdAt).toLocaleTimeString())}</span>
+              </div>
+              <div class="text-slate-200">${esc(m.text)}</div>
+            </div>
+          `).join("")
+        : `<p class="text-slate-400">No direct messages yet. Start a conversation with any seller or member below.</p>`;
+    }
+
+    function renderMediaView() {
+      const grid = document.getElementById("mediaGrid");
+      if (!grid) return;
+      const allImgs = [
+        ...feedStories.map(s => ({ src: s.image, author: s.author })),
+        ...feedPosts.flatMap(p => (Array.isArray(p.images) ? p.images : (p.image ? [p.image] : [])).map(src => ({ src, author: p.author })))
+      ].filter(x => x.src);
+
+      grid.innerHTML = allImgs.length
+        ? allImgs.map(item => `
+            <div class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+              <img src="${esc(item.src)}" alt="${esc(item.author)}" class="w-full h-36 object-cover" />
+              <div class="px-2 py-1 text-[10px] text-slate-300 bg-slate-950/85 truncate">${esc(item.author)}</div>
+            </div>
+          `).join("")
+        : `<p class="text-xs text-slate-400 col-span-full">No media uploaded yet.</p>`;
+    }
+
+    function clearNotifs() {
+      feedNotifs = feedNotifs.map(n => ({ ...n, unread: false }));
+      saveSocialState();
+      updateSocialBadges();
+      renderNotifsView();
+    }
+
+    function renderNotifsView() {
+      const box = document.getElementById("notifsList");
+      if (!box) return;
+      box.innerHTML = feedNotifs.length
+        ? feedNotifs.map(n => `
+            <div class="bg-slate-950 border ${n.unread ? "border-sky-500/40" : "border-slate-800"} rounded-xl p-3 text-slate-200">
+              ${esc(n.text)}
+            </div>
+          `).join("")
+        : `<p class="text-slate-400">No notifications yet.</p>`;
     }
 
     function renderFeed() {
@@ -865,33 +1199,62 @@
       const sel = document.getElementById("feedListingRef");
       if (sel) {
         const cur = sel.value;
-        sel.innerHTML = `<option value="">Attach listing (optional)</option>` +
+        sel.innerHTML = `<option value="">🏷️ Attach listing (optional)</option>` +
           products.map(p => `<option value="${esc(p.id)}">${esc(p.title)} ($${Number(p.usdPrice || 0).toFixed(2)})</option>`).join("");
         if (cur) sel.value = cur;
       }
 
+      renderStories();
+      updateSocialBadges();
+
       const stream = document.getElementById("feedStream");
       if (!stream) return;
 
-      stream.innerHTML = feedPosts.map(p => {
+      const q = (document.getElementById("feedSearchInput")?.value || "").toLowerCase().trim();
+      const visiblePosts = q
+        ? feedPosts.filter(p => `${p.author} ${p.location} ${p.text}`.toLowerCase().includes(q))
+        : feedPosts;
+
+      stream.innerHTML = visiblePosts.map(p => {
         const prod = p.attachedProductId ? products.find(x => x.id === p.attachedProductId) : null;
+        const imgs = Array.isArray(p.images) ? p.images : (p.image ? [p.image] : []);
+        const isLong = (p.text || "").length > 150;
+        const isExp = !!expandedPosts[p.id];
+        const shownText = isLong && !isExp ? p.text.slice(0, 150) + "..." : (p.text || "");
+        const canRemove = (user?.handle && p.author === user.handle) || user?.handle === "@omer25091";
+
+        const mediaHtml = imgs.length === 1
+          ? `<img src="${esc(imgs[0])}" alt="Post photo" class="w-full max-h-96 object-cover rounded-xl border border-slate-800" />`
+          : imgs.length > 1
+            ? `<div class="grid grid-cols-2 gap-1.5">${imgs.map(src => `<img src="${esc(src)}" alt="Post collage" class="w-full h-48 object-cover rounded-xl border border-slate-800" />`).join("")}</div>`
+            : "";
+
         const commentsHtml = (p.comments || []).map(c =>
           `<div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 text-[11px]"><strong class="text-emerald-300">${esc(c.author)}:</strong> <span class="text-slate-200">${esc(c.text)}</span></div>`
         ).join("");
 
         return `
           <article class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 text-emerald-300 font-bold flex items-center justify-center text-xs">${esc((p.author || "MM").replace(/^@/, "").slice(0, 2).toUpperCase())}</div>
                 <div>
-                  <div class="font-bold text-xs text-white">${esc(p.author)}</div>
-                  <div class="text-[10px] text-slate-400">${esc(p.location || "Global")} • ${esc(new Date(p.createdAt).toLocaleString())}</div>
+                  <div class="font-bold text-xs text-white">${esc(p.author)} <span class="font-normal text-slate-400">is at</span> <span class="text-amber-200">${esc(p.location || "Global")}</span></div>
+                  <div class="text-[10px] text-slate-400">${esc(new Date(p.createdAt).toLocaleString())} • 🌐 Public</div>
                 </div>
               </div>
+              ${canRemove ? `<button type="button" onclick="deleteFeedPost('${esc(p.id)}')" class="text-slate-500 hover:text-rose-300 text-xs">✕</button>` : ""}
             </div>
-            ${p.text ? `<p class="text-sm text-slate-200 whitespace-pre-line">${esc(p.text)}</p>` : ""}
-            ${p.image ? `<img src="${esc(p.image)}" alt="Feed photo" class="w-full max-h-80 object-cover rounded-xl border border-slate-800" />` : ""}
+
+            ${shownText ? `
+              <p class="text-sm text-slate-200 whitespace-pre-line">
+                ${esc(shownText)}
+                ${isLong ? `<button type="button" onclick="toggleExpandPost('${esc(p.id)}')" class="text-sky-300 font-semibold text-xs ml-1">${isExp ? "See less" : "See more"}</button>` : ""}
+              </p>
+            ` : ""}
+
+            ${mediaHtml}
+
             ${prod ? `
               <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-emerald-500/30 rounded-xl p-3 text-xs">
                 <div>
@@ -901,15 +1264,23 @@
                 <button type="button" onclick="addToCart('${esc(prod.id)}'); openCartModal();" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Buy in Escrow</button>
               </div>
             ` : ""}
-            <div class="flex items-center gap-2 pt-1 border-t border-slate-800/80 text-xs">
-              <button type="button" onclick="toggleFeedLike('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl ${p.likedByMe ? "bg-rose-500/20 text-rose-300 border border-rose-500/40" : "bg-slate-900 text-slate-300 border border-slate-800"} font-semibold">👍 Like (${p.likes || 0})</button>
-              <button type="button" onclick="repostFeedItem('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-800 font-semibold">🔁 Repost (${p.reposts || 0})</button>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+              <span>👍 ${p.likes || 0} Likes</span>
+              <span>💬 ${(p.comments || []).length} Comments • 🔁 ${p.reposts || 0} Reposts</span>
             </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/80 text-xs">
+              <button type="button" onclick="toggleFeedLike('${esc(p.id)}')" class="py-1.5 rounded-xl ${p.likedByMe ? "bg-sky-500/20 text-sky-300 border border-sky-500/40" : "bg-slate-900 text-slate-300"} font-semibold">👍 Like</button>
+              <button type="button" onclick="document.getElementById('cinput_${esc(p.id)}').focus()" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold">💬 Comment</button>
+              <button type="button" onclick="repostFeedItem('${esc(p.id)}')" class="py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 font-semibold">🔁 Repost</button>
+            </div>
+
             <div class="space-y-1.5">
               ${commentsHtml}
               <div class="flex gap-2 pt-1">
                 <input id="cinput_${esc(p.id)}" type="text" onkeydown="if(event.key==='Enter')addFeedComment('${esc(p.id)}')" placeholder="Write a comment..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs" />
-                <button type="button" onclick="addFeedComment('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Reply</button>
+                <button type="button" onclick="addFeedComment('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">Send</button>
               </div>
             </div>
           </article>
@@ -1142,6 +1513,7 @@
 
       if (tab === "feed") {
         feedPanel?.classList.remove("hidden");
+        switchFeedSubView("stream");
         renderFeed();
       } else if (tab === "wallet") {
         walletPanel?.classList.remove("hidden");
@@ -1281,11 +1653,6 @@
       document.getElementById("buyerNotes").value = profile.notes;
       const st = document.getElementById("profStatus");
       if (st) st.textContent = "Saved! Will auto-fill in Escrow Cart.";
-    }
-
-    function photoFallback(label, c1, c2) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><circle cx="680" cy="90" r="140" fill="rgba(255,255,255,0.06)"/><text x="48" y="425" fill="#f8fafc" font-family="Arial,sans-serif" font-weight="800" font-size="38">${label}</text><text x="48" y="465" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="20">MM MARKET • @omer25091</text></svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
     const DEFAULTS = [
@@ -2058,7 +2425,7 @@
           <ul class="list-disc pl-5 space-y-1">
             <li><strong>Account &amp; Identity:</strong> Pi username/handle (via Pi SDK), email address (for Email Alerts), and selected country/region.</li>
             <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, utility request metadata, totals, and TXID references.</li>
-            <li><strong>Seller Listings, Feed &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, community posts/comments, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
+            <li><strong>Seller Listings, Feed &amp; AI Prompts:</strong> Titles, USD/Pi prices, stock, shipping scope/fees, photos, community stories/posts/comments/messages, local storage (<code>localStorage</code>), and prompts sent to MM AI.</li>
           </ul>
           <h4 class="font-bold text-emerald-300">2. Wallet Safety &amp; Cloudflare KV</h4>
           <p>MM MARKET <strong>never requests, collects, or stores</strong> Pi Wallet passphrases or private keys. Listings sync via Cloudflare KV and Worker APIs; third-party embeds (such as Google Maps) follow their own privacy policies.</p>
@@ -2152,6 +2519,7 @@
       }
       updateRateBadge();
       updateHeader();
+      updateSocialBadges();
       if (localStorage.getItem("mm_welcome_v11") === "1") {
         document.getElementById("welcomeBanner")?.classList.add("hidden");
       }
