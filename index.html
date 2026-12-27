@@ -18,7 +18,7 @@
     .card:hover { transform: translateY(-2px); border-color: rgba(52, 211, 153, 0.55); }
     @media print {
       body { background: #ffffff !important; color: #0f172a !important; }
-      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, .no-print { display: none !important; }
+      #gateScreen, header, nav, footer, main, #alertsModal, #sellerModal, #cartModal, #ordersModal, #deliveryModal, #legalModal, #aiModal, .no-print { display: none !important; }
       #receiptPrintModal { position: static !important; display: block !important; background: #ffffff !important; padding: 0 !important; }
       #receiptPrintSheet { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; max-width: 100% !important; }
     }
@@ -79,6 +79,7 @@
 
       <div class="flex items-center gap-2 flex-wrap text-xs">
         <span id="userBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-semibold">Guest</span>
+        <button type="button" onclick="openAiModal()" class="px-3 py-1.5 rounded-lg bg-violet-500/20 text-violet-200 border border-violet-400/40 font-semibold">✨ MM AI</button>
         <button type="button" onclick="openModal('alertsModal')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🔔 Email Alerts</button>
         <button type="button" onclick="openModal('deliveryModal')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Delivery Zones</button>
         <button type="button" onclick="openSellerModal(null)" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">+ Seller Studio</button>
@@ -118,7 +119,7 @@
       <div class="space-y-1">
         <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">MM MARKET (@omer25091)</p>
         <h2 class="text-base sm:text-lg font-extrabold">Welcome to MM MARKET</h2>
-        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, email product alerts, printable escrow receipts, and Pi Mainnet escrow.</p>
+        <p class="text-xs text-slate-300">Global shared listings synced to Cloudflare KV, realistic pricing, seller Edit/Delete ownership, multilingual MM AI, printable escrow receipts, and Pi Mainnet escrow.</p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="openSellerModal(null)" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs">List Item</button>
@@ -163,12 +164,40 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
       <span>MM MARKET • Operator: <strong class="text-emerald-300">@omer25091</strong></span>
       <div class="flex items-center gap-4 flex-wrap">
+        <button type="button" onclick="openAiModal()" class="hover:text-violet-300">MM AI Assistant</button>
         <button type="button" onclick="openGate()" class="hover:text-emerald-300">Switch Account</button>
         <button type="button" onclick="openLegal('privacy')" class="hover:text-emerald-300">Privacy Policy</button>
         <button type="button" onclick="openLegal('terms')" class="hover:text-emerald-300">Terms & Conditions</button>
       </div>
     </div>
   </footer>
+
+  <!-- Multilingual MM AI Modal -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-3 max-h-[88vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-base text-violet-200">✨ MM AI Assistant</h3>
+          <p class="text-[11px] text-slate-400">Replies automatically in your prompt language • Zero cost hybrid mode</p>
+        </div>
+        <button type="button" onclick="closeModal('aiModal')" class="text-slate-400">✕</button>
+      </div>
+
+      <div id="aiChatBox" class="flex-1 overflow-y-auto space-y-2.5 text-xs pr-1 min-h-[180px]"></div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" onclick="quickAiPrompt('Muraho, nshaka kumenya uko kwishyura kuri Pi Escrow bikora')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300">RW: Escrow</button>
+        <button type="button" onclick="quickAiPrompt('How do I price livestock and shipping on MM MARKET?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-sky-300">EN: Pricing</button>
+        <button type="button" onclick="quickAiPrompt('Bonjour, comment imprimer mon reçu PDF?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300">FR: Reçu</button>
+        <button type="button" onclick="quickAiPrompt('Habari, bei ya usafiri na stock zikoje?')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] text-violet-300">SW: Stock</button>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <input id="aiInput" type="text" onkeydown="if(event.key==='Enter')sendAiMessage()" placeholder="Ask in Kinyarwanda, English, French, Swahili, Spanish..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button type="button" onclick="sendAiMessage()" class="px-4 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">Send</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Email Alerts Modal -->
   <div id="alertsModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 flex items-center justify-center p-4">
@@ -424,6 +453,86 @@
         navigator.clipboard?.writeText(text).catch(() => {});
         alert("English share message copied.");
       }
+    }
+
+    function detectReplyLanguage(text) {
+      const t = String(text || "").toLowerCase();
+      if (/\b(muraho|amakuru|nshaka|igiciro|inka|kwishyura|inyemezabwishyu|ubu|twongere)\b/.test(t)) return "rw";
+      if (/\b(bonjour|salut|prix|livraison|paiement|reçu|combien|merci)\b/.test(t)) return "fr";
+      if (/\b(habari|bei|usafiri|malipo|risiti|ng'ombe|nunua|asante)\b/.test(t)) return "sw";
+      if (/\b(hola|precio|envio|envío|pago|recibo|comprar|gracias)\b/.test(t)) return "es";
+      const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+      return ["rw", "fr", "sw", "es", "en"].includes(nav) ? nav : "en";
+    }
+
+    function buildMultilingualAiReply(promptText) {
+      const lang = detectReplyLanguage(promptText);
+      const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
+      const count = products.length;
+      const replies = {
+        rw: `MM AI (${country}): Kuri MM MARKET hari ibicuruzwa ${count}. Ubwishyu bukora kuri Pi Mainnet Escrow, wandika Order Notes muri Cart, hanyuma ugakoresha Print / PDF muri Orders. Niba uri gushyira igicuruzwa, shyiramo igiciro cya USD, stock, na shipping.`,
+        fr: `MM AI (${country}) : MM MARKET affiche ${count} article(s). Les paiements utilisent Pi Mainnet Escrow, ajoutez des notes dans le panier et imprimez/enregistrez un reçu PDF dans Commandes.`,
+        sw: `MM AI (${country}): MM MARKET ina bidhaa ${count}. Malipo hutumia Pi Mainnet Escrow, ongeza maelezo ya agizo kwenye Cart, kisha tumia Print / PDF kwenye Orders.`,
+        es: `MM AI (${country}): MM MARKET tiene ${count} artículo(s). Los pagos usan Pi Mainnet Escrow, agrega notas en el carrito y usa Print / PDF en Pedidos.`,
+        en: `MM AI (${country}): MM MARKET currently lists ${count} item(s). Payments use Pi Mainnet Escrow; add Order Notes in Cart and use Print / PDF in Orders. For new listings, set USD price, stock, and shipping.`
+      };
+      return replies[lang] || replies.en;
+    }
+
+    let aiMessages = [
+      { role: "assistant", text: "MM AI ready. Ask in Kinyarwanda, English, French, Swahili, or Spanish — I reply in your language." }
+    ];
+
+    function renderAiChat() {
+      const box = document.getElementById("aiChatBox");
+      if (!box) return;
+      box.innerHTML = aiMessages.map(m => `
+        <div class="rounded-xl px-3 py-2 ${m.role === "user" ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-100 ml-6" : "bg-slate-950 border border-slate-800 text-slate-200 mr-6"}">
+          <div class="text-[10px] font-bold uppercase tracking-wide ${m.role === "user" ? "text-emerald-300" : "text-violet-300"} mb-0.5">${m.role === "user" ? "You" : "MM AI"}</div>
+          <div>${esc(m.text)}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openAiModal() {
+      renderAiChat();
+      openModal("aiModal");
+    }
+
+    function quickAiPrompt(txt) {
+      document.getElementById("aiInput").value = txt;
+      sendAiMessage();
+    }
+
+    async function sendAiMessage() {
+      const inp = document.getElementById("aiInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      aiMessages.push({ role: "user", text });
+      renderAiChat();
+
+      const lang = detectReplyLanguage(text);
+      const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
+      let reply = buildMultilingualAiReply(text);
+
+      try {
+        const res = await fetch("/api/ai-assistant", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, lang, country })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.reply === "string" && data.reply.trim()) {
+            reply = data.reply.trim();
+          }
+        }
+      } catch (_) {}
+
+      aiMessages.push({ role: "assistant", text: reply });
+      renderAiChat();
     }
 
     function photoFallback(label, c1, c2) {
