@@ -1370,10 +1370,64 @@
     }
 
     function openLegal(type) {
-      document.getElementById("legalTitle").textContent = type === "privacy" ? "Privacy Policy" : "Terms & Conditions";
-      document.getElementById("legalBody").innerHTML = type === "privacy"
-        ? `<p>MM MARKET stores product listings in Cloudflare KV and processes payments strictly via official Pi Network SDK & Mainnet APIs. Your wallet passphrase is never requested or stored.</p>`
-        : `<p>Sellers are responsible for accurate product descriptions, pricing, and delivery timelines. Escrow funds settle on Pi Mainnet according to Pi Network guidelines.</p>`;
+      const isPrivacy = type === "privacy";
+      document.getElementById("legalTitle").textContent = isPrivacy
+        ? "Privacy Policy — MM MARKET"
+        : "Terms & Conditions — MM MARKET";
+
+      document.getElementById("legalBody").innerHTML = isPrivacy ? `
+        <p><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Operator:</strong> Nkuruziza Moses Omer (@omer25091) &nbsp;|&nbsp; <strong>Location:</strong> Solwezi, Zambia</p>
+
+        <h4 class="font-bold text-emerald-300">1. Information We Collect</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Account &amp; Identity:</strong> Pi username/handle (when signing in via Pi SDK), email address (when subscribing to Email Alerts), and selected country/region.</li>
+          <li><strong>Commerce &amp; Delivery Data:</strong> Buyer name, phone/WhatsApp, delivery address, Order Notes, cart items, order totals, and escrow payment/TXID references.</li>
+          <li><strong>Seller Listings:</strong> Product titles, categories, USD/Pi prices, stock counts, shipping scope/fees, city/country, and uploaded product photos.</li>
+          <li><strong>Technical &amp; AI Interaction Data:</strong> Browser storage (<code>localStorage</code>), language detection cues, and prompts sent to MM AI to generate contextual replies.</li>
+        </ul>
+
+        <h4 class="font-bold text-emerald-300">2. How We Use Information</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Publish and synchronize shared marketplace listings via Cloudflare KV and Worker APIs.</li>
+          <li>Coordinate Pi Mainnet escrow approval, completion, order receipts, and delivery fulfillment.</li>
+          <li>Send requested new-product email alerts with product images and links.</li>
+          <li>Provide multilingual conversational assistance in MM AI and localize currency/region displays.</li>
+        </ul>
+
+        <h4 class="font-bold text-emerald-300">3. Storage, Security &amp; Pi Wallet Safety</h4>
+        <p>MM MARKET <strong>never requests, collects, or stores</strong> your Pi Wallet passphrase or private keys. Payments are initiated through the official Pi Network SDK and server endpoints. Listing data is stored in Cloudflare KV, and session preferences/cart/orders may also be cached locally on your device.</p>
+
+        <h4 class="font-bold text-emerald-300">4. Third-Party Services</h4>
+        <p>The app integrates with Pi Network SDK/APIs, Cloudflare (Pages/Workers/KV), Google Maps embeds (for Delivery Zones), and optional AI endpoints. Those services operate under their own privacy terms.</p>
+
+        <h4 class="font-bold text-emerald-300">5. Retention, Your Rights &amp; Contact</h4>
+        <p>You may edit or delete listings you own, sign out, clear local browser data, or request removal of alert emails and order records. To exercise privacy rights or report an issue, contact the operator via the app's official channels referencing <strong>@omer25091 (MM MARKET)</strong>.</p>
+      ` : `
+        <p><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Operator:</strong> Nkuruziza Moses Omer (@omer25091) &nbsp;|&nbsp; <strong>Location:</strong> Solwezi, Zambia</p>
+
+        <h4 class="font-bold text-emerald-300">1. Scope &amp; Acceptance</h4>
+        <p>By accessing MM MARKET, you agree to these Terms &amp; Conditions and applicable laws (including consumer protection, cross-border trade, and livestock/agricultural rules where relevant). If you do not agree, do not transact on the platform.</p>
+
+        <h4 class="font-bold text-emerald-300">2. Marketplace Role &amp; Escrow Payments</h4>
+        <p>MM MARKET provides listing, discovery, and escrow workflow tools. Payments use Pi Mainnet escrow flows. Buyers must verify item details, shipping scope/fees, and stock before paying, and confirm receipt upon delivery so escrow settlement can proceed according to platform and Pi Network rules.</p>
+
+        <h4 class="font-bold text-emerald-300">3. Seller Obligations (Including Livestock &amp; Goods)</h4>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Sellers must provide accurate titles, realistic USD pricing, true stock levels, authentic photos, and lawful ownership of listed items.</li>
+          <li>For <strong>livestock</strong> (such as cattle) and perishable goods, sellers are solely responsible for health/veterinary compliance, transport permits, weight/condition disclosures, and biosecurity rules.</li>
+          <li>Prohibited, counterfeit, stolen, or illegal items are strictly forbidden; the operator may remove listings or restrict accounts.</li>
+        </ul>
+
+        <h4 class="font-bold text-emerald-300">4. Pricing, Rates, Shipping &amp; Receipts</h4>
+        <p>Pi amounts are calculated from the active USD-per-Pi rate mode selected in the interface. Shipping fees and delivery zones are set per listing or order. Printable/PDF receipts are provided for record-keeping; verify TXIDs independently where required.</p>
+
+        <h4 class="font-bold text-emerald-300">5. MM AI Disclaimer</h4>
+        <p>MM AI provides automated, context-aware informational responses and may make mistakes. Always double-check prices, stock, escrow status, and legal/veterinary requirements before completing a transaction.</p>
+
+        <h4 class="font-bold text-emerald-300">6. Disputes, Liability &amp; Governing Law</h4>
+        <p>Buyers and sellers should first attempt good-faith resolution using Order Notes, TXIDs, and receipts. To the maximum extent permitted by law, MM MARKET is provided "as is" without warranties of uninterrupted availability, and is governed by the laws applicable in <strong>Zambia</strong> (without prejudice to mandatory consumer protections in your jurisdiction).</p>
+      `;
+
       openModal("legalModal");
     }
 
