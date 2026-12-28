@@ -958,7 +958,7 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    // Stock Publicity / Auto-Rotating Carousel
+    // Stock Publicity / Auto-Rotating Carousel + Cloudflare KV Global Sync
     const PROMO_STORAGE_KEY = "mm_promos_v1";
     let promoSlides = JSON.parse(localStorage.getItem(PROMO_STORAGE_KEY) || "[]");
     let promoDraftPhotos = [];
@@ -966,7 +966,7 @@
     let promoTimer = null;
     let promoAutoPlay = true;
 
-    function compressImageFile(file, maxW = 900, quality = 0.76) {
+    function compressImageFile(file, maxW = 720, quality = 0.65) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -983,6 +983,45 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    function savePromoLocal() {
+      try { localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoSlides)); } catch (_) {}
+    }
+
+    async function syncPromosFromServer() {
+      try {
+        const res = await fetch("/api/promos");
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.promos) ? data.promos : []);
+        if (list.length) {
+          promoSlides = list;
+          savePromoLocal();
+          renderPromoCarousel();
+          startPromoAutoPlay();
+        }
+      } catch (_) {}
+    }
+
+    async function pushPromoToServer(action, payload) {
+      try {
+        const res = await fetch("/api/promos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, payload, actor: user?.handle || "Guest" })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data?.promos) ? data.promos : null);
+          if (list) {
+            promoSlides = list;
+            savePromoLocal();
+            renderPromoCarousel();
+            startPromoAutoPlay();
+          }
+        }
+      } catch (_) {}
     }
 
     function openPromoModal() {
@@ -1034,14 +1073,17 @@
     }
 
     function savePromoCampaign() {
+      if (!requireSignedIn("Sign in with Pi or Email to publish stock publicity.")) return;
       const prodId = document.getElementById("promoProductSelect")?.value || "";
       const prod = (products || []).find(x => x.id === prodId);
       const title = (document.getElementById("promoTitle")?.value || prod?.title || "MM MARKET Stock").trim();
       const caption = (document.getElementById("promoCaption")?.value || prod?.desc || "").trim();
       if (!promoDraftPhotos.length) return;
 
+      const owner = user?.handle || "@omer25091";
       const newSlides = promoDraftPhotos.map((image, idx) => ({
         id: `promo_${Date.now()}_${idx}`,
+        owner,
         productId: prod?.id || "",
         title,
         caption,
@@ -1052,11 +1094,12 @@
       }));
 
       promoSlides = [...newSlides, ...promoSlides];
-      try { localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoSlides)); } catch (_) {}
+      savePromoLocal();
       promoIndex = 0;
       closeModal("promoModal");
       renderPromoCarousel();
       startPromoAutoPlay();
+      pushPromoToServer("add", newSlides);
     }
 
     function getCurrentPromo() {
@@ -1123,14 +1166,22 @@
       startPromoAutoPlay();
     }
 
+    function canManagePromo(slide) {
+      if (!slide) return false;
+      if (!slide.owner) return user?.handle === "@omer25091";
+      return !!user && user.type !== "guest" && (user.handle === "@omer25091" || user.handle === slide.owner);
+    }
+
     function deleteCurrentPromo() {
       const slide = getCurrentPromo();
       if (!slide) return;
+      if (!canManagePromo(slide)) return;
       promoSlides = promoSlides.filter(s => s.id !== slide.id);
-      try { localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoSlides)); } catch (_) {}
+      savePromoLocal();
       promoIndex = 0;
       renderPromoCarousel();
       startPromoAutoPlay();
+      pushPromoToServer("delete", { id: slide.id });
     }
 
     function buyCurrentPromo() {
@@ -1548,8 +1599,10 @@
       if (localStorage.getItem("mm_welcome_v11") === "1") document.getElementById("welcomeBanner")?.classList.add("hidden");
       if (user) closeGate();
       renderPromoCarousel(); startPromoAutoPlay();
+      syncPromosFromServer();
       renderProducts(); loadServerProducts();
       registerCurrentUserSocial(); syncSocialFromServer();
+      setInterval(syncPromosFromServer, 8000);
       setInterval(syncSocialFromServer, 8000);
     })();
   </script>
