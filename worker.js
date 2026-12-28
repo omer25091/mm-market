@@ -123,6 +123,46 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    if (path === "/api/promos") {
+      const kv = env.MM_KV || env.MARKET_KV;
+      if (!kv) return json({ error: "KV binding missing" }, 500);
+
+      const key = "mm_promos_global_v1";
+      const raw = await kv.get(key);
+      let promos = [];
+      try {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) promos = parsed;
+          else if (Array.isArray(parsed?.promos)) promos = parsed.promos;
+        }
+      } catch (_) {
+        promos = [];
+      }
+
+      if (request.method === "GET") {
+        return json({ promos });
+      }
+
+      if (request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const action = body?.action;
+        const payload = body?.payload;
+
+        if (action === "add" && Array.isArray(payload)) {
+          const incomingIds = new Set(payload.map(x => x?.id).filter(Boolean));
+          promos = [...payload, ...promos.filter(p => !incomingIds.has(p.id))].slice(0, 30);
+        } else if (action === "delete" && payload?.id) {
+          promos = promos.filter(p => p.id !== payload.id);
+        }
+
+        await kv.put(key, JSON.stringify({ promos }));
+        return json({ promos });
+      }
+
+      return json({ error: "Method not allowed" }, 405);
+    }
+
     if (path === "/api/social") {
       const kv = env.MM_KV || env.MARKET_KV;
       if (!kv) return json({ error: "KV binding missing" }, 500);
