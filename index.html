@@ -978,7 +978,7 @@
     let promoTimer = null;
     let promoAutoPlay = true;
 
-    function compressImageFile(file, maxW = 480, quality = 0.55) {
+    function compressImageFile(file, maxW = 320, quality = 0.40) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -1066,7 +1066,7 @@
     async function onPromoPhotos(event) {
       const files = Array.from(event.target.files || []).slice(0, 8);
       for (const f of files) {
-        const dataUrl = await compressImageFile(f, 480, 0.55);
+        const dataUrl = await compressImageFile(f, 360, 0.45);
         promoDraftPhotos.push(dataUrl);
       }
       event.target.value = "";
@@ -1276,10 +1276,10 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 540, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
+          const maxW = 480, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const storyObj = { id: "st_" + Date.now(), author: user.handle, caption: prompt("Story caption:") || "Story update", image: canvas.toDataURL("image/jpeg", 0.65), createdAt: new Date().toISOString() };
+          const storyObj = { id: "st_" + Date.now(), author: user.handle, caption: prompt("Story caption:") || "Story update", image: canvas.toDataURL("image/jpeg", 0.55), createdAt: new Date().toISOString() };
           feedStories.unshift(storyObj); saveSocialLocal(); renderStories(); pushSocialAction("add_story", storyObj);
         };
         img.src = reader.result;
@@ -1300,10 +1300,10 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 600, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
+            const maxW = 480, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.65)); renderFeedPhotoPreview();
+            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.55)); renderFeedPhotoPreview();
           };
           img.src = reader.result;
         };
@@ -1513,13 +1513,18 @@
       const inp = document.getElementById("searchInput"); if (inp) inp.value = found.title;
       activeCat = "All"; renderPills(); renderProducts();
     }
+
+    let pendingSyncIds = new Set();
+
     async function loadServerProducts() {
       try {
         const res = await fetch("/api/products", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length) {
-            products = data;
+            const serverIds = new Set(data.map(x => x.id));
+            const unsyncedLocal = products.filter(p => pendingSyncIds.has(p.id) && !serverIds.has(p.id));
+            products = [...unsyncedLocal, ...data];
             persist();
           }
         }
@@ -1556,6 +1561,7 @@
     }
     function editById(id) { const p = products.find(x => x.id === id); if (p) openSellerModal(p); }
     async function deleteById(id) {
+      pendingSyncIds.delete(id);
       products = products.filter(p => p.id !== id);
       persist();
       renderProducts();
@@ -1571,22 +1577,27 @@
     async function onPhoto(e) {
       const f = e.target.files?.[0];
       if (!f) return;
-      pendingPhoto = await compressImageFile(f, 480, 0.55);
+      pendingPhoto = await compressImageFile(f, 320, 0.40);
       document.getElementById("photoPreview").src = pendingPhoto;
       document.getElementById("photoWrap").classList.remove("hidden");
       e.target.value = "";
     }
     function clearPhoto() { pendingPhoto = ""; document.getElementById("photoWrap").classList.add("hidden"); }
+
+    let isSavingListing = false;
+
     async function saveListing() {
+      if (isSavingListing) return;
       if (!requireSignedIn("Sign in first.")) return;
+
       const title = document.getElementById("sTitle").value.trim();
       const usdPrice = Number(document.getElementById("sUsd").value);
-      if (!title || !usdPrice) return;
+      if (!title || !Number.isFinite(usdPrice) || usdPrice <= 0) {
+        showSyncNotice("Shyiramo izina ry'icuruzwa n'igiciro cyumvikana.");
+        return;
+      }
 
-      const saveBtn = document.getElementById("saveBtn");
-      const origText = saveBtn ? saveBtn.textContent : "";
-      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
-
+      isSavingListing = true;
       const country = getCountryNameByCode(document.getElementById("sCountry").value);
       const city = document.getElementById("sCity").value.trim();
       const item = {
@@ -1606,36 +1617,35 @@
       };
 
       const method = editingId ? "PUT" : "POST";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
+      pendingSyncIds.add(item.id);
 
+      // 1. Erekana icuruzwa ku isoko AKO KANYA (0ms)
+      products = editingId
+        ? products.map(p => (p.id === editingId ? item : p))
+        : [item, ...products.filter(p => p.id !== item.id)];
+      persist();
+      renderProducts();
+      renderSellerHub();
+      closeModal("sellerModal");
+      showSyncNotice("⏳ Biri koherezwa kuri server kugira ngo abaguzi bose babibone...");
+      isSavingListing = false;
+
+      // 2. Kohereza kuri Cloudflare KV inyuma (background)
       try {
         const res = await fetch("/api/products", {
           method,
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item),
-          signal: controller.signal
+          body: JSON.stringify(item)
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data?.ok === false) {
-          showSyncNotice(`Server save failed (${res.status}): ${data?.error || "Check KV binding"}`);
-          return;
+          showSyncNotice(`⚠️ Server error (${res.status}): ${data?.error || "Check KV binding"}`);
+        } else {
+          pendingSyncIds.delete(item.id);
+          showSyncNotice("");
         }
-        showSyncNotice("");
-        products = editingId
-          ? products.map(p => (p.id === editingId ? item : p))
-          : [item, ...products.filter(p => p.id !== item.id)];
-        persist();
-        renderProducts();
-        renderSellerHub();
-        closeModal("sellerModal");
       } catch (e) {
-        showSyncNotice(e?.name === "AbortError"
-          ? "Slow network timeout — please check connection and retry."
-          : `Network error saving listing: ${e?.message || e}`);
-      } finally {
-        clearTimeout(timer);
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origText; }
+        showSyncNotice("⚠️ Umuyoboro watinze — icuruzwa ryagiye ku isoko, rizakomeza kuvugururwa.");
       }
     }
 
@@ -1696,9 +1706,15 @@
       syncPromosFromServer();
       renderProducts(); loadServerProducts();
       registerCurrentUserSocial(); syncSocialFromServer();
-      setInterval(loadServerProducts, 15000);
-      setInterval(syncPromosFromServer, 8000);
-      setInterval(syncSocialFromServer, 8000);
+      setInterval(() => {
+        if (!document.hidden) loadServerProducts();
+      }, 5000);
+      setInterval(() => {
+        if (!document.hidden) {
+          syncPromosFromServer();
+          syncSocialFromServer();
+        }
+      }, 6000);
     })();
   </script>
 </body>
