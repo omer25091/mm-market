@@ -890,6 +890,18 @@
     const fmtPi = v => toPi7(v).toFixed(7) + " π";
     const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
+    function showSyncNotice(msg) {
+      const notice = document.getElementById("syncNotice");
+      if (!notice) return;
+      if (!msg) {
+        notice.textContent = "";
+        notice.classList.add("hidden");
+        return;
+      }
+      notice.textContent = msg;
+      notice.classList.remove("hidden");
+    }
+
     function getPromoText() {
       const lang = localStorage.getItem("mm_lang_v1") || "en";
       return UI_TEXT[lang] || UI_TEXT.en;
@@ -991,7 +1003,7 @@
 
     async function syncPromosFromServer() {
       try {
-        const res = await fetch("/api/promos");
+        const res = await fetch("/api/promos", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data?.promos) ? data.promos : []);
@@ -1224,7 +1236,7 @@
       if (Array.isArray(state.messages)) feedDms = state.messages;
       saveSocialLocal(); refreshRecipientDropdown(); updateSocialBadges(); renderPeopleView(); renderFeed(); renderDmView();
     }
-    async function syncSocialFromServer() { try { const res = await fetch("/api/social"); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {} }
+    async function syncSocialFromServer() { try { const res = await fetch("/api/social", { cache: "no-store" }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {} }
     function registerCurrentUserSocial() {
       if (!user || user.type === "guest" || !user.handle) return;
       const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
@@ -1502,8 +1514,19 @@
       activeCat = "All"; renderPills(); renderProducts();
     }
     async function loadServerProducts() {
-      try { const res = await fetch("/api/products"); if (res.ok) { const data = await res.json(); if (Array.isArray(data) && data.length) { products = data; persist(); } } } catch (_) {}
-      renderProducts(); checkSharedProductLink();
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            products = data;
+            persist();
+          }
+        }
+      } catch (_) {}
+      renderProducts();
+      renderSellerHub();
+      checkSharedProductLink();
     }
 
     function renderProducts() {
@@ -1532,17 +1555,78 @@
       updateSellerCalc(); openModal("sellerModal");
     }
     function editById(id) { const p = products.find(x => x.id === id); if (p) openSellerModal(p); }
-    async function deleteById(id) { products = products.filter(p => p.id !== id); persist(); renderProducts(); renderSellerHub(); await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => {}); }
-    function onPhoto(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { pendingPhoto = r.result; document.getElementById("photoPreview").src = pendingPhoto; document.getElementById("photoWrap").classList.remove("hidden"); }; r.readAsDataURL(f); }
+    async function deleteById(id) {
+      products = products.filter(p => p.id !== id);
+      persist();
+      renderProducts();
+      renderSellerHub();
+      try {
+        const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        if (!res.ok) showSyncNotice(`Delete sync warning (${res.status})`);
+        else showSyncNotice("");
+      } catch (e) {
+        showSyncNotice(`Network error deleting listing: ${e?.message || e}`);
+      }
+    }
+    async function onPhoto(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingPhoto = await compressImageFile(f, 720, 0.65);
+      document.getElementById("photoPreview").src = pendingPhoto;
+      document.getElementById("photoWrap").classList.remove("hidden");
+      e.target.value = "";
+    }
     function clearPhoto() { pendingPhoto = ""; document.getElementById("photoWrap").classList.add("hidden"); }
     async function saveListing() {
       if (!requireSignedIn("Sign in first.")) return;
-      const title = document.getElementById("sTitle").value.trim(), usdPrice = Number(document.getElementById("sUsd").value); if (!title || !usdPrice) return;
-      const country = getCountryNameByCode(document.getElementById("sCountry").value), city = document.getElementById("sCity").value.trim();
-      const item = { id: editingId || ("p_" + Date.now()), title, usdPrice, category: document.getElementById("sCat").value, seller: user.handle, country, city, location: city ? `${city}, ${country}` : country, shippingScope: document.getElementById("sShipScope").value, shippingFeeUsd: Number(document.getElementById("sShipFeeUsd").value || 0), stock: Number(document.getElementById("sStock").value || 10), desc: document.getElementById("sDesc").value.trim(), image: pendingPhoto || photoFallback(title.slice(0, 20), "#065f46", "#0f172a") };
-      products = editingId ? products.map(p => p.id === editingId ? item : p) : [item, ...products];
-      persist(); renderProducts(); renderSellerHub(); closeModal("sellerModal");
-      await fetch("/api/products", { method: editingId ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }).catch(() => {});
+      const title = document.getElementById("sTitle").value.trim();
+      const usdPrice = Number(document.getElementById("sUsd").value);
+      if (!title || !usdPrice) return;
+
+      const saveBtn = document.getElementById("saveBtn");
+      const origText = saveBtn ? saveBtn.textContent : "";
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Saving..."; }
+
+      const country = getCountryNameByCode(document.getElementById("sCountry").value);
+      const city = document.getElementById("sCity").value.trim();
+      const item = {
+        id: editingId || ("p_" + Date.now()),
+        title,
+        usdPrice,
+        category: document.getElementById("sCat").value,
+        seller: user.handle,
+        country,
+        city,
+        location: city ? `${city}, ${country}` : country,
+        shippingScope: document.getElementById("sShipScope").value,
+        shippingFeeUsd: Number(document.getElementById("sShipFeeUsd").value || 0),
+        stock: Number(document.getElementById("sStock").value || 10),
+        desc: document.getElementById("sDesc").value.trim(),
+        image: pendingPhoto || photoFallback(title.slice(0, 20), "#065f46", "#0f172a")
+      };
+
+      const method = editingId ? "PUT" : "POST";
+      try {
+        const res = await fetch("/api/products", {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data?.ok === false) {
+          showSyncNotice(`Server save failed (${res.status}): ${data?.error || "Check KV binding or image size"}`);
+          return;
+        }
+        showSyncNotice("");
+        products = editingId ? products.map(p => p.id === editingId ? item : p) : [item, ...products.filter(p => p.id !== item.id)];
+        persist();
+        await loadServerProducts();
+        closeModal("sellerModal");
+      } catch (e) {
+        showSyncNotice(`Network error saving listing: ${e?.message || e}`);
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origText; }
+      }
     }
 
     function addToCart(id) { const p = products.find(x => x.id === id); if (!p) return; const ex = cart.find(c => c.id === id); if (ex) ex.qty++; else cart.push({ id: p.id, title: p.title, usdPrice: p.usdPrice, shippingScope: p.shippingScope || "Local Pickup", shippingFeeUsd: Number(p.shippingFeeUsd || 0), seller: p.seller, qty: 1 }); persist(); updateHeader(); }
@@ -1602,6 +1686,7 @@
       syncPromosFromServer();
       renderProducts(); loadServerProducts();
       registerCurrentUserSocial(); syncSocialFromServer();
+      setInterval(loadServerProducts, 15000);
       setInterval(syncPromosFromServer, 8000);
       setInterval(syncSocialFromServer, 8000);
     })();
