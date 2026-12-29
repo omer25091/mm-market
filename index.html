@@ -978,7 +978,7 @@
     let promoTimer = null;
     let promoAutoPlay = true;
 
-    function compressImageFile(file, maxW = 720, quality = 0.65) {
+    function compressImageFile(file, maxW = 480, quality = 0.55) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -1066,7 +1066,7 @@
     async function onPromoPhotos(event) {
       const files = Array.from(event.target.files || []).slice(0, 8);
       for (const f of files) {
-        const dataUrl = await compressImageFile(f);
+        const dataUrl = await compressImageFile(f, 480, 0.55);
         promoDraftPhotos.push(dataUrl);
       }
       event.target.value = "";
@@ -1276,10 +1276,10 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 640, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
+          const maxW = 540, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
           canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const storyObj = { id: "st_" + Date.now(), author: user.handle, caption: prompt("Story caption:") || "Story update", image: canvas.toDataURL("image/jpeg", 0.72), createdAt: new Date().toISOString() };
+          const storyObj = { id: "st_" + Date.now(), author: user.handle, caption: prompt("Story caption:") || "Story update", image: canvas.toDataURL("image/jpeg", 0.65), createdAt: new Date().toISOString() };
           feedStories.unshift(storyObj); saveSocialLocal(); renderStories(); pushSocialAction("add_story", storyObj);
         };
         img.src = reader.result;
@@ -1300,10 +1300,10 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 720, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
+            const maxW = 600, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.72)); renderFeedPhotoPreview();
+            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.65)); renderFeedPhotoPreview();
           };
           img.src = reader.result;
         };
@@ -1571,7 +1571,7 @@
     async function onPhoto(e) {
       const f = e.target.files?.[0];
       if (!f) return;
-      pendingPhoto = await compressImageFile(f, 720, 0.65);
+      pendingPhoto = await compressImageFile(f, 480, 0.55);
       document.getElementById("photoPreview").src = pendingPhoto;
       document.getElementById("photoWrap").classList.remove("hidden");
       e.target.value = "";
@@ -1606,25 +1606,35 @@
       };
 
       const method = editingId ? "PUT" : "POST";
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+
       try {
         const res = await fetch("/api/products", {
           method,
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(item)
+          body: JSON.stringify(item),
+          signal: controller.signal
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data?.ok === false) {
-          showSyncNotice(`Server save failed (${res.status}): ${data?.error || "Check KV binding or image size"}`);
+          showSyncNotice(`Server save failed (${res.status}): ${data?.error || "Check KV binding"}`);
           return;
         }
         showSyncNotice("");
-        products = editingId ? products.map(p => p.id === editingId ? item : p) : [item, ...products.filter(p => p.id !== item.id)];
+        products = editingId
+          ? products.map(p => (p.id === editingId ? item : p))
+          : [item, ...products.filter(p => p.id !== item.id)];
         persist();
-        await loadServerProducts();
+        renderProducts();
+        renderSellerHub();
         closeModal("sellerModal");
       } catch (e) {
-        showSyncNotice(`Network error saving listing: ${e?.message || e}`);
+        showSyncNotice(e?.name === "AbortError"
+          ? "Slow network timeout — please check connection and retry."
+          : `Network error saving listing: ${e?.message || e}`);
       } finally {
+        clearTimeout(timer);
         if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origText; }
       }
     }
