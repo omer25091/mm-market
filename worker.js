@@ -17,6 +17,10 @@ const escHtml = s =>
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[m]));
 
+function getKv(env) {
+  return env.MARKET_KV || env.MM_KV || null;
+}
+
 function parseDataUrlImage(dataUrl) {
   if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return null;
   const comma = dataUrl.indexOf(",");
@@ -33,7 +37,9 @@ function parseDataUrlImage(dataUrl) {
 }
 
 async function getSubscribers(env) {
-  const raw = await env.MARKET_KV.get("subscribers_v1");
+  const kv = getKv(env);
+  if (!kv) return [];
+  const raw = await kv.get("subscribers_v1");
   if (!raw) return [];
   try {
     const arr = JSON.parse(raw);
@@ -44,12 +50,14 @@ async function getSubscribers(env) {
 }
 
 async function saveSubscriber(env, email, country = "Zambia") {
+  const kv = getKv(env);
+  if (!kv) return false;
   const clean = String(email || "").trim().toLowerCase();
   if (!clean.includes("@") || clean.length > 180) return false;
   const list = await getSubscribers(env);
   if (!list.some(x => x.email === clean)) {
     list.unshift({ email: clean, country, createdAt: new Date().toISOString() });
-    await env.MARKET_KV.put("subscribers_v1", JSON.stringify(list.slice(0, 5000)));
+    await kv.put("subscribers_v1", JSON.stringify(list.slice(0, 5000)));
   }
   return true;
 }
@@ -73,7 +81,11 @@ async function sendNewProductEmails(env, origin, product) {
   const seller = escHtml(product.seller || "@omer25091");
   const loc = escHtml(product.location || [product.city, product.country].filter(Boolean).join(", ") || "Global");
   const usd = Number(product.usdPrice || 0).toFixed(2);
-  const ship = escHtml(`${product.shippingScope || "Local Pickup"} • ${Number(product.shippingFeeUsd || 0) > 0 ? "$" + Number(product.shippingFeeUsd).toFixed(2) + " USD" : "Free"}`);
+  const ship = escHtml(
+    `${product.shippingScope || "Local Pickup"} • ${
+      Number(product.shippingFeeUsd || 0) > 0 ? "$" + Number(product.shippingFeeUsd).toFixed(2) + " USD" : "Free"
+    }`
+  );
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;background:#0f172a;color:#f8fafc;border-radius:16px;overflow:hidden;border:1px solid #1e293b">
@@ -115,7 +127,7 @@ async function sendNewProductEmails(env, origin, product) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -124,7 +136,7 @@ export default {
     }
 
     if (path === "/api/promos") {
-      const kv = env.MM_KV || env.MARKET_KV;
+      const kv = getKv(env);
       if (!kv) return json({ error: "KV binding missing" }, 500);
 
       const key = "mm_promos_global_v1";
@@ -164,7 +176,7 @@ export default {
     }
 
     if (path === "/api/social") {
-      const kv = env.MM_KV || env.MARKET_KV;
+      const kv = getKv(env);
       if (!kv) return json({ error: "KV binding missing" }, 500);
 
       const key = "mm_social_state_v1";
@@ -243,7 +255,10 @@ export default {
     }
 
     if (path === "/api/products") {
-      const raw = await env.MARKET_KV.get("products_v1");
+      const kv = getKv(env);
+      if (!kv) return json({ error: "KV binding missing" }, 500);
+
+      const raw = await kv.get("products_v1");
       let list = [];
       try { list = raw ? JSON.parse(raw) : []; } catch (_) { list = []; }
       if (!Array.isArray(list)) list = [];
@@ -253,37 +268,42 @@ export default {
       }
 
       if (request.method === "POST") {
-        const item = await request.json();
-        if (!item?.id) item.id = "p_" + Date.now();
+        const item = await request.json().catch(() => null);
+        if (!item || !item.title) return json({ ok: false, error: "Invalid item payload" }, 400);
+        if (!item.id) item.id = "p_" + Date.now();
         list = [item, ...list.filter(p => p.id !== item.id)];
-        await env.MARKET_KV.put("products_v1", JSON.stringify(list));
-        let mail = { sent: 0 };
-        try {
-          mail = await sendNewProductEmails(env, url.origin, item);
-        } catch (e) {
-          mail = { sent: 0, error: e?.message || "email_error" };
-        }
-        return json({ ok: true, item, mail });
+        await kv.put("products_v1", JSON.stringify(list));
+
+        ctx?.waitUntil?.(
+          sendNewProductEmails(env, url.origin, item).catch(() => ({ sent: 0 }))
+        );
+
+        return json({ ok: true, item, queuedEmails: true });
       }
 
       if (request.method === "PUT") {
-        const item = await request.json();
+        const item = await request.json().catch(() => null);
+        if (!item || !item.id) return json({ ok: false, error: "Invalid item payload" }, 400);
         list = list.map(p => (p.id === item.id ? item : p));
-        await env.MARKET_KV.put("products_v1", JSON.stringify(list));
+        await kv.put("products_v1", JSON.stringify(list));
         return json({ ok: true, item });
       }
 
       if (request.method === "DELETE") {
         const id = url.searchParams.get("id");
         list = list.filter(p => p.id !== id);
-        await env.MARKET_KV.put("products_v1", JSON.stringify(list));
+        await kv.put("products_v1", JSON.stringify(list));
         return json({ ok: true, deleted: id });
       }
+
+      return json({ error: "Method not allowed" }, 405);
     }
 
     if (path === "/api/product-image") {
+      const kv = getKv(env);
+      if (!kv) return Response.redirect(`${url.origin}/`, 302);
       const id = url.searchParams.get("id") || "";
-      const raw = await env.MARKET_KV.get("products_v1");
+      const raw = await kv.get("products_v1");
       let list = [];
       try { list = raw ? JSON.parse(raw) : []; } catch (_) { list = []; }
       const prod = list.find(p => p.id === id);
