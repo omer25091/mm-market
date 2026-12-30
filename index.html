@@ -99,6 +99,7 @@
       <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs">
         <button type="button" onclick="openSellerModal(null); toggleMoreMenu(false)" data-i18n="sellerStudioBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold">+ Seller Studio</button>
         <button type="button" onclick="openPromoModal(); toggleMoreMenu(false)" data-i18n="promoAddMenuBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 font-semibold">📢 + Add Promo</button>
+        <button type="button" onclick="retryPendingSync(); toggleMoreMenu(false)" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-500/40 font-semibold">↻ Sync Now</button>
         <button type="button" onclick="openModal('alertsModal'); toggleMoreMenu(false)" data-i18n="alertsBtn" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">🔔 Email Alerts</button>
         <button type="button" onclick="openModal('deliveryModal'); toggleMoreMenu(false)" data-i18n="deliveryZonesBtn" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 font-semibold">Delivery Zones</button>
         <button type="button" onclick="openGate(); toggleMoreMenu(false)" data-i18n="switchAccount" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200">Switch Account</button>
@@ -323,7 +324,10 @@
     </section>
 
     <!-- Sync Notice -->
-    <div id="syncNotice" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200"></div>
+    <div id="syncNotice" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200 flex items-center justify-between gap-2">
+      <span id="syncNoticeText"></span>
+      <button type="button" onclick="retryPendingSync()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px] shrink-0">↻ Retry</button>
+    </div>
 
     <!-- Compact Welcome Banner -->
     <section id="welcomeBanner" class="home-section panel rounded-2xl p-3.5 sm:p-4 border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -546,7 +550,7 @@
       <textarea id="sDesc" rows="2" placeholder="Condition, weight, delivery details..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="document.getElementById('camInput').click()" class="py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs">📷 Camera</button>
-        <button type="button" onclick="document.getElementById('galInput').click()" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-xs">🖼️ Gallery</button>
+        <button type="button" onclick="document.getElementById('galInput').click()" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-xs">🖼️ Gallery (Any Photo)</button>
       </div>
       <input id="camInput" type="file" accept="image/*" capture="environment" onchange="onPhoto(event)" class="hidden" />
       <input id="galInput" type="file" accept="image/*" onchange="onPhoto(event)" class="hidden" />
@@ -651,6 +655,7 @@
   <script>
     const API_BASE = "https://mm-market-prod.mosesnkuruziza88.workers.dev";
     const CACHE_KEY = "mm_prod_cache_v1";
+    const PENDING_QUEUE_KEY = "mm_pending_sync_v1";
     const GCV_RATE = 314159;
     const DEFAULT_MARKET_RATE = 0.0569;
     const COUNTRIES = [
@@ -894,13 +899,14 @@
 
     function showSyncNotice(msg) {
       const notice = document.getElementById("syncNotice");
-      if (!notice) return;
+      const textEl = document.getElementById("syncNoticeText");
+      if (!notice || !textEl) return;
       if (!msg) {
-        notice.textContent = "";
+        textEl.textContent = "";
         notice.classList.add("hidden");
         return;
       }
-      notice.textContent = msg;
+      textEl.textContent = msg;
       notice.classList.remove("hidden");
     }
 
@@ -972,6 +978,93 @@
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
+    // Universal Photo Reader & Compressor (accepts ANY image format, safely fits Cloudflare KV)
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Failed to read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function compressImageFile(file, maxW = 560, quality = 0.58) {
+      const rawUrl = await readFileAsDataUrl(file);
+      if (!rawUrl.startsWith("data:image/")) return rawUrl;
+      if (rawUrl.startsWith("data:image/gif") || rawUrl.startsWith("data:image/svg+xml")) {
+        return rawUrl.length < 350000 ? rawUrl : photoFallback("MM MARKET", "#065f46", "#0f172a");
+      }
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            let out = canvas.toDataURL("image/jpeg", quality);
+            if (out.length > 260000) out = canvas.toDataURL("image/jpeg", 0.38);
+            resolve(out);
+          } catch (_) {
+            resolve(rawUrl);
+          }
+        };
+        img.onerror = () => resolve(rawUrl);
+        img.src = rawUrl;
+      });
+    }
+
+    // Pending Sync Queue (ensures failed/slow uploads sync to Cloudflare KV)
+    function readPendingQueue() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) { return []; }
+    }
+    function writePendingQueue(q) {
+      try { localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(q)); } catch (_) {}
+    }
+    function enqueuePendingProduct(item, method = "POST") {
+      const q = readPendingQueue().filter(x => x.item?.id !== item.id);
+      q.unshift({ item, method, queuedAt: Date.now() });
+      writePendingQueue(q.slice(0, 30));
+    }
+    function removePendingProduct(id) {
+      writePendingQueue(readPendingQueue().filter(x => x.item?.id !== id));
+    }
+
+    async function retryPendingSync() {
+      const q = readPendingQueue();
+      if (!q.length) {
+        await loadServerProducts();
+        await syncPromosFromServer();
+        showSyncNotice("");
+        return;
+      }
+      showSyncNotice(`⏳ Syncing ${q.length} pending item(s) to server...`);
+      for (const entry of [...q]) {
+        try {
+          const res = await fetch(`${API_BASE}/api/products`, {
+            method: entry.method || "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry.item)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data?.ok !== false) {
+            removePendingProduct(entry.item.id);
+          }
+        } catch (_) {}
+      }
+      await loadServerProducts();
+      const left = readPendingQueue().length;
+      if (left === 0) showSyncNotice("");
+      else showSyncNotice(`⚠️ ${left} item(s) still waiting for server sync.`);
+    }
+
     // Stock Publicity / Auto-Rotating Carousel + Cloudflare KV Global Sync
     const PROMO_STORAGE_KEY = "mm_promos_v1";
     let promoSlides = JSON.parse(localStorage.getItem(PROMO_STORAGE_KEY) || "[]");
@@ -980,25 +1073,6 @@
     let promoTimer = null;
     let promoAutoPlay = true;
     let promosSyncedFromServer = false;
-
-    function compressImageFile(file, maxW = 320, quality = 0.40) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
 
     function savePromoLocal() {
       try { localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoSlides)); } catch (_) {}
@@ -1078,7 +1152,7 @@
     async function onPromoPhotos(event) {
       const files = Array.from(event.target.files || []).slice(0, 8);
       for (const f of files) {
-        const dataUrl = await compressImageFile(f, 360, 0.45);
+        const dataUrl = await compressImageFile(f, 520, 0.52);
         promoDraftPhotos.push(dataUrl);
       }
       event.target.value = "";
@@ -1286,22 +1360,13 @@
       if (sub === "notifs") renderNotifsView();
     }
 
-    function onCreateStoryPhoto(event) {
+    async function onCreateStoryPhoto(event) {
       if (!requireSignedIn("Sign in with Pi or Email to post a story.")) return;
       const file = event.target.files?.[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 480, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
-          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const storyObj = { id: "st_" + Date.now(), author: user.handle, caption: prompt("Story caption:") || "Story update", image: canvas.toDataURL("image/jpeg", 0.55), createdAt: new Date().toISOString() };
-          feedStories.unshift(storyObj); saveSocialLocal(); renderStories(); pushSocialAction("add_story", storyObj);
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file); event.target.value = "";
+      const compressed = await compressImageFile(file, 640, 0.62);
+      const storyObj = { id: "st_" + Date.now(), author: user.handle, caption: prompt("Story caption:") || "Story update", image: compressed, createdAt: new Date().toISOString() };
+      feedStories.unshift(storyObj); saveSocialLocal(); renderStories(); pushSocialAction("add_story", storyObj);
+      event.target.value = "";
     }
     function openStoryViewer(id) { const st = feedStories.find(s => s.id === id); if (!st) return; document.getElementById("storyViewerAuthor").textContent = st.author; document.getElementById("storyViewerTime").textContent = new Date(st.createdAt).toLocaleString(); document.getElementById("storyViewerImg").src = st.image; document.getElementById("storyViewerCaption").textContent = st.caption || ""; openModal("storyModal"); }
     function renderStories() {
@@ -1311,22 +1376,14 @@
       strip.innerHTML = createCard + cards;
     }
 
-    function onFeedPhoto(event) {
-      Array.from(event.target.files || []).slice(0, 4).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const maxW = 480, scale = img.width > maxW ? maxW / img.width : 1, canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            feedPhotoList.push(canvas.toDataURL("image/jpeg", 0.55)); renderFeedPhotoPreview();
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
+    async function onFeedPhoto(event) {
+      const files = Array.from(event.target.files || []).slice(0, 4);
+      for (const file of files) {
+        const compressed = await compressImageFile(file, 560, 0.58);
+        feedPhotoList.push(compressed);
+      }
       event.target.value = "";
+      renderFeedPhotoPreview();
     }
     function renderFeedPhotoPreview() {
       const wrap = document.getElementById("feedPhotoPreviewWrap"), grid = document.getElementById("feedPhotoPreviewGrid"); if (!wrap || !grid) return;
@@ -1556,8 +1613,6 @@
       activeCat = "All"; renderPills(); renderProducts();
     }
 
-    let pendingSyncIds = new Set();
-
     async function loadServerProducts() {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5000);
@@ -1571,13 +1626,15 @@
           const data = Array.isArray(raw)
             ? raw
             : (Array.isArray(raw?.products) ? raw.products : (Array.isArray(raw?.items) ? raw.items : []));
+          const pending = readPendingQueue();
+          const pendingIds = new Set(pending.map(x => x.item?.id).filter(Boolean));
           if (data.length) {
             const serverIds = new Set(data.map(x => x.id));
-            const unsyncedLocal = products.filter(p => pendingSyncIds.has(p.id) && !serverIds.has(p.id));
+            const unsyncedLocal = pending.map(x => x.item).filter(p => p && !serverIds.has(p.id));
             products = [...unsyncedLocal, ...data];
             productsSyncedFromServer = true;
             persist();
-          } else if (productsSyncedFromServer) {
+          } else if (productsSyncedFromServer && !pendingIds.size) {
             products = [];
             persist();
           }
@@ -1593,6 +1650,7 @@
 
     function renderProducts() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim(), countryFilter = document.getElementById("filterCountrySelect")?.value || "All", shipFilter = document.getElementById("filterShipSelect")?.value || "All", sort = document.getElementById("sortSelect").value;
+      const pendingIds = new Set(readPendingQueue().map(x => x.item?.id).filter(Boolean));
       let list = products.filter(p => {
         const locText = [p.location, p.city, p.country].filter(Boolean).join(" ");
         return (activeCat === "All" || p.category === activeCat) && (countryFilter === "All" || locText.toLowerCase().includes(countryFilter.toLowerCase())) && (shipFilter === "All" || (p.shippingScope || "Local Pickup") === shipFilter) && (!q || (p.title + " " + p.seller + " " + p.category + " " + locText + " " + (p.desc || "")).toLowerCase().includes(q));
@@ -1603,7 +1661,8 @@
       document.getElementById("countBadge").textContent = `${list.length} items`;
       document.getElementById("productsGrid").innerHTML = list.map(p => {
         const pi = toPiFromUsd(p.usdPrice), owned = canManage(p), fb = esc(p.fallback || photoFallback(p.category, "#1e293b", "#020617")), shipScope = esc(p.shippingScope || "Local Pickup"), shipFee = Number(p.shippingFeeUsd || 0), shipText = shipFee > 0 ? `${shipScope} • $${shipFee.toFixed(2)}` : `${shipScope} • Free`, stockText = p.stock !== undefined ? `Stock: ${esc(p.stock)}` : "";
-        return `<article class="card rounded-2xl overflow-hidden flex flex-col justify-between"><div><div class="relative"><img src="${esc(p.image)}" onerror="this.onerror=null;this.src='${fb}';" alt="${esc(p.title)}" class="w-full h-44 object-cover bg-slate-950" /><span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-950/85 border border-sky-400/40 text-[10px] font-bold text-sky-300">🚚 ${shipText}</span>${stockText ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/85 border border-emerald-400/40 text-[10px] font-bold text-emerald-300">${stockText}</span>` : ""}</div><div class="p-3.5 space-y-1"><div class="flex justify-between text-[11px] text-slate-400"><span>${esc(p.category)}</span><span>${esc(p.seller)}</span></div><h3 class="font-extrabold text-sm">${esc(p.title)}</h3><p class="text-[11px] text-emerald-300 font-semibold">📍 ${esc(p.location || p.country || "Global")}</p><p class="text-xs text-slate-400">${esc(p.desc || "")}</p></div></div><div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80 space-y-2"><div class="flex items-center justify-between gap-2"><div><div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div><div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div></div><div class="flex items-center gap-1.5"><button type="button" onclick="shareProduct('${esc(p.id)}')" title="Share link" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs">🔗 Share</button><button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">+ Cart</button></div></div>${owned ? `<div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold">Delete</button></div>` : ""}</div></article>`;
+        const pendingBadge = pendingIds.has(p.id) ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">⏳ Syncing</span>` : "";
+        return `<article class="card rounded-2xl overflow-hidden flex flex-col justify-between"><div><div class="relative"><img src="${esc(p.image)}" onerror="this.onerror=null;this.src='${fb}';" alt="${esc(p.title)}" class="w-full h-44 object-cover bg-slate-950" /><span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-950/85 border border-sky-400/40 text-[10px] font-bold text-sky-300">🚚 ${shipText}</span>${stockText ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/85 border border-emerald-400/40 text-[10px] font-bold text-emerald-300">${stockText}</span>` : ""}${pendingBadge}</div><div class="p-3.5 space-y-1"><div class="flex justify-between text-[11px] text-slate-400"><span>${esc(p.category)}</span><span>${esc(p.seller)}</span></div><h3 class="font-extrabold text-sm">${esc(p.title)}</h3><p class="text-[11px] text-emerald-300 font-semibold">📍 ${esc(p.location || p.country || "Global")}</p><p class="text-xs text-slate-400">${esc(p.desc || "")}</p></div></div><div class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/80 space-y-2"><div class="flex items-center justify-between gap-2"><div><div class="text-amber-300 font-mono font-extrabold text-xs">${fmtPi(pi)}</div><div class="text-[11px] text-slate-400">$${Number(p.usdPrice || 0).toFixed(2)} USD</div></div><div class="flex items-center gap-1.5"><button type="button" onclick="shareProduct('${esc(p.id)}')" title="Share link" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 font-bold text-xs">🔗 Share</button><button type="button" onclick="addToCart('${esc(p.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">+ Cart</button></div></div>${owned ? `<div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="editById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Edit</button><button type="button" onclick="deleteById('${esc(p.id)}')" class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold">Delete</button></div>` : ""}</div></article>`;
       }).join("");
     }
 
@@ -1618,7 +1677,7 @@
     }
     function editById(id) { const p = products.find(x => x.id === id); if (p) openSellerModal(p); }
     async function deleteById(id) {
-      pendingSyncIds.delete(id);
+      removePendingProduct(id);
       products = products.filter(p => p.id !== id);
       persist();
       renderProducts();
@@ -1634,7 +1693,7 @@
     async function onPhoto(e) {
       const f = e.target.files?.[0];
       if (!f) return;
-      pendingPhoto = await compressImageFile(f, 320, 0.40);
+      pendingPhoto = await compressImageFile(f, 560, 0.58);
       document.getElementById("photoPreview").src = pendingPhoto;
       document.getElementById("photoWrap").classList.remove("hidden");
       e.target.value = "";
@@ -1674,7 +1733,7 @@
       };
 
       const method = editingId ? "PUT" : "POST";
-      pendingSyncIds.add(item.id);
+      enqueuePendingProduct(item, method);
 
       products = editingId
         ? products.map(p => (p.id === editingId ? item : p))
@@ -1694,13 +1753,14 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || data?.ok === false) {
-          showSyncNotice(`⚠️ Server error (${res.status}): ${data?.error || "Check KV binding"}`);
+          showSyncNotice(`⚠️ Server error (${res.status}): ${data?.error || "Check KV binding"} — kanda Retry.`);
         } else {
-          pendingSyncIds.delete(item.id);
+          removePendingProduct(item.id);
+          await loadServerProducts();
           showSyncNotice("");
         }
       } catch (e) {
-        showSyncNotice("⚠️ Umuyoboro watinze — icuruzwa ryagiye ku isoko, rizakomeza kuvugururwa.");
+        showSyncNotice("⚠️ Umuyoboro watinze — icuruzwa riri muri queue, kanda Retry.");
       }
     }
 
@@ -1761,6 +1821,7 @@
       syncPromosFromServer();
       renderProducts();
       loadServerProducts();
+      if (readPendingQueue().length) retryPendingSync();
       registerCurrentUserSocial(); syncSocialFromServer();
       setInterval(() => {
         if (!document.hidden) loadServerProducts();
