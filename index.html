@@ -650,7 +650,6 @@
 
   <script>
     const API_BASE = "https://mm-market-prod.mosesnkuruziza88.workers.dev";
-    const CACHE_KEY = "mm_prod_cache_v1";
     const GCV_RATE = 314159;
     const DEFAULT_MARKET_RATE = 0.0569;
     const COUNTRIES = [
@@ -1004,10 +1003,8 @@
     }
 
     async function syncPromosFromServer() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const res = await fetch(`${API_BASE}/api/promos?t=${Date.now()}`, { cache: "no-store", signal: controller.signal });
+        const res = await fetch(`${API_BASE}/api/promos?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data?.promos) ? data.promos : []);
@@ -1018,7 +1015,6 @@
           startPromoAutoPlay();
         }
       } catch (_) {}
-      finally { clearTimeout(timer); }
     }
 
     async function pushPromoToServer(action, payload) {
@@ -1241,12 +1237,7 @@
       if (Array.isArray(state.messages)) feedDms = state.messages;
       saveSocialLocal(); refreshRecipientDropdown(); updateSocialBadges(); renderPeopleView(); renderFeed(); renderDmView();
     }
-    async function syncSocialFromServer() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      try { const res = await fetch(`${API_BASE}/api/social?t=${Date.now()}`, { cache: "no-store", signal: controller.signal }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {}
-      finally { clearTimeout(timer); }
-    }
+    async function syncSocialFromServer() { try { const res = await fetch(`${API_BASE}/api/social?t=${Date.now()}`, { cache: "no-store" }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {} }
     function registerCurrentUserSocial() {
       if (!user || user.type === "guest" || !user.handle) return;
       const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
@@ -1447,26 +1438,7 @@
     function saveBuyerProfile() { const profile = { name: document.getElementById("profName").value.trim(), phone: document.getElementById("profPhone").value.trim(), address: document.getElementById("profAddress").value.trim(), notes: document.getElementById("profNotes").value.trim() }; localStorage.setItem("mm_buyer_profile_v11", JSON.stringify(profile)); applySavedBuyerProfileToCart(); document.getElementById("profStatus").textContent = "✓"; }
 
     const DEFAULTS = [{ id: "p1", title: "Organic Solwezi Potatoes (25kg)", usdPrice: 14.50, category: "Agriculture", seller: "@omer25091", country: "Zambia", city: "Solwezi", location: "Solwezi, Zambia", shippingScope: "Local Delivery", shippingFeeUsd: 2.00, stock: 15, desc: "Freshly harvested irrigated potatoes.", image: photoFallback("SOLWEZI POTATOES 25KG", "#065f46", "#0f172a"), fallback: photoFallback("SOLWEZI POTATOES 25KG", "#065f46", "#0f172a") }];
-
-    function readCachedProducts() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-        if (Array.isArray(raw?.items) && raw.items.length) return raw.items;
-      } catch (_) {}
-      try {
-        const local = JSON.parse(localStorage.getItem("mm_prod_v11") || "null");
-        if (Array.isArray(local) && local.length) return local;
-      } catch (_) {}
-      return DEFAULTS;
-    }
-
-    function writeCachedProducts(list) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), items: list }));
-      } catch (_) {}
-    }
-
-    let products = readCachedProducts();
+    let products = JSON.parse(localStorage.getItem("mm_prod_v11") || "null") || DEFAULTS;
     let cart = JSON.parse(localStorage.getItem("mm_cart_v11") || "[]");
     let orders = JSON.parse(localStorage.getItem("mm_ord_v11") || "[]");
     let user = JSON.parse(localStorage.getItem("mm_user_v11") || "null");
@@ -1476,12 +1448,7 @@
     let activeCat = "All", editingId = null, pendingPhoto = "", piUser = null, piReady = false;
     const toPiFromUsd = usd => toPi7(Number(usd || 0) / rateUsd);
 
-    function persist() {
-      try { localStorage.setItem("mm_prod_v11", JSON.stringify(products)); } catch (_) {}
-      writeCachedProducts(products);
-      try { localStorage.setItem("mm_cart_v11", JSON.stringify(cart)); } catch (_) {}
-      try { localStorage.setItem("mm_ord_v11", JSON.stringify(orders)); } catch (_) {}
-    }
+    function persist() { try { localStorage.setItem("mm_prod_v11", JSON.stringify(products)); } catch (_) {} try { localStorage.setItem("mm_cart_v11", JSON.stringify(cart)); } catch (_) {} try { localStorage.setItem("mm_ord_v11", JSON.stringify(orders)); } catch (_) {} }
     function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); }
     function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
     function openGate() { document.getElementById("gateScreen")?.classList.remove("hidden"); }
@@ -1551,13 +1518,8 @@
     let pendingSyncIds = new Set();
 
     async function loadServerProducts() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const res = await fetch(`${API_BASE}/api/products?t=${Date.now()}`, {
-          cache: "no-store",
-          signal: controller.signal
-        });
+        const res = await fetch(`${API_BASE}/api/products?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const raw = await res.json();
           const data = Array.isArray(raw)
@@ -1571,9 +1533,6 @@
           }
         }
       } catch (_) {}
-      finally {
-        clearTimeout(timer);
-      }
       renderProducts();
       renderSellerHub();
       checkSharedProductLink();
@@ -1664,6 +1623,7 @@
       const method = editingId ? "PUT" : "POST";
       pendingSyncIds.add(item.id);
 
+      // 1. Erekana icuruzwa ku isoko AKO KANYA (0ms)
       products = editingId
         ? products.map(p => (p.id === editingId ? item : p))
         : [item, ...products.filter(p => p.id !== item.id)];
@@ -1674,6 +1634,7 @@
       showSyncNotice("⏳ Biri koherezwa kuri server kugira ngo abaguzi bose babibone...");
       isSavingListing = false;
 
+      // 2. Kohereza kuri Cloudflare KV inyuma (background)
       try {
         const res = await fetch(`${API_BASE}/api/products`, {
           method,
@@ -1747,8 +1708,7 @@
       if (user) closeGate();
       renderPromoCarousel(); startPromoAutoPlay();
       syncPromosFromServer();
-      renderProducts();
-      loadServerProducts();
+      renderProducts(); loadServerProducts();
       registerCurrentUserSocial(); syncSocialFromServer();
       setInterval(() => {
         if (!document.hidden) loadServerProducts();
