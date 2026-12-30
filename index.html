@@ -649,6 +649,7 @@
   </div>
 
   <script>
+    const API_BASE = "https://mm-market-prod.mosesnkuruziza88.workers.dev";
     const GCV_RATE = 314159;
     const DEFAULT_MARKET_RATE = 0.0569;
     const COUNTRIES = [
@@ -1003,7 +1004,7 @@
 
     async function syncPromosFromServer() {
       try {
-        const res = await fetch("/api/promos", { cache: "no-store" });
+        const res = await fetch(`${API_BASE}/api/promos?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data?.promos) ? data.promos : []);
@@ -1018,7 +1019,7 @@
 
     async function pushPromoToServer(action, payload) {
       try {
-        const res = await fetch("/api/promos", {
+        const res = await fetch(`${API_BASE}/api/promos`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action, payload, actor: user?.handle || "Guest" })
@@ -1226,7 +1227,7 @@
       try { localStorage.setItem("mm_notifs_v12", JSON.stringify(feedNotifs)); } catch (_) {}
     }
     async function pushSocialAction(action, payload) {
-      try { const res = await fetch("/api/social", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload }) }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {}
+      try { const res = await fetch(`${API_BASE}/api/social`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, payload }) }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {}
     }
     function applyServerSocialState(state) {
       if (!state) return;
@@ -1236,7 +1237,7 @@
       if (Array.isArray(state.messages)) feedDms = state.messages;
       saveSocialLocal(); refreshRecipientDropdown(); updateSocialBadges(); renderPeopleView(); renderFeed(); renderDmView();
     }
-    async function syncSocialFromServer() { try { const res = await fetch("/api/social", { cache: "no-store" }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {} }
+    async function syncSocialFromServer() { try { const res = await fetch(`${API_BASE}/api/social?t=${Date.now()}`, { cache: "no-store" }); if (res.ok) applyServerSocialState(await res.json()); } catch (_) {} }
     function registerCurrentUserSocial() {
       if (!user || user.type === "guest" || !user.handle) return;
       const country = getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM");
@@ -1460,7 +1461,7 @@
       const statusEl = document.getElementById(source === "gate" ? "gateStatus" : "payStatus");
       if (!window.Pi?.authenticate) { if (statusEl) statusEl.textContent = "Pi SDK"; return false; }
       try {
-        const auth = await window.Pi.authenticate(["username", "payments"], p => fetch("/api/pi/incomplete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: p?.identifier, txid: p?.transaction?.txid }) }).catch(() => {}));
+        const auth = await window.Pi.authenticate(["username", "payments"], p => fetch(`${API_BASE}/api/pi/incomplete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: p?.identifier, txid: p?.transaction?.txid }) }).catch(() => {}));
         piUser = auth.user; piReady = true; user = { type: "pi", handle: "@" + (auth.user?.username || "pioneer") };
         localStorage.setItem("mm_user_v11", JSON.stringify(user)); updateHeader(); closeGate(); renderProducts(); registerCurrentUserSocial(); return true;
       } catch (e) { if (statusEl) statusEl.textContent = e?.message || "Error"; return false; }
@@ -1469,13 +1470,13 @@
       const email = document.getElementById("gateEmail").value.trim(); if (!email.includes("@")) return;
       syncGateCountry(); user = { type: "email", handle: email.split("@")[0], email };
       localStorage.setItem("mm_user_v11", JSON.stringify(user));
-      fetch("/api/subscribers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) }).catch(() => {});
+      fetch(`${API_BASE}/api/subscribers`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) }).catch(() => {});
       updateHeader(); closeGate(); renderProducts(); registerCurrentUserSocial();
     }
     function subscribeEmailAlerts() {
       const email = document.getElementById("alertEmailInput").value.trim(), st = document.getElementById("alertStatus");
       if (!email.includes("@")) { st.textContent = "Invalid email"; return; }
-      fetch("/api/subscribers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) })
+      fetch(`${API_BASE}/api/subscribers`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, country: getCountryNameByCode(localStorage.getItem("mm_country_v11") || "ZM") }) })
         .then(() => { st.textContent = "✓ Subscribed: " + email; }).catch(() => { st.textContent = "✓ Saved"; });
     }
     function enterGuest() { syncGateCountry(); user = { type: "guest", handle: "Guest" }; localStorage.setItem("mm_user_v11", JSON.stringify(user)); updateHeader(); closeGate(); renderProducts(); }
@@ -1518,10 +1519,13 @@
 
     async function loadServerProducts() {
       try {
-        const res = await fetch("/api/products", { cache: "no-store" });
+        const res = await fetch(`${API_BASE}/api/products?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length) {
+          const raw = await res.json();
+          const data = Array.isArray(raw)
+            ? raw
+            : (Array.isArray(raw?.products) ? raw.products : (Array.isArray(raw?.items) ? raw.items : []));
+          if (data.length) {
             const serverIds = new Set(data.map(x => x.id));
             const unsyncedLocal = products.filter(p => pendingSyncIds.has(p.id) && !serverIds.has(p.id));
             products = [...unsyncedLocal, ...data];
@@ -1567,7 +1571,7 @@
       renderProducts();
       renderSellerHub();
       try {
-        const res = await fetch(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        const res = await fetch(`${API_BASE}/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
         if (!res.ok) showSyncNotice(`Delete sync warning (${res.status})`);
         else showSyncNotice("");
       } catch (e) {
@@ -1632,7 +1636,7 @@
 
       // 2. Kohereza kuri Cloudflare KV inyuma (background)
       try {
-        const res = await fetch("/api/products", {
+        const res = await fetch(`${API_BASE}/api/products`, {
           method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(item)
@@ -1666,9 +1670,9 @@
       if (!piReady && !(await signInPi("cart"))) return;
       const { shipUsd, totalUsd } = calcCartTotals(), amountPi = toPiFromUsd(totalUsd);
       window.Pi.createPayment({ amount: amountPi, memo: "MM MARKET", metadata: { items: cart } }, {
-        onReadyForServerApproval: paymentId => fetch("/api/pi/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId }) }),
+        onReadyForServerApproval: paymentId => fetch(`${API_BASE}/api/pi/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId }) }),
         onReadyForServerCompletion: async (paymentId, txid) => {
-          await fetch("/api/pi/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId, txid }) });
+          await fetch(`${API_BASE}/api/pi/complete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId, txid }) });
           orders.unshift({ id: paymentId, txid, status: "Escrow Held", amountPi, shippingUsd: shipUsd, totalUsd, items: [...cart], buyer: { name: document.getElementById("buyerName").value, phone: document.getElementById("buyerPhone").value, address: document.getElementById("buyerAddress").value, notes: document.getElementById("buyerNotes").value }, createdAt: new Date().toISOString() });
           cart = []; persist(); updateHeader(); renderCart(); st.textContent = "✓";
         },
