@@ -3,41 +3,46 @@
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // 1. CORS Preflight
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders() });
     }
 
-    // 2. API: Products (GET, POST, PUT, DELETE)
+    if (path === "/api/health") {
+      const kv = getKV(env);
+      return json({ ok: true, kvBound: Boolean(kv), time: new Date().toISOString() });
+    }
+
     if (path === "/api/products") {
       return handleProducts(request, env, url);
     }
 
-    // 3. API: Promos (GET, POST)
     if (path === "/api/promos") {
-      return handleListEndpoint(request, env, "promos_v1", "promos");
+      return handlePromos(request, env, url);
     }
 
-    // 4. API: Social (GET, POST)
     if (path === "/api/social") {
       return handleSocial(request, env);
     }
 
-    // 5. API: Subscribers / Email alerts
     if (path === "/api/subscribers") {
       return handleSubscribers(request, env);
     }
 
-    // 6. Pi Payment hooks (safe JSON responses so client never hangs)
     if (path.startsWith("/api/pi/")) {
       return json({ ok: true, route: path });
     }
 
-    // 7. Serve static assets (index.html, etc.) from Workers Assets binding
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
-      const res = await env.ASSETS.fetch(request);
-      if (res.status !== 404 || !path.startsWith("/api/")) {
-        return res;
+      const assetRes = await env.ASSETS.fetch(request);
+      if (assetRes.status !== 404 || !path.startsWith("/api/")) {
+        const headers = new Headers(assetRes.headers);
+        headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+        headers.set("CDN-Cache-Control", "no-store");
+        return new Response(assetRes.body, {
+          status: assetRes.status,
+          statusText: assetRes.statusText,
+          headers
+        });
       }
     }
 
@@ -50,7 +55,8 @@ function corsHeaders() {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Cache-Control": "no-store, no-cache, must-revalidate"
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "CDN-Cache-Control": "no-store"
   };
 }
 
@@ -151,19 +157,26 @@ async function handleProducts(request, env, url) {
   }
 }
 
-async function handleListEndpoint(request, env, kvKey, fieldName) {
+async function handlePromos(request, env, url) {
   const kv = getKV(env);
   if (!kv) return json({ ok: false, error: "Missing MARKET_KV binding." }, 500);
 
   try {
-    const existing = (await kv.get(kvKey, { type: "json" })) || [];
+    const existing = (await kv.get("promos_v1", { type: "json" })) || [];
     const list = Array.isArray(existing) ? existing : [];
 
     if (request.method === "GET") {
-      return json({ ok: true, [fieldName]: list }, 200);
+      return json({ ok: true, promos: list }, 200);
     }
 
-    if (request.method === "POST") {
+    if (request.method === "DELETE") {
+      const id = url.searchParams.get("id") || "";
+      const nextList = id ? list.filter(x => x.id !== id) : list;
+      await kv.put("promos_v1", JSON.stringify(nextList));
+      return json({ ok: true, promos: nextList }, 200);
+    }
+
+    if (request.method === "POST" || request.method === "PUT") {
       const body = await request.json().catch(() => ({}));
       const action = body?.action || "add";
       const payload = body?.payload;
@@ -172,13 +185,15 @@ async function handleListEndpoint(request, env, kvKey, fieldName) {
       if (action === "add") {
         const incoming = Array.isArray(payload) ? payload : (payload ? [payload] : []);
         const ids = new Set(incoming.map(x => x.id));
-        nextList = [...incoming, ...list.filter(x => !ids.has(x.id))];
+        nextList = [...incoming, ...list.filter(x => !ids.has(x.id))].slice(0, 40);
       } else if (action === "delete" && payload?.id) {
         nextList = list.filter(x => x.id !== payload.id);
+      } else if (action === "replace" && Array.isArray(payload)) {
+        nextList = payload.slice(0, 40);
       }
 
-      await kv.put(kvKey, JSON.stringify(nextList));
-      return json({ ok: true, [fieldName]: nextList }, 200);
+      await kv.put("promos_v1", JSON.stringify(nextList));
+      return json({ ok: true, promos: nextList }, 200);
     }
 
     return json({ ok: false, error: "Method not allowed." }, 405);
